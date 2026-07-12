@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barathkumar M P — Portfolio</title>
+<style>
+  :root{
+    --bg: #0e1420;
+    --surface: #161f2e;
+    --border: #263043;
+    --text: #e8edf5;
+    --text-dim: #9aa5b8;
+    --blue: #4f8ef7;
+    --blue-light: #7fb0ff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+  }
+
+  a { color: var(--blue-light); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .wrap { max-width: 800px; margin: 0 auto; padding: 0 20px; }
+
+  /* HERO */
+  .hero{
+    padding: 60px 0;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .profile-pic{
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--blue);
+    margin-bottom: 20px;
+  }
+  .hero h1{
+    font-size: 32px;
+    margin-bottom: 8px;
+  }
+  .hero p{
+    color: var(--text-dim);
+    font-size: 16px;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  /* SECTIONS */
+  section{
+    padding: 50px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  h2{
+    font-size: 22px;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+
+  .about-text{
+    color: var(--text-dim);
+    max-width: 650px;
+  }
+  .about-text p + p{ margin-top: 12px; }
+
+  /* SKILLS */
+  .skills-list{
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .skills-list li{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    color: var(--text-dim);
+  }
+
+  /* PROJECTS */
+  .project{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .project h3{
+    font-size: 18px;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+  .project p{
+    color: var(--text-dim);
+    font-size: 14px;
+  }
+
+  /* CONTACT */
+  .contact-list{
+    list-style: none;
+  }
+  .contact-list li{
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 15px;
+  }
+  .contact-list span{
+    color: var(--text-dim);
+    flex-shrink: 0;
+    width: 70px;
+  }
+  .contact-list a{
+    word-break: break-all;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <!-- EDIT: replace profile.jpg with your own photo filename, keep it in the same folder as this HTML file -->
+  <img src="profile.jpg" alt="Barathkumar M P's profile picture" class="profile-pic">
+  <h1>Barathkumar M P</h1>
+</div>
+
+<div class="wrap">
+
+  <section id="about">
+    <h2>About Me</h2>
+    <div class="about-text">
+      <p>
+        Second-year B.E. Computer Science student at Anna University, MIT Campus, Chennai.
+        I'm learning Java, Software Engineering, DSA, and web development, and working on
+        small projects to build my portfolio.
+      </p>
+    </div>
+  </section>
+
+  <section id="skills">
+    <h2>Skills</h2>
+    <ul class="skills-list">
+      <li>C</li>
+      <li>C++</li>
+      <li>Python</li>
+      <li>HTML</li>
+      <li>CSS</li>
+      <li>SQL</li>
+    </ul>
+  </section>
+
+  <section id="projects">
+    <h2>Projects</h2>
+
+    <div class="project">
+      <h3>AI-Based Fake News Detector</h3>
+      <p>A tool that checks news content using an API and predicts whether it's likely to be real or fake.</p>
+    </div>
+  </section>
+
+  <section id="contact" style="border-bottom: none;">
+    <h2>Contact</h2>
+    <ul class="contact-list">
+      <li><span>Email:</span> <a href="mailto:barathkumar2k7@gmail.com">barathkumar2k7@gmail.com</a></li>
+      <li><span>GitHub:</span> <a href="https://github.com/Barathkumar-17" target="_blank">github.com/Barathkumar-17</a></li>
+      <li><span>LinkedIn:</span> <a href="https://www.linkedin.com/in/barathkumar-mp-777499379" target="_blank">linkedin.com/in/barathkumar-mp-777499379</a></li>
+    </ul>
+  </section>
+
+</div>
+
+</body>
+</html>
