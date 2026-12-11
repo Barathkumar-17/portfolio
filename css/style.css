@@ -330,3 +330,86 @@ a { color: inherit; }
   .ledger__link--none { text-align: left; }
 }
 
+.results {
+  padding-block: var(--s8);
+  background: var(--paper-dark);
+  border-block: 1px solid var(--rule-strong);
+}
+
+.notices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s6);
+  padding-left: var(--s3);
+}
+
+.notice {
+  flex: 0 1 21rem;
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s5) var(--s4);
+  text-align: center;
+  background: var(--paper-light);
+  border: 2px solid var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: -9px;
+  box-shadow: 4px 5px 0 rgba(28, 39, 51, 0.18);
+  transform: rotate(-1.2deg);
+  transition: transform 0.2s ease;
+}
+.notice--tilt { transform: rotate(1.4deg) translateY(var(--s3)); }
+.notice:hover { transform: rotate(0deg); }
+
+.notice__head {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--red);
+}
+.notice__event { font-family: var(--font-display); font-size: 1.375rem; line-height: 1.25; }
+.notice__where,
+.notice__crew {
+  font-family: var(--font-label);
+  font-weight: 500;
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.notice__crew { color: var(--ink); font-weight: 600; }
+.notice__rule {
+  width: 60%;
+  margin: var(--s2) auto;
+  border: 0;
+  border-top: 1px solid var(--ink);
+}
+.notice__for { font-style: italic; font-size: 1rem; line-height: 1.45; }
+
+.log { border-bottom: 1px solid var(--rule-strong); }
+.log li {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr) 10rem;
+  gap: var(--s1) var(--s5);
+  padding-block: var(--s3);
+  border-top: 1px solid var(--rule-strong);
+}
+.log__what { font-weight: 600; }
+.log__detail { color: var(--ink-soft); }
+.log__state {
+  justify-self: end;
+  font-family: var(--font-label);
+  font-weight: 500;
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 860px) {
+  .notices { padding-left: 0; gap: var(--s5); }
+  .notice { flex-basis: 100%; max-width: 24rem; }
+  .log li { grid-template-columns: minmax(0, 1fr); }
+  .log__state { justify-self: start; }
+}
+
