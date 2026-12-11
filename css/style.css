@@ -209,6 +209,9 @@ a { color: inherit; }
   display: flex;
   gap: var(--s1);
 }
+@media (min-width: 761px) {
+  .nav__list { margin-right: calc(-1 * var(--s3)); }
+}
 
 .nav__list a {
   display: inline-flex;
