@@ -182,7 +182,7 @@
 
     var mq = window.matchMedia("(max-width: 640px)");
     var parts, length = 0, progress = 0, last = 0, rafId = 0, visible = false, revealed = false, builtK = 0;
-    var LAP_MS = 42000;
+    var LAP_MS = 42000, paused = false;
 
     function place(t) {
       var at = parts.route.getPointAtLength(t * length);
@@ -201,7 +201,7 @@
     }
 
     function start() {
-      if (reduceMotion.matches || rafId || !visible) return;
+      if (reduceMotion.matches || paused || rafId || !visible) return;
       last = 0;
       rafId = requestAnimationFrame(frame);
     }
@@ -243,6 +243,15 @@
       }
       start();
     }
+
+    var pauseBtn = document.querySelector(".chart__pause");
+    if (pauseBtn) pauseBtn.addEventListener("click", function () {
+      paused = !paused;
+      pauseBtn.setAttribute("aria-pressed", String(paused));
+      pauseBtn.textContent = paused ? "Play motion" : "Pause motion";
+      svg.classList.toggle("is-paused", paused);
+      if (paused) stop(); else start();
+    });
 
     build();
     // label widths change once the web fonts arrive, so measure again then
