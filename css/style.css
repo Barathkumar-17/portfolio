@@ -643,7 +643,7 @@ a { color: inherit; }
   padding-block: var(--s3);
   border-top: 1px solid var(--rule-strong);
 }
-.log__what { font-weight: 600; }
+.log__what { font-weight: 600; text-wrap: balance; }
 .log__detail { color: var(--ink-soft); }
 .log__state {
   justify-self: end;
