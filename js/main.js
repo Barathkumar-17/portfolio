@@ -26,4 +26,27 @@
     });
   }
 
+  // Underline the nav link for the section in the middle of the screen.
+  var links = Array.prototype.slice.call(document.querySelectorAll(".nav__list a"));
+  if (links.length && "IntersectionObserver" in window) {
+    var byId = {};
+    links.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });
+    var inView = {};
+    var watcher = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) { inView[entry.target.id] = entry.isIntersecting; });
+      var current = null;
+      links.forEach(function (a) {
+        var id = a.getAttribute("href").slice(1);
+        if (inView[id] && !current) current = id;
+      });
+      links.forEach(function (a) {
+        if (a.getAttribute("href").slice(1) === current) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    Object.keys(byId).forEach(function (id) {
+      var section = document.getElementById(id);
+      if (section) watcher.observe(section);
+    });
+  }
 })();
