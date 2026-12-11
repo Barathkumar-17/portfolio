@@ -330,10 +330,16 @@ a { color: inherit; }
 .chart__head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--s2) var(--s4);
   margin-bottom: var(--s3);
+}
+.chart__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s2) var(--s4);
 }
 
 .chart__title {
