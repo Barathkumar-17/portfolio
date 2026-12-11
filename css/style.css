@@ -52,6 +52,7 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-h) + var(--s4));
+  scroll-padding-bottom: var(--s4);
   -webkit-text-size-adjust: 100%;
 }
 
