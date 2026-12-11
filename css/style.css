@@ -424,6 +424,8 @@ a { color: inherit; }
 .chart__svg.is-tall .grid text { font-size: 15px; }
 .chart__svg .island:hover .island__land,
 .chart__svg .island:focus-visible .island__land { fill: #f6d9c9; }
+.chart__svg .island:hover .island__name,
+.chart__svg .island:focus-visible .island__name { fill: var(--red); }
 .chart__svg .island:focus { outline: none; }
 .chart__svg .island:focus-visible .island__land { stroke: var(--red); stroke-width: 3; }
 .chart__svg .compass path { fill: var(--ink); }
