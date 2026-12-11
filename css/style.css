@@ -524,7 +524,7 @@ html:not(.js) .hero { padding-bottom: var(--s8); }
   font-family: var(--font-label);
   font-weight: 500;
   font-size: 1rem;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--red);
 }
