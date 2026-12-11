@@ -167,6 +167,10 @@
       name.textContent = isl.name;
       var note = el("text", { x: p[0], y: (labelY + noteSize * 1.35).toFixed(1), "text-anchor": "middle", "class": "island__note", "font-size": noteSize.toFixed(1) }, a);
       note.textContent = isl.note;
+      // keep both lines inside the chart when the labels grow on mid-size screens
+      var half = Math.max(name.getComputedTextLength(), note.getComputedTextLength()) / 2 + 8;
+      var lx = Math.min(L.w - half, Math.max(half, p[0]));
+      if (lx !== p[0]) { name.setAttribute("x", lx.toFixed(1)); note.setAttribute("x", lx.toFixed(1)); }
     });
 
     return { route: route, reveal: reveal, ship: ship, shipInner: inner };
