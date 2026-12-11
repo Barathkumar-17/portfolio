@@ -326,7 +326,7 @@ a { color: inherit; }
 }
 
 @media (max-width: 640px) {
-  .hero__kicker span { display: block; }
+  .hero__kicker > span { display: block; }
   .hero__kicker .hero__dot { display: none; }
 }
 
