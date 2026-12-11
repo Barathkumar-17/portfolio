@@ -331,6 +331,7 @@ a { color: inherit; }
   padding-bottom: var(--s8);
 }
 html:not(.js) .chart { display: none; }
+html:not(.js) .hero { padding-bottom: var(--s8); }
 
 .chart__head {
   display: flex;
