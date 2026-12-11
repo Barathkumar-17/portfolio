@@ -499,7 +499,7 @@ a { color: inherit; }
 
 .feature__desc { font-size: 1.25rem; line-height: 1.5; }
 
-.feature__links { margin-top: var(--s2); }
+.feature__links { margin-top: calc(var(--s2) * -1); }
 
 .logbox {
   display: grid;
