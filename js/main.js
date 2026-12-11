@@ -308,27 +308,29 @@
     });
   }
 
-  // Underline the nav link for the section in the middle of the screen.
+  // Underline the nav link for the section that has reached the top of the screen.
   var links = Array.prototype.slice.call(document.querySelectorAll(".nav__list a"));
-  if (links.length && "IntersectionObserver" in window) {
-    var byId = {};
-    links.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });
-    var inView = {};
-    var watcher = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) { inView[entry.target.id] = entry.isIntersecting; });
-      var current = null;
-      links.forEach(function (a) {
-        var id = a.getAttribute("href").slice(1);
-        if (inView[id] && !current) current = id;
+  var sections = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+  if (links.length) {
+    var ticking = false;
+    var mark = function () {
+      ticking = false;
+      var line = 64 + 24 + 1; // header height plus the scroll offset
+      var current = -1;
+      sections.forEach(function (sec, i) {
+        if (sec && sec.getBoundingClientRect().top <= line) current = i;
       });
-      links.forEach(function (a) {
-        if (a.getAttribute("href").slice(1) === current) a.setAttribute("aria-current", "true");
+      // at the very bottom, the last section counts even if its top never reaches the line
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = sections.length - 1;
+      links.forEach(function (a, i) {
+        if (i === current) a.setAttribute("aria-current", "true");
         else a.removeAttribute("aria-current");
       });
-    }, { rootMargin: "-45% 0px -50% 0px" });
-    Object.keys(byId).forEach(function (id) {
-      var section = document.getElementById(id);
-      if (section) watcher.observe(section);
-    });
+    };
+    window.addEventListener("scroll", function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(mark); }
+    }, { passive: true });
+    window.addEventListener("resize", mark);
+    mark();
   }
 })();
