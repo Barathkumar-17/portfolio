@@ -440,3 +440,33 @@ a { color: inherit; }
   .kit div { grid-template-columns: minmax(0, 1fr); }
 }
 
+.approach {
+  padding-top: var(--s7);
+  padding-bottom: var(--s8);
+}
+
+.approach__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: var(--s6) var(--s7);
+  align-items: start;
+}
+
+.approach__pull {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem);
+  line-height: 1.15;
+  padding-top: var(--s3);
+  border-top: 3px solid var(--red);
+}
+
+.approach__text {
+  display: grid;
+  gap: var(--s4);
+  max-width: 36rem;
+}
+
+@media (max-width: 860px) {
+  .approach__cols { grid-template-columns: minmax(0, 1fr); }
+}
+
