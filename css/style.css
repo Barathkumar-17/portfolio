@@ -411,6 +411,7 @@ a { color: inherit; }
   transition: fill 0.15s ease;
 }
 .chart__svg .island__hatch { fill: url(#hatch); pointer-events: none; }
+.chart__svg text { text-rendering: geometricPrecision; }
 .chart__svg .island__name,
 .chart__svg .island__note {
   stroke: #e9e2cc;
