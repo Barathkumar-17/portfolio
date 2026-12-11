@@ -14,7 +14,7 @@
     { id: "p-budget", name: "Budget Tracker", note: "SE course project" },
     { id: "p-brainstorm", name: "Project Brainstorm", note: "Open-source skill" },
     { id: "p-sentri", name: "Sentri", note: "Attack agent" },
-    { id: "p-crownzero", name: "CrownZero", note: "1st, Clash of Commits" }
+    { id: "p-crownzero", name: "CrownZero", note: "1st, AI/ML track" }
   ];
 
   // Two hand-placed layouts: wide for desktop, tall for phones.
