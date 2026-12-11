@@ -245,6 +245,8 @@
     }
 
     build();
+    // label widths change once the web fonts arrive, so measure again then
+    if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(build);
     if (mq.addEventListener) mq.addEventListener("change", build);
     if (reduceMotion.addEventListener) reduceMotion.addEventListener("change", build);
 
