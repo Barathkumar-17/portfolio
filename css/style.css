@@ -470,3 +470,30 @@ a { color: inherit; }
   .approach__cols { grid-template-columns: minmax(0, 1fr); }
 }
 
+.contact {
+  padding-bottom: var(--s8);
+}
+.contact__inner {
+  padding-top: var(--s6);
+  border-top: 2px solid var(--ink);
+}
+.contact .section-title { margin-bottom: var(--s4); }
+.contact__text {
+  font-size: var(--t-lead);
+  line-height: 1.4;
+  max-width: 34rem;
+  margin-bottom: var(--s5);
+}
+
+.footer {
+  border-top: 1px solid var(--rule-strong);
+  padding-block: var(--s5);
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+.footer__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+}
