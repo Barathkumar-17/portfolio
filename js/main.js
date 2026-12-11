@@ -142,6 +142,14 @@
     var nText = el("text", { x: 0, y: -46, "text-anchor": "middle" }, compass);
     nText.textContent = "N";
 
+    // the ship, drawn before the islands so land covers it as it passes
+    var ship = el("g", { "class": "ship", "aria-hidden": "true" }, svg);
+    var inner = el("g", {}, ship);
+    el("path", { d: "M-15 0H15L10 7H-10Z", "class": "ship__hull" }, inner);
+    el("path", { d: "M-1 -2V-27L-13 -3Z", "class": "ship__sail" }, inner);
+    el("path", { d: "M1 -2V-22L11 -3Z", "class": "ship__sail" }, inner);
+    el("path", { d: "M-1 -27V-34L6 -31Z", "class": "ship__flag" }, inner);
+
     // islands, each a link to its project
     var islandRand = rng(42);
     ISLANDS.forEach(function (isl, i) {
@@ -160,14 +168,6 @@
       var note = el("text", { x: p[0], y: (labelY + noteSize * 1.35).toFixed(1), "text-anchor": "middle", "class": "island__note", "font-size": noteSize.toFixed(1) }, a);
       note.textContent = isl.note;
     });
-
-    // the ship
-    var ship = el("g", { "class": "ship", "aria-hidden": "true" }, svg);
-    var inner = el("g", {}, ship);
-    el("path", { d: "M-15 0H15L10 7H-10Z", "class": "ship__hull" }, inner);
-    el("path", { d: "M-1 -2V-27L-13 -3Z", "class": "ship__sail" }, inner);
-    el("path", { d: "M1 -2V-22L11 -3Z", "class": "ship__sail" }, inner);
-    el("path", { d: "M-1 -27V-34L6 -31Z", "class": "ship__flag" }, inner);
 
     return { route: route, reveal: reveal, ship: ship, shipInner: inner };
   }
