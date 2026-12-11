@@ -686,6 +686,7 @@ a { color: inherit; }
   line-height: 1.15;
   padding-top: var(--s3);
   border-top: 3px solid var(--red);
+  text-wrap: balance;
 }
 
 .approach__text {
