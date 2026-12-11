@@ -79,7 +79,7 @@ h1, h2, h3, h4 {
 
 p, ul, dl, dd, figure { margin: 0; }
 ul { padding: 0; list-style: none; }
-p { text-wrap: pretty; }
+p, dd { text-wrap: pretty; }
 
 a { color: inherit; }
 
