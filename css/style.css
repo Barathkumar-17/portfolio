@@ -587,10 +587,8 @@ a { color: inherit; }
   outline-offset: -9px;
   box-shadow: 4px 5px 0 rgba(28, 39, 51, 0.18);
   transform: rotate(-1.2deg);
-  transition: transform 0.2s ease;
 }
 .notice--tilt { transform: rotate(1.4deg) translateY(var(--s3)); }
-.notice:hover { transform: rotate(0deg); }
 
 .notice__head {
   font-family: var(--font-display);
