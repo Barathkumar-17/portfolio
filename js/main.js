@@ -12,7 +12,7 @@
     { id: "p-pqwm", name: "PQWM", note: "Smart India Hackathon" },
     { id: "p-resumematch", name: "ResumeMatch", note: "Java course project" },
     { id: "p-budget", name: "Budget Tracker", note: "SE course project" },
-    { id: "p-brainstorm", name: "Brainstorm", note: "Open-source skill" },
+    { id: "p-brainstorm", name: "Project Brainstorm", note: "Open-source skill" },
     { id: "p-sentri", name: "Sentri", note: "Attack agent" },
     { id: "p-crownzero", name: "CrownZero", note: "1st, Clash of Commits" }
   ];
