@@ -580,6 +580,10 @@ a { color: inherit; }
   .ledger__link { justify-self: start; justify-content: flex-start; margin-top: 0; }
 }
 
+.results,
+.toolkit { scroll-margin-top: calc(-1 * var(--s8)); }
+.approach { scroll-margin-top: calc(-1 * var(--s7)); }
+
 .results {
   padding-block: var(--s8);
   background: var(--paper-dark);
