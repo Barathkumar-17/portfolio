@@ -138,7 +138,7 @@
     el("circle", { r: 26 }, compass);
     el("path", { d: "M0 -38L6 0L0 38L-6 0Z" }, compass);
     el("path", { d: "M-38 0L0 -6L38 0L0 6Z", "class": "compass__light" }, compass);
-    el("path", { d: "M0 -38L6 0L-6 0Z", style: "fill:#b8391f" }, compass);
+    el("path", { d: "M0 -38L6 0L-6 0Z", style: "fill:#a93419" }, compass);
     var nText = el("text", { x: 0, y: -46, "text-anchor": "middle" }, compass);
     nText.textContent = "N";
 
