@@ -389,6 +389,9 @@ html:not(.js) .hero { padding-bottom: var(--s8); }
   border: 2px solid var(--ink);
   background: var(--paper-light);
 }
+@media (max-width: 640px) {
+  .chart__frame { max-width: 420px; }
+}
 
 .chart__svg {
   display: block;
