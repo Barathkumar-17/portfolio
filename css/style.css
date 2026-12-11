@@ -274,7 +274,7 @@ a { color: inherit; }
     font-size: 1.25rem;
   }
   html:not(.js) .masthead__row { height: auto; flex-wrap: wrap; padding-block: var(--s2); }
-  html:not(.js) .nav__list { flex-wrap: wrap; margin-left: calc(-1 * var(--s3)); }
+  html:not(.js) .nav__list { flex-wrap: wrap; margin-inline: calc(-1 * var(--s3)); }
   html:not(.js) .masthead { position: static; }
   html:not(.js) { scroll-padding-top: var(--s4); }
 }
