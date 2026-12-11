@@ -248,7 +248,6 @@
     if (pauseBtn) pauseBtn.addEventListener("click", function () {
       paused = !paused;
       pauseBtn.setAttribute("aria-pressed", String(paused));
-      pauseBtn.textContent = paused ? "Play motion" : "Pause motion";
       svg.classList.toggle("is-paused", paused);
       if (paused) stop(); else start();
     });

@@ -364,6 +364,8 @@ a { color: inherit; }
   cursor: pointer;
 }
 .chart__pause:hover { color: var(--red); border-color: var(--red); }
+.chart__pause[aria-pressed="true"] { background: var(--ink); color: var(--paper-light); }
+.chart__pause[aria-pressed="true"]:hover { background: var(--red); border-color: var(--red); color: var(--paper-light); }
 .chart__svg.is-paused .waves { animation-play-state: paused; }
 
 .chart__frame {
