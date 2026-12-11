@@ -94,7 +94,10 @@
     return "M" + x + " " + y + "q5 -5 10 0t10 0";
   }
 
-  function drawChart(svg, L) {
+  function drawChart(svg, L, k) {
+    // k = viewBox units per screen pixel, so labels never render below 14px and 12px
+    var nameSize = Math.max(L.h > L.w ? 22 : 17, 14 * k);
+    var noteSize = Math.max(L.h > L.w ? 18 : 14, 12 * k);
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     svg.setAttribute("viewBox", "0 0 " + L.w + " " + L.h);
     svg.classList.toggle("is-tall", L.h > L.w);
@@ -151,11 +154,10 @@
       var land = blob(p[0], p[1], r, islandRand, 0.5);
       el("path", { d: land, "class": "island__land" }, a);
       el("path", { d: land, "class": "island__hatch" }, a);
-      var tall = L.h > L.w;
-      var labelY = p[1] + r * 0.85 + (tall ? 32 : 28);
-      var name = el("text", { x: p[0], y: labelY, "text-anchor": "middle", "class": "island__name" }, a);
+      var labelY = p[1] + r * 0.85 + nameSize * 1.45;
+      var name = el("text", { x: p[0], y: labelY, "text-anchor": "middle", "class": "island__name", "font-size": nameSize.toFixed(1) }, a);
       name.textContent = isl.name;
-      var note = el("text", { x: p[0], y: labelY + (tall ? 22 : 19), "text-anchor": "middle", "class": "island__note" }, a);
+      var note = el("text", { x: p[0], y: (labelY + noteSize * 1.35).toFixed(1), "text-anchor": "middle", "class": "island__note", "font-size": noteSize.toFixed(1) }, a);
       note.textContent = isl.note;
     });
 
@@ -175,7 +177,7 @@
     if (!svg) return;
 
     var mq = window.matchMedia("(max-width: 640px)");
-    var parts, length = 0, progress = 0, last = 0, rafId = 0, visible = false, revealed = false;
+    var parts, length = 0, progress = 0, last = 0, rafId = 0, visible = false, revealed = false, builtK = 0;
     var LAP_MS = 42000;
 
     function place(t) {
@@ -219,7 +221,9 @@
 
     function build() {
       stop();
-      parts = drawChart(svg, mq.matches ? LAYOUTS.tall : LAYOUTS.wide);
+      var layout = mq.matches ? LAYOUTS.tall : LAYOUTS.wide;
+      builtK = layout.w / Math.max(1, svg.clientWidth || layout.w);
+      parts = drawChart(svg, layout, builtK);
       length = parts.route.getTotalLength();
       if (reduceMotion.matches) {
         place(1);
@@ -239,6 +243,19 @@
     build();
     if (mq.addEventListener) mq.addEventListener("change", build);
     if (reduceMotion.addEventListener) reduceMotion.addEventListener("change", build);
+
+    // redraw the labels when the chart's width changes enough to matter
+    if ("ResizeObserver" in window) {
+      var pending = 0;
+      new ResizeObserver(function () {
+        clearTimeout(pending);
+        pending = setTimeout(function () {
+          var layout = mq.matches ? LAYOUTS.tall : LAYOUTS.wide;
+          var k = layout.w / Math.max(1, svg.clientWidth || layout.w);
+          if (Math.abs(k - builtK) / builtK > 0.08) build();
+        }, 150);
+      }).observe(svg);
+    }
 
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (entries) {

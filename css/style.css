@@ -413,7 +413,6 @@ a { color: inherit; }
   fill: var(--ink);
   font-family: var(--font-label);
   font-weight: 600;
-  font-size: 17px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -421,10 +420,7 @@ a { color: inherit; }
   fill: var(--ink-soft);
   font-family: var(--font-body);
   font-style: italic;
-  font-size: 14px;
 }
-.chart__svg.is-tall .island__name { font-size: 22px; }
-.chart__svg.is-tall .island__note { font-size: 18px; }
 .chart__svg.is-tall .grid text { font-size: 15px; }
 .chart__svg .island:hover .island__land,
 .chart__svg .island:focus-visible .island__land { fill: #f6d9c9; }
