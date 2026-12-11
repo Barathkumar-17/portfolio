@@ -413,3 +413,30 @@ a { color: inherit; }
   .log__state { justify-self: start; }
 }
 
+.toolkit {
+  padding-top: var(--s8);
+  padding-bottom: var(--s7);
+}
+
+.kit { border-bottom: 1px solid var(--rule-strong); }
+.kit div {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: var(--s1) var(--s5);
+  padding-block: var(--s3);
+  border-top: 1px solid var(--rule-strong);
+}
+.kit dt {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 1.0625rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding-top: 2px;
+}
+.kit dd { max-width: 46rem; }
+
+@media (max-width: 640px) {
+  .kit div { grid-template-columns: minmax(0, 1fr); }
+}
+
