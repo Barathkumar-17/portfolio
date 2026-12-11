@@ -408,6 +408,7 @@ html:not(.js) .chart { display: none; }
   stroke-dasharray: 0.1 9;
 }
 .chart__svg .island { cursor: pointer; }
+.chart__svg .island__depth { pointer-events: all; }
 .chart__svg .island__depth {
   fill: none;
   stroke: var(--sea);
