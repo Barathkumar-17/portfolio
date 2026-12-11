@@ -29,7 +29,7 @@
     },
     tall: {
       w: 400, h: 1000,
-      start: [215, 20],
+      start: [215, 52],
       pts: [[110, 105], [290, 235], [110, 370], [290, 505], [110, 640], [290, 775], [160, 905]],
       sizes: [30, 36, 27, 33, 27, 30, 38],
       compass: [335, 60],
@@ -230,7 +230,7 @@
       parts = drawChart(svg, layout, builtK);
       length = parts.route.getTotalLength();
       if (reduceMotion.matches) {
-        place(1);
+        place(0);
         showRoute(false);
       } else {
         place(progress);
