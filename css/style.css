@@ -497,6 +497,10 @@ a { color: inherit; }
 
 .feature__name { font-size: var(--t-h3); }
 
+/* after a jump from the chart, the project you picked is marked in the accent */
+.feature:target .feature__name,
+.ledger__row:target .ledger__name { color: var(--red); }
+
 .feature__desc { font-size: 1.25rem; line-height: 1.5; }
 
 .feature__links { margin-top: calc(var(--s2) * -1); }
