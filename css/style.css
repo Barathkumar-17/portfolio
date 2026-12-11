@@ -326,6 +326,7 @@ a { color: inherit; }
 .chart {
   padding-bottom: var(--s8);
 }
+html:not(.js) .chart { display: none; }
 
 .chart__head {
   display: flex;
