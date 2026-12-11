@@ -1,184 +1,90 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Barathkumar M P — Portfolio</title>
-<style>
-  :root{
-    --bg: #0e1420;
-    --surface: #161f2e;
-    --border: #263043;
-    --text: #e8edf5;
-    --text-dim: #9aa5b8;
-    --blue: #4f8ef7;
-    --blue-light: #7fb0ff;
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body{
-    background: var(--bg);
-    color: var(--text);
-    font-family: Arial, Helvetica, sans-serif;
-    line-height: 1.6;
-  }
-
-  a { color: var(--blue-light); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-
-  .wrap { max-width: 800px; margin: 0 auto; padding: 0 20px; }
-
-  /* HERO */
-  .hero{
-    padding: 60px 0;
-    text-align: center;
-    border-bottom: 1px solid var(--border);
-  }
-  .profile-pic{
-    width: 150px;
-    height: 150px;
-    border-radius: 50%;
-    object-fit: cover;
-    object-position: 35% top;
-    border: 3px solid var(--blue);
-    margin-bottom: 20px;
-  }
-  .hero h1{
-    font-size: 32px;
-    margin-bottom: 8px;
-  }
-  .hero p{
-    color: var(--text-dim);
-    font-size: 16px;
-    max-width: 500px;
-    margin: 0 auto;
-  }
-
-  /* SECTIONS */
-  section{
-    padding: 50px 20px;
-    border-bottom: 1px solid var(--border);
-  }
-  h2{
-    font-size: 22px;
-    margin-bottom: 20px;
-    color: var(--text);
-  }
-
-  .about-text{
-    color: var(--text-dim);
-    max-width: 650px;
-  }
-  .about-text p + p{ margin-top: 12px; }
-
-  /* SKILLS */
-  .skills-list{
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .skills-list li{
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 10px 14px;
-    border-radius: 6px;
-    font-size: 14px;
-    color: var(--text-dim);
-  }
-
-  /* PROJECTS */
-  .project{
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 20px;
-    margin-bottom: 16px;
-  }
-  .project h3{
-    font-size: 18px;
-    margin-bottom: 8px;
-    color: var(--text);
-  }
-  .project p{
-    color: var(--text-dim);
-    font-size: 14px;
-  }
-
-  /* CONTACT */
-  .contact-list{
-    list-style: none;
-  }
-  .contact-list li{
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    margin-bottom: 10px;
-    font-size: 15px;
-  }
-  .contact-list span{
-    color: var(--text-dim);
-    flex-shrink: 0;
-    width: 70px;
-  }
-  .contact-list a{
-    word-break: break-all;
-  }
-
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barathkumar M P · agents, security tools and the code that checks them</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Barlow+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-<div class="hero">
-  <img src="https://raw.githubusercontent.com/Barathkumar-17/portfolio/main/3a.jpg" alt="Barathkumar M P's profile picture" class="profile-pic">
-  <h1>Barathkumar M P</h1>
-</div>
+<main id="main">
 
-<div class="wrap">
+  <section class="work wrap" id="work" aria-labelledby="work-title">
+    <h2 class="section-title" id="work-title">Work</h2>
 
-  <section id="about">
-    <h2>About Me</h2>
-    <div class="about-text">
-      <p>
-        Second-year B.E. Computer Science student at Anna University, MIT Campus, Chennai.
-        I'm learning Java, Software Engineering, DSA, and web development, and working on
-        small projects to build my portfolio.
-      </p>
-    </div>
-  </section>
+    <article class="feature" id="p-crownzero">
+      <div class="feature__text">
+        <p class="feature__meta">Clash of Commits “The Raid”, VIT Chennai · 1st place, AI/ML track</p>
+        <h3 class="feature__name">CrownZero</h3>
+        <p class="feature__desc">A reinforcement learning agent that plays Clash Royale on a real Android phone, reading the game from screen frames. It was trained from blank weights, with no outside AI APIs.</p>
+        <p>On Team Olympus I owned the contracts and the schema freeze, the <span class="nw">vision-to-state</span> extractor, the action inferrer and the audit layer, and merged about 80 pull requests.</p>
+        <p class="stack">Python, PyTorch, PPO, a Rust simulator, computer vision, ADB</p>
+        <p class="feature__links"><a class="textlink" href="https://github.com/Barathkumar-17/CrownZero" rel="noopener">Code on GitHub</a></p>
+      </div>
+      <dl class="logbox">
+        <div><dt>Win rate in the simulator</dt><dd>87.5%</dd></div>
+        <div><dt>Model size</dt><dd>1.74M parameters</dd></div>
+        <div><dt>Time per decision on a CPU</dt><dd>under 4 ms</dd></div>
+      </dl>
+    </article>
 
-  <section id="skills">
-    <h2>Skills</h2>
-    <ul class="skills-list">
-      <li>C</li>
-      <li>C++</li>
-      <li>Python</li>
-      <li>HTML</li>
-      <li>CSS</li>
-      <li>SQL</li>
+    <article class="feature feature--flip" id="p-pqwm">
+      <div class="feature__text">
+        <p class="feature__meta">Smart India Hackathon 2026 · team <span class="nw">Cyber-punks</span></p>
+        <h3 class="feature__name">PQWM</h3>
+        <p class="feature__desc">Post-quantum document sharing. A file is encrypted once and sealed to each recipient’s key, and every issued copy carries a watermark, so a leaked copy can be traced back to one recipient and checked offline.</p>
+        <p>One <span class="nw">AES-256-GCM</span> ciphertext with <span class="nw">ML-KEM-768</span> envelopes, <span class="nw">ML-DSA-65</span> signatures and a three-node ledger where two of three nodes must agree. The attack results are measured, not claimed.</p>
+        <p class="stack">Python, liboqs, <span class="nw">Reed-Solomon</span> coding, DCT watermarking, Streamlit, Docker</p>
+        <p class="feature__links"><a class="textlink" href="https://github.com/Barathkumar-17/pqwm" rel="noopener">Code on GitHub</a></p>
+      </div>
+      <dl class="logbox">
+        <div><dt>Tests passing on a full local run</dt><dd>about 980</dd></div>
+        <div><dt>Similarity of a marked copy to the original (SSIM)</dt><dd>0.98 or more</dd></div>
+        <div><dt>Ledger nodes</dt><dd>3</dd></div>
+      </dl>
+    </article>
+
+    <h3 class="subhead">More projects</h3>
+    <ul class="ledger">
+      <li class="ledger__row" id="p-sentri">
+        <h4 class="ledger__name">Sentri</h4>
+        <p class="ledger__desc">An agent that attacks a running web app like a hostile user, inside a throwaway Docker environment. The model plans the attacks, plain code decides pass or fail, and every bug goes into a ledger that survives across commits.</p>
+        <p class="ledger__stack">Python, FastAPI, React, TypeScript, Playwright</p>
+        <a class="ledger__link textlink" href="https://github.com/Barathkumar-17/SENTRI" rel="noopener">Code<span class="sr"> for Sentri</span></a>
+      </li>
+      <li class="ledger__row" id="p-recall">
+        <h4 class="ledger__name">Recall</h4>
+        <p class="ledger__desc">A learning tool that keeps a student’s state across quizzes and lessons instead of forgetting it. Five agents share one memory. Built with team Mavericks, and it took first place at <span class="nw">Agent-A-Thon</span>.</p>
+        <p class="ledger__stack">Python, FastAPI, multi-agent, LLM</p>
+        <a class="ledger__link textlink" href="https://github.com/Hexraei/recall-agentathon" rel="noopener">Code<span class="sr"> for Recall</span></a>
+      </li>
+      <li class="ledger__row" id="p-brainstorm">
+        <h4 class="ledger__name">Project Brainstorm</h4>
+        <p class="ledger__desc">A Claude Code skill that questions a project design one decision at a time, then writes eight design documents with diagrams and <span class="nw">requirement-to-test</span> tracing. MIT licensed and listed free on the Agensi skills marketplace.</p>
+        <p class="ledger__stack">Claude Code skills, design documents</p>
+        <span class="ledger__link ledger__link--none">Listed on Agensi</span>
+      </li>
+      <li class="ledger__row" id="p-budget">
+        <h4 class="ledger__name">Budget Tracker</h4>
+        <p class="ledger__desc">Monthly budgets with balance alerts, recurring expenses, a dashboard and savings goals. My Software Engineering course project, reviewed with a data flow diagram and four UML diagrams.</p>
+        <p class="ledger__stack">Flutter, FastAPI, SQLite, hosted on Render</p>
+        <a class="ledger__link textlink" href="https://github.com/Barathkumar-17/Budget-Tracker" rel="noopener">Code<span class="sr"> for Budget Tracker</span></a>
+      </li>
+      <li class="ledger__row" id="p-resumematch">
+        <h4 class="ledger__name">ResumeMatch</h4>
+        <p class="ledger__desc">Upload a resume, get a score out of 100 against a skill dictionary, and see which job requirements it already meets. Plain Java on Tomcat, with no frameworks and no AI in the app.</p>
+        <p class="ledger__stack"><span class="nw">Java 17</span>, servlets, JSP, JDBC, MySQL</p>
+        <a class="ledger__link textlink" href="https://github.com/Barathkumar-17/ResumeMatch" rel="noopener">Code<span class="sr"> for ResumeMatch</span></a>
+      </li>
     </ul>
   </section>
 
-  <section id="projects">
-    <h2>Projects</h2>
-
-    <div class="project">
-      <h3>AI-Based Fake News Detector</h3>
-      <p>A tool that checks news content using an API and predicts whether it's likely to be real or fake.</p>
-    </div>
-  </section>
-
-  <section id="contact" style="border-bottom: none;">
-    <h2>Contact</h2>
-    <ul class="contact-list">
-      <li><span>Email:</span> <a href="mailto:barathkumar2k7@gmail.com">barathkumar2k7@gmail.com</a></li>
-      <li><span>GitHub:</span> <a href="https://github.com/Barathkumar-17" target="_blank">github.com/Barathkumar-17</a></li>
-      <li><span>LinkedIn:</span> <a href="https://www.linkedin.com/in/barathkumar-mp-777499379" target="_blank">linkedin.com/in/barathkumar-mp-777499379</a></li>
-    </ul>
-  </section>
-
-</div>
+</main>
 
 </body>
 </html>
