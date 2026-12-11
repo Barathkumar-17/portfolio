@@ -290,6 +290,16 @@
     list.addEventListener("click", function (e) {
       if (e.target.closest("a")) setOpen(false);
     });
+    // close when a tap lands outside the menu, when focus leaves it, or when the screen gets wide
+    document.addEventListener("click", function (e) {
+      if (toggle.getAttribute("aria-expanded") === "true" && !e.target.closest(".nav")) setOpen(false);
+    });
+    document.querySelector(".nav").addEventListener("focusout", function (e) {
+      if (e.relatedTarget && !e.relatedTarget.closest(".nav")) setOpen(false);
+    });
+    window.matchMedia("(min-width: 761px)").addEventListener("change", function (e) {
+      if (e.matches) setOpen(false);
+    });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
         setOpen(false);
