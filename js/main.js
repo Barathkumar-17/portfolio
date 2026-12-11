@@ -218,9 +218,10 @@
         parts.reveal.style.strokeDashoffset = "0";
         return;
       }
-      parts.reveal.style.strokeDashoffset = String(len);
-      parts.reveal.getBoundingClientRect(); // commit the start state before the transition
       parts.reveal.style.strokeDashoffset = "0";
+      if (parts.reveal.animate) {
+        parts.reveal.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 2600, easing: "cubic-bezier(0.45, 0, 0.25, 1)" });
+      }
     }
 
     function build() {
@@ -254,7 +255,7 @@
 
     build();
     // label widths change once the web fonts arrive, so measure again then
-    if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(build);
+    var fontsReady = (document.fonts && document.fonts.status !== "loaded") ? document.fonts.ready.then(build) : Promise.resolve();
     if (mq.addEventListener) mq.addEventListener("change", build);
     if (reduceMotion.addEventListener) reduceMotion.addEventListener("change", build);
 
@@ -276,7 +277,7 @@
         visible = entries[0].isIntersecting;
         if (visible && !revealed) {
           revealed = true;
-          showRoute(!reduceMotion.matches);
+          fontsReady.then(function () { showRoute(!reduceMotion.matches); });
         }
         if (visible) start(); else stop();
       }, { threshold: 0.2 }).observe(svg);

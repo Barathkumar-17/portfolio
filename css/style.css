@@ -471,9 +471,6 @@ html:not(.js) .chart { display: none; }
   animation-duration: 9s;
   animation-direction: alternate-reverse;
 }
-.chart__svg .route-reveal {
-  transition: stroke-dashoffset 2.6s cubic-bezier(0.45, 0, 0.25, 1);
-}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
