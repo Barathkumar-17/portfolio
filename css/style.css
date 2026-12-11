@@ -550,7 +550,6 @@ a { color: inherit; }
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.ledger__link--none { color: var(--ink-soft); font-weight: 500; text-align: right; }
 
 @media (max-width: 860px) {
   .feature,
@@ -561,7 +560,6 @@ a { color: inherit; }
     grid-template-areas: "name" "desc" "stack" "link";
   }
   .ledger__link { justify-self: start; margin-top: 0; }
-  .ledger__link--none { text-align: left; }
 }
 
 .results {
