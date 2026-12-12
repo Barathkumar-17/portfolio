@@ -95,7 +95,7 @@
             <p class="win__place">1st<span class="sr"> place</span></p>
             <div class="win__text">
               <h3>Agent-A-Thon</h3>
-              <p class="meta">CEG ASTRA, Anna University · September 2026 · Team Mavericks</p>
+              <p class="meta"><span>CEG ASTRA, Anna University</span> · <span>September 2026</span> · <span>Team Mavericks</span></p>
               <p>With Navin V and Jasper, I built Recall, a quiz that remembers where each student went wrong in earlier sittings.</p>
               <a class="lnk" href="#recall">Read about Recall</a>
             </div>
@@ -106,7 +106,7 @@
             <p class="win__place">1st<span class="sr"> place</span></p>
             <div class="win__text">
               <h3>Clash of Commits: The&nbsp;Raid</h3>
-              <p class="meta">VIT Chennai · 4–5 December 2026 · AI/ML track · Team Olympus</p>
+              <p class="meta"><span>VIT Chennai</span> · <span>4–5 December 2026</span> · <span>AI/ML track</span> · <span>Team Olympus</span></p>
               <p>We built CrownZero, an agent that learns Clash Royale from blank weights and plays it on a real Android phone.</p>
               <a class="lnk" href="#crownzero">Read about CrownZero</a>
             </div>
@@ -117,8 +117,7 @@
             <h3 class="log__h">Also this year</h3>
             <ul class="log__list">
               <li><b>Innodata AI Hackathon</b><span>Team leader for Tesseract. Submitted 6&nbsp;December&nbsp;2026.</span></li>
-              <li><b>NovaStark Hacks</b><span>Submitted 10&nbsp;December&nbsp;2026. Shortlist not out yet.</span></li>
-              <li><b>Project Brainstorm</b><span>Listed on Agensi since 12&nbsp;November&nbsp;2026.</span></li>
+              <li><b>NovaStark Hacks</b><span>Submitted 10&nbsp;December&nbsp;2026.</span></li>
               <li><b>Smart India Hackathon 2026</b><span>Team Cyber-punks, with PQWM and SecureMailScope. Submitted 5&nbsp;October&nbsp;2026.</span></li>
             </ul>
           </div>
@@ -138,7 +137,7 @@
             <p>It reads the screen, works out the game state and picks a move. The network learned from blank weights: behaviour cloning first, then 7.93M reinforcement learning steps on a Rust simulator. No outside AI APIs.</p>
             <p>On Team Olympus I owned the schema freeze, the vision-to-state extractor, the action inferrer and the audit layer, and merged about 80 pull requests.</p>
             <dl class="figs">
-              <div><dt>Stage 2 games won in the simulator, against scripted bots</dt><dd>21 of 24</dd></div>
+              <div><dt>Simulator games won against scripted bots</dt><dd>21 of 24</dd></div>
               <div><dt>Parameters, trained from blank weights</dt><dd>1.74M</dd></div>
               <div><dt>Time to pick a move on a laptop CPU, p95</dt><dd>2.75–3.90&nbsp;ms</dd></div>
             </dl>
@@ -150,9 +149,9 @@
           <div class="pnl__body">
             <h3>Recall</h3>
             <p class="job__what">A diagnostic quiz that remembers.</p>
-            <p>A student's mistakes are checked against their own earlier attempts. It only says a mistake came back when it can cite the exact earlier answer, and it asks a teacher before acting on anything that matters.</p>
+            <p>A student&rsquo;s mistakes are checked against their own earlier attempts. It only says a mistake came back when it can cite the exact earlier answer, and it asks a teacher before acting on anything that matters.</p>
             <p>Real students took its 20-question quiz at the event. Each one got a report drafted by the model, checked by code and redrafted if the check failed, and teachers got a dashboard for the whole class.</p>
-            <p class="stack">Python, FastAPI, multi-agent</p>
+            <p class="stack">Python, FastAPI, Pydantic, SQLite with sqlite-vec, local embeddings</p>
             <p class="links"><a class="lnk" href="https://github.com/Hexraei/recall-agentathon" rel="noopener">Code<span class="sr"> for Recall</span></a></p>
           </div>
         </article>
@@ -223,10 +222,10 @@
           <dl class="kit__list">
             <div><dt>Languages</dt><dd>Python, Java 17, C++, C, TypeScript, JavaScript, SQL, HTML and CSS</dd></div>
             <div><dt>Frameworks</dt><dd>FastAPI, React with Vite, Flutter, Java servlets and JSP on Tomcat, Streamlit, Playwright, scikit-learn</dd></div>
-            <div><dt>Agents and ML</dt><dd>Multi-agent setups with one overseer, pass or fail from measured evidence, swappable model backends, token and step budgets on every run, PPO</dd></div>
+            <div><dt>Agents and ML</dt><dd>PyTorch, PPO and behaviour cloning, one overseer over several agents, swappable model backends, token and step budgets on every run</dd></div>
             <div><dt>Security</dt><dd>AES-256-GCM, ML-KEM-768 and ML-DSA-65 through liboqs, Shamir secret sharing, SHA3-256, DCT spread-spectrum watermarking with Reed-Solomon coding</dd></div>
-            <div><dt>Data</dt><dd>MySQL, SQLite, JDBC</dd></div>
-            <div><dt>Every day</dt><dd>Claude Code in VS Code, Git and GitHub, Docker, a terminal, and a laptop that dual-boots Ubuntu and Windows</dd></div>
+            <div><dt>Data</dt><dd>MySQL, SQLite with sqlite-vec, JDBC, Pydantic contracts at every boundary</dd></div>
+            <div><dt>Every day</dt><dd>Claude Code in VS Code, Git and GitHub, Docker, and a laptop that dual-boots Ubuntu and Windows</dd></div>
           </dl>
         </div>
       </div>
@@ -238,7 +237,7 @@
       <h2 class="head" id="how-h">How I work</h2>
       <ol class="strip">
         <li class="pnl"><div class="pnl__body"><h3>Evidence decides</h3><p>The agents I build plan and act. Whether a step passed is decided by code that measured it, so anyone can check the result.</p></div></li>
-        <li class="pnl"><div class="pnl__body"><h3>I learn what I ship</h3><p>I write most of my code with Claude Code, then learn the internals well enough to defend each part in a review. I defended both of my course projects this way.</p></div></li>
+        <li class="pnl"><div class="pnl__body"><h3>I learn what I ship</h3><p>I build with Claude Code, read what it writes, and learn the internals well enough to defend each part in a review. That is how I handled both of my course project reviews.</p></div></li>
         <li class="pnl"><div class="pnl__body"><h3>Numbers come from runs</h3><p>I run the full test suite on my own laptop, and the numbers on this page come from those runs.</p></div></li>
         <li class="pnl"><div class="pnl__body"><h3>Security came first</h3><p>I came to computer science with a cybersecurity background, which is where PQWM comes from, and I had already worked in C++ with the STL.</p></div></li>
       </ol>
@@ -250,7 +249,7 @@
       <div class="pnl pnl--ink end">
         <div class="pnl__body">
           <h2 class="end__h" id="contact-h">Contact</h2>
-          <p>I'm open to hackathon teams, open-source work and projects on agentic systems. Every project above links to its code or its listing.</p>
+          <p>I&rsquo;m open to hackathon teams, open-source work and projects on agents.</p>
           <p class="end__acts"><a class="btn btn--paper" href="https://github.com/Barathkumar-17" rel="noopener">My GitHub profile</a><a class="lnk" href="#top">Back to top</a></p>
         </div>
       </div>
@@ -261,7 +260,6 @@
 <footer class="foot">
   <div class="wrap foot__in">
     <p>Barathkumar M P, 2026</p>
-    <p>Plain HTML, CSS and canvas. No framework.</p>
   </div>
 </footer>
 <script src="js/v3.js" defer></script>
