@@ -36,14 +36,15 @@ assets/           favicon
 
 ```
 v3/index.html       the page
-v3/css/v3.css       tokens, panels, layout, the cover intro and reveals
-v3/js/v3.js         the halftone background, speed lines, sea panel, menu and pause button
+v3/css/v3.css       tokens, cards, layout, the intro and reveals
+v3/js/v3.js         the live contour map, card maps, motion, menu and pause button
 v3/assets/          favicon
 ```
 
-- The look is a printed manga page: paper, ink, screentone dots and one print blue, with slanted gutters between panels.
-- Type: Dela Gothic One for display and Zen Kaku Gothic New for text, both from Google Fonts under the SIL Open Font License.
-- The cover plays a short intro once per visit. Every animation stops with Pause motion, and the page shows still frames when the system asks for reduced motion.
+- The look is a live contour map on graphite: warm white lines, one signal orange, rounded cards.
+- Type: Familjen Grotesk from Google Fonts, under the SIL Open Font License.
+- The map is drawn in the browser from noise. It bends around the pointer, ripples on a tap and drifts as you scroll.
+- Every animation stops with Pause motion, and the page shows still frames when the system asks for reduced motion.
 - Serve the folder and open `/v3/` to see it.
 
 ## License
