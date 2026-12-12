@@ -34,7 +34,7 @@
     if (!cv || !cv.getContext) return null;
     var ctx = cv.getContext("2d");
     var W = 0, H = 0, dpr = 1, phone = false;
-    var layers = [], packets = [], rings = [];
+    var layers = [], packets = [], taps = [];
     var raf = 0, last = 0, acc = 0, t = 0;
     var scrollY = window.scrollY || 0, vel = 0, flood = 0;
     var LAY = [
@@ -100,7 +100,14 @@
         var lim = p.h ? W : H, tail = p.len * 17;
         if ((p.dir > 0 && p.pos - tail > lim) || (p.dir < 0 && p.pos + tail < 0)) spawn(p, false);
       }
-      for (var r = rings.length - 1; r >= 0; r--) if (t - rings[r].t0 > .7) rings.splice(r, 1);
+      for (var r = taps.length - 1; r >= 0; r--) {
+        var T = taps[r], age = t - T.t0;
+        if (age > 1.1) { taps.splice(r, 1); continue; }
+        for (var m = 0; m < T.cells.length; m++) {
+          var C = T.cells[m];
+          if (age > C.d && age < C.s && t >= C.nx) { C.ch = glyph(); C.nx = t + .05; }
+        }
+      }
     }
     var rects = [];
     function measure() {
@@ -178,20 +185,32 @@
           ctx.fillText(p.chs[j], px, py);
         }
       }
-      /* tap rings: diamonds of characters */
-      for (var r = 0; r < rings.length; r++) {
-        var R = rings[r], u = clamp((t - R.t0) / .6, 0, 1), rad = 12 + easeOut(u) * 170;
-        var steps = Math.max(8, Math.round(rad * 4 / 15));
-        ctx.globalAlpha = .85 * (1 - u);
-        ctx.fillStyle = COL.sig;
-        for (var s = 0; s < steps; s++) {
-          var f = s / steps * 4, side = Math.floor(f), w = f - side;
-          var ex, ey;
-          if (side === 0) { ex = rad * (1 - w); ey = rad * w; }
-          else if (side === 1) { ex = -rad * w; ey = rad * (1 - w); }
-          else if (side === 2) { ex = -rad * (1 - w); ey = -rad * w; }
-          else { ex = rad * w; ey = -rad * (1 - w); }
-          ctx.fillText(R.chs[s % R.chs.length], R.x + ex - 4, R.y + ey - 6);
+      /* tap: characters scramble and settle around the tap, four violet runs leave along the row and column */
+      ctx.font = "12px " + MONO;
+      for (var r = 0; r < taps.length; r++) {
+        var T = taps[r], age = t - T.t0;
+        for (var m = 0; m < T.cells.length; m++) {
+          var C = T.cells[m];
+          if (age < C.d) continue;
+          var cx = T.x + C.dc * 17, cy = T.y + C.dr * 17, a;
+          if (age < C.s) { ctx.fillStyle = COL.sig; a = .8; }
+          else { ctx.fillStyle = COL.fg; a = .85 * (1 - clamp((age - C.s) / .45, 0, 1)); }
+          if (vis.length) a *= Math.max(.35, calm(cx, cy + sy, vis));
+          if (a < .02) continue;
+          ctx.globalAlpha = a;
+          ctx.fillText(C.ch, cx, cy);
+        }
+        var life = 1 - clamp(age / 1.05, 0, 1), dist = 17 + easeOut(clamp(age / 1.05, 0, 1)) * T.reach;
+        for (var k = 0; k < 4; k++) {
+          var ux = k === 0 ? 1 : k === 1 ? -1 : 0, uy = k === 2 ? 1 : k === 3 ? -1 : 0;
+          for (var j = 0; j < T.runs[k].length; j++) {
+            var dd = dist - j * 17;
+            if (dd < 17) break;
+            var rx = T.x + ux * dd, ry = T.y + uy * dd;
+            ctx.globalAlpha = (j === 0 ? .7 : .5 * (1 - j / T.runs[k].length)) * life * (vis.length ? Math.max(.35, calm(rx, ry + sy, vis)) : 1);
+            ctx.fillStyle = j === 0 ? COL.fg : COL.sig;
+            ctx.fillText(T.runs[k][j], rx, ry);
+          }
         }
       }
       ctx.globalAlpha = 1;
@@ -225,9 +244,21 @@
     document.addEventListener("visibilitychange", function () { document.hidden ? stop() : start(); });
     document.addEventListener("pointerdown", function (e) {
       if (!running() || e.button > 0) return;
-      var chs = []; for (var i = 0; i < 12; i++) chs.push(glyph());
-      rings.push({ x: e.clientX, y: e.clientY, t0: t, chs: chs });
-      if (rings.length > 6) rings.shift();
+      var gx = Math.round(e.clientX / 17) * 17, gy = Math.round(e.clientY / 17) * 17 - 6;
+      var cells = [], seen = {}, want = phone ? 11 : 17, tries = 0;
+      while (cells.length < want && tries++ < 200) {
+        var dc = Math.round((Math.random() + Math.random() + Math.random() - 1.5) * 3.2);
+        var dr = Math.round((Math.random() + Math.random() + Math.random() - 1.5) * 2.4);
+        var key = dc + "," + dr;
+        if (seen[key]) continue;
+        seen[key] = 1;
+        var d = Math.random() * .16;
+        cells.push({ dc: dc, dr: dr, d: d, s: d + rnd(.22, .5), ch: glyph(), nx: 0 });
+      }
+      var runs = [];
+      for (var k = 0; k < 4; k++) { var rr = []; for (var j = 0; j < 4 + ((Math.random() * 3) | 0); j++) rr.push(glyph()); runs.push(rr); }
+      taps.push({ x: gx, y: gy, t0: t, cells: cells, runs: runs, reach: phone ? 150 : 230 });
+      if (taps.length > 5) taps.shift();
     }, { passive: true });
     build();
     measure();
