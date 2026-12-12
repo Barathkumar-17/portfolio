@@ -66,7 +66,7 @@ v4/assets/          favicon
 
 ## v5
 
-`v5/` is the newest version. v1 (root), v3 and v4 stay as they were.
+`v5/` is kept as it was.
 
 ```
 v5/index.html       the page
@@ -81,6 +81,24 @@ v5/assets/          favicon
 - "M P" sits on the same line as the name, at under half its size.
 - Every animation stops with Pause motion, and the page shows still frames when the system asks for reduced motion.
 - Serve the folder and open `/v5/` to see it.
+
+## v6
+
+`v6/` is the newest version. v1 (root), v3, v4 and v5 stay as they were.
+
+```
+v6/index.html       the page
+v6/css/v6.css       tokens, layout, reveals and the motion states
+v6/js/v6.js         warm smoke, the scattered-letter field, name rise, header, nav pill, ticker, menu and pause button
+v6/assets/          favicon
+```
+
+- One warm charcoal colour for the whole page, parchment text and one tan accent. No switching between light and dark sections.
+- The background is a field of scattered code characters in parchment, tan and ember that drift and change on their own clock, over a slow warm smoke and film grain. The pointer only tilts the field a little; nothing chases it. Characters behind text fade so words always read.
+- Type: Funnel Display and Funnel Sans, with JetBrains Mono for the background characters, from Google Fonts under the SIL Open Font License.
+- Project text describes each project, with no team names.
+- Every animation stops with Pause motion, and the page shows still frames when the system asks for reduced motion.
+- Serve the folder and open `/v6/` to see it.
 
 ## License
 
