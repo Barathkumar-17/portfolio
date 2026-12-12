@@ -30,6 +30,22 @@ assets/           favicon
 - Type: Young Serif for headings, Source Serif 4 for text and Barlow Condensed for labels, all from Google Fonts under the SIL Open Font License.
 - Spacing comes from one scale (4, 8, 16, 24, 32, 48, 72 and 112 px) set as CSS variables at the top of `css/style.css`.
 
+## v3
+
+`v3/` is a separate, newer version of the site, built from scratch. The page at the root is left as it was.
+
+```
+v3/index.html       the page
+v3/css/v3.css       tokens, panels, layout, the cover intro and reveals
+v3/js/v3.js         the halftone background, speed lines, sea panel, menu and pause button
+v3/assets/          favicon
+```
+
+- The look is a printed manga page: paper, ink, screentone dots and one print blue, with slanted gutters between panels.
+- Type: Dela Gothic One for display and Zen Kaku Gothic New for text, both from Google Fonts under the SIL Open Font License.
+- The cover plays a short intro once per visit. Every animation stops with Pause motion, and the page shows still frames when the system asks for reduced motion.
+- Serve the folder and open `/v3/` to see it.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
