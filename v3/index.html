@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barathkumar M P · portfolio</title>
+<script>
+(function (d) {
+  var h = d.documentElement, rm = false, off = false, seen = false;
+  h.classList.add("js");
+  try { rm = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  try { off = localStorage.getItem("bk3-motion") === "off"; } catch (e) {}
+  try { seen = !!sessionStorage.getItem("bk3-seen"); } catch (e) {}
+  if (off) h.classList.add("still");
+  if (!rm && !off) { h.classList.add("intro"); if (seen) h.classList.add("intro-quick"); }
+  setTimeout(function () { h.classList.add("play"); }, 2600);
+})(document);
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/v3.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<main id="main">
+  <section class="cover" id="top" aria-labelledby="name">
+    <div class="wrap cover__page">
+      <div class="pnl pnl--a">
+        <div class="pnl__body">
+          <p class="cover__role">Computer science student. Frontend, backend and agentic systems.</p>
+          <h1 class="cover__name" id="name" aria-label="Barathkumar M P"><span class="cover__l1" aria-hidden="true">Barath</span><span class="cover__l2" aria-hidden="true">kumar<small> M P</small></span></h1>
+          <p class="cover__lede">I build agents that do real work, and plain code that checks what they did.</p>
+          <ul class="cover__wins" aria-label="Wins">
+            <li class="cap cap--blue"><b>1st</b> <span>Agent-A-Thon, CEG, Anna University</span></li>
+            <li class="cap cap--ink"><b>1st</b> <span>Clash of Commits, AI/ML track, VIT Chennai</span></li>
+          </ul>
+          <div class="cover__acts">
+            <a class="btn btn--ink" href="#work">See the work</a>
+            <a class="btn btn--line" href="https://github.com/Barathkumar-17" rel="noopener">GitHub</a>
+          </div>
+        </div>
+      </div>
+      <div class="pnl pnl--c">
+        <div class="pnl__body">
+          <p class="bubble">A model proposes. Plain code decides.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+</body>
+</html>
