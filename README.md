@@ -84,7 +84,7 @@ v5/assets/          favicon
 
 ## v6
 
-`v6/` is the newest version. v1 (root), v3, v4 and v5 stay as they were.
+`v6/` is the sixth version.
 
 ```
 v6/index.html       the page
@@ -100,6 +100,25 @@ v6/assets/          favicon
 - Project text describes each project, with no team names.
 - Every animation stops with Pause motion, and the page shows still frames when the system asks for reduced motion.
 - Serve the folder and open `/v6/` to see it.
+
+## v7
+
+`v7/` is the newest version. v1 (root) and v3 to v6 stay as they were.
+
+```
+v7/index.html       the page
+v7/css/v7.css       tokens, layout, interface states and reveals
+v7/js/v7.js         the moving character background, the six project scenes, intro, nav, menu, accordions, toolkit lookup and pause button
+v7/assets/          favicon
+```
+
+- Graphite with one soft violet, the same colours from top to bottom.
+- A background of code characters in three layers that is always moving: drifting, changing, violet runs travelling in straight lines, streaks when you scroll and a ring where you tap. It thins out behind text so the words stay easy to read. Nothing follows the pointer.
+- Each project is drawn live in characters: a game arena for CrownZero, linked answers for Recall, a payment gate for PayGate, a rotating four-dimensional cube for Tesseract, envelopes and a traced leak for PQWM, and endpoint probes for Sentri. Drag a scene to scrub it; tap it to jump to the project.
+- Pointing at a tool in the toolkit lists the projects on the page that use it.
+- Type: Bricolage Grotesque for headings, Onest for text and Martian Mono for labels and characters, from Google Fonts under the SIL Open Font License.
+- Every animation stops with Pause motion, and the page shows still frames when the system asks for reduced motion.
+- Serve the folder and open `/v7/` to see it.
 
 ## License
 
