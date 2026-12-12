@@ -394,7 +394,6 @@ html.intro-quick { --k: .4; }
   0% { opacity: 0; transform: scale(.6); }
   100% { opacity: 1; transform: none; }
 }
-@keyframes drop { from { transform: translateY(-110%); } to { transform: none; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 html.intro .cover .pnl::after { animation: wipe calc(var(--k) * 320ms) steps(5, end) both; }
 html.intro .pnl--b::after { animation-delay: calc(var(--k) * 110ms) !important; }
@@ -408,13 +407,12 @@ html.intro .cover__acts { animation: rise calc(var(--k) * 340ms) calc(var(--k) *
 html.intro .bubble { animation: pop calc(var(--k) * 300ms) calc(var(--k) * 760ms) steps(4, end) both; }
 html.intro .sea { animation: fade calc(var(--k) * 400ms) calc(var(--k) * 300ms) both; }
 html.intro .cap--note { animation: rise calc(var(--k) * 320ms) calc(var(--k) * 1000ms) cubic-bezier(.2, .8, .3, 1) both; }
-html.intro .top { animation: drop calc(var(--k) * 360ms) calc(var(--k) * 1040ms) cubic-bezier(.2, .8, .3, 1) both; }
 html.intro .cover .pnl::after, html.intro .cover__l1, html.intro .cover__l2,
 html.intro .cover__lede, html.intro .cover__wins li, html.intro .cover__acts, html.intro .bubble,
-html.intro .sea, html.intro .cap--note, html.intro .top { animation-play-state: paused; }
+html.intro .sea, html.intro .cap--note { animation-play-state: paused; }
 html.intro.play .cover .pnl::after, html.intro.play .cover__l1, html.intro.play .cover__l2,
 html.intro.play .cover__lede, html.intro.play .cover__wins li, html.intro.play .cover__acts, html.intro.play .bubble,
-html.intro.play .sea, html.intro.play .cap--note, html.intro.play .top { animation-play-state: running; }
+html.intro.play .sea, html.intro.play .cap--note { animation-play-state: running; }
 
 /* Sections ink in once, panel by panel, as they come into view. */
 html.reveal .sec:not(.is-in) .pnl::after { transform: scaleX(1); }
