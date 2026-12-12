@@ -295,6 +295,12 @@ main, .top, .foot { position: relative; z-index: 1; }
   .job--wide .pnl__body { padding-right: calc(var(--pad) + var(--s)); }
   .job--side { margin-left: calc(-1 * var(--s)); --clip: polygon(var(--s) 0, 100% 0, 100% 100%, 0 100%); }
   .job--side .pnl__body { padding-left: calc(var(--pad) + var(--s)); }
+  #tesseract { grid-column: span 4; --clip: polygon(0 0, 100% 0, calc(100% - var(--s)) 100%, 0 100%); }
+  #tesseract .pnl__body { padding-right: calc(var(--pad) + var(--s)); }
+  #paygate { grid-column: span 3; margin-left: calc(-1 * var(--s)); --clip: polygon(var(--s) 0, 100% 0, calc(100% - var(--s)) 100%, 0 100%); }
+  #paygate .pnl__body { padding-inline: calc(var(--pad) + var(--s) * .5); }
+  #pqwm { grid-column: span 5; margin-left: calc(-1 * var(--s)); --clip: polygon(var(--s) 0, 100% 0, 100% 100%, 0 100%); }
+  #pqwm .pnl__body { padding-left: calc(var(--pad) + var(--s)); }
   .job--third { grid-column: span 5; }
   .job--rest { grid-column: span 7; }
   .more__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--pad); }
