@@ -101,8 +101,8 @@
     doc.addEventListener("pointerleave", function () { mouse.x = mouse.y = -9999; });
   }
 
-  // Speed lines behind the name. They burst in with the name, then boil
-  // gently, like redrawn ink, and lean toward the mouse.
+  // Speed lines behind the name. They burst in with the name, then hold
+  // still and only lean toward the mouse.
   var linesCanvas = doc.querySelector(".lines");
   var panelA = doc.querySelector(".pnl--a");
   var L = { list: [], focus: null, target: null, burstAt: -1 };
@@ -126,13 +126,14 @@
     var R = Math.sqrt(Math.pow(Math.max(fx, W - fx), 2) + Math.pow(Math.max(fy, H - fy), 2)) + 8;
     var span = Math.min(W, H * 1.4);
     // p goes from 0 to 1 during the burst; settled lines sit at p = 1.
-    var p = 1, alpha = 0.12;
+    var p = 1, alpha = 0.12, shake = false;
     if (!still && L.burstAt >= 0) {
       var e = t - L.burstAt;
       if (e < 0) p = 0;
       else if (e < 0.42) p = Math.ceil(e / 0.084) / 5;
       if (e >= 0 && e < 1.2) alpha = 0.12 + 0.3 * Math.max(0, 1 - Math.max(0, e - 0.3) / 0.9);
       if (e < 0) alpha = 0;
+      shake = e >= 0 && e < 0.6;
     }
     ctx.clearRect(0, 0, W, H);
     if (alpha <= 0) return;
@@ -140,7 +141,7 @@
     ctx.beginPath();
     for (var i = 0; i < L.list.length; i++) {
       var l = L.list[i];
-      if (!still) l.a += (Math.random() - 0.5) * 0.006;
+      if (shake) l.a += (Math.random() - 0.5) * 0.006;
       var r0 = l.r * span * (1 + (1 - p) * 2.4);
       if (r0 >= R) continue;
       var half = (l.w * 1.7) / R;
