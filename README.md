@@ -103,7 +103,7 @@ v6/assets/          favicon
 
 ## v7
 
-`v7/` is the newest version. v1 (root) and v3 to v6 stay as they were.
+`v7/` is the newest version. The root page (v2) and v3 to v6 stay as they were.
 
 ```
 v7/index.html       the page
@@ -113,7 +113,7 @@ v7/assets/          favicon
 ```
 
 - Graphite with one soft violet, the same colours from top to bottom.
-- A background of code characters in three layers that is always moving: drifting, changing, violet runs travelling in straight lines, streaks when you scroll and a ring where you tap. It thins out behind text so the words stay easy to read. Nothing follows the pointer.
+- A background of code characters in three layers that is always moving: drifting, changing, violet runs travelling in straight lines and streaks when you scroll. A tap makes the characters around it scramble and settle while four short violet runs leave along its row and column. It thins out behind text so the words stay easy to read. Nothing follows the pointer.
 - Each project is drawn live in characters: a game arena for CrownZero, linked answers for Recall, a payment gate for PayGate, a rotating four-dimensional cube for Tesseract, envelopes and a traced leak for PQWM, and endpoint probes for Sentri. Drag a scene to scrub it; tap it to jump to the project.
 - Pointing at a tool in the toolkit lists the projects on the page that use it.
 - Type: Bricolage Grotesque for headings, Onest for text and Martian Mono for labels and characters, from Google Fonts under the SIL Open Font License.
