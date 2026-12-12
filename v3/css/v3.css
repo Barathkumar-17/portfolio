@@ -46,6 +46,7 @@ img, svg, canvas { display: block; }
 .skip:focus { top: 12px; }
 .wrap { width: min(100% - 2 * var(--side), var(--wrap)); margin-inline: auto; }
 main, .top, .foot { position: relative; z-index: 1; }
+main { overflow-x: clip; }
 
 /* links and buttons */
 .lnk {
@@ -107,6 +108,8 @@ main, .top, .foot { position: relative; z-index: 1; }
   .top { position: static; }
   .pnl::after { display: none !important; }
   html.reveal .sec .head { opacity: 1 !important; transform: rotate(-1deg) !important; }
+  html.reveal .sec .pnl__body > * { opacity: 1 !important; }
+  .progress, .cur, .burst, .ticker { display: none !important; }
   .pnl, .sec { break-inside: avoid; }
 }
 
@@ -126,8 +129,13 @@ main, .top, .foot { position: relative; z-index: 1; }
   font-weight: 500; font-size: 1rem; color: var(--ink); text-decoration: none;
   text-decoration-thickness: 3px; text-underline-offset: 8px;
 }
-.nav a:hover { text-decoration: underline; text-decoration-color: var(--ink); }
-.nav a[aria-current="true"] { text-decoration: underline; text-decoration-color: var(--blue); }
+.nav a { position: relative; }
+.nav a::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: 8px; height: 3px; background: var(--ink);
+  transform: scaleX(0); transform-origin: 100% 50%; transition: transform .35s cubic-bezier(.2, .8, .2, 1), background-color .2s;
+}
+.nav a:hover::after { transform: scaleX(1); transform-origin: 0 50%; }
+.nav a[aria-current="true"]::after { transform: scaleX(1); background: var(--blue); }
 
 .motion[hidden] { display: none; }
 .motion {
@@ -393,6 +401,78 @@ main, .top, .foot { position: relative; z-index: 1; }
 .foot__in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; font-size: .9rem; color: var(--muted); }
 .foot__in p { background: var(--paper); padding: 2px 6px; margin-inline: -6px; }
 
+/* Motion that answers the reader. JS sets the custom properties every frame
+   with easing, so nothing here needs a transition except hover states. */
+.progress {
+  position: fixed; left: 0; right: 0; top: 0; z-index: 30; height: 3px;
+  background: var(--blue); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none;
+}
+.cur {
+  position: fixed; left: 0; top: 0; z-index: 40; width: 34px; height: 34px; margin: -17px 0 0 -17px;
+  border: 2px solid var(--ink); border-radius: 50%; pointer-events: none;
+  opacity: 0; transition: opacity .25s, scale .3s cubic-bezier(.2, .8, .2, 1), background-color .25s, border-color .25s;
+}
+.cur.is-on { opacity: 1; }
+.cur.is-link { scale: 1.7; background: rgba(50, 85, 164, .16); border-color: var(--blue); }
+.cur.is-dark { border-color: var(--paper); }
+.cur.is-dark.is-link { background: rgba(245, 245, 240, .18); border-color: var(--paper); }
+html:not(.moving) .cur { display: none; }
+
+/* the cover leans toward the pointer: name, lines, desk and bubble move by different amounts */
+html.moving .cover__name { translate: calc(var(--px, 0) * -14px) calc(var(--py, 0) * -8px); }
+html.moving .cover__lede, html.moving .cover__wins { translate: calc(var(--px, 0) * -6px) calc(var(--py, 0) * -3px); }
+html.moving .lines { translate: calc(var(--px, 0) * 18px) calc(var(--py, 0) * 12px); scale: 1.06; }
+html.moving .desk { translate: calc(var(--px, 0) * -10px) calc(var(--py, 0) * -6px); scale: 1.05; }
+html.moving .bubble { translate: calc(var(--px, 0) * 12px) calc(var(--py, 0) * 9px); }
+
+/* panels tilt a few degrees toward the pointer */
+.tilt { transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+
+/* fast scrolling smears the panel rows a little, like a moving page */
+html.moving .wins, html.moving .grid, html.moving .strip, html.moving .kit { transform-origin: 50% 0; }
+html.moving .wins, html.moving .grid, html.moving .strip { transform: skewY(calc(var(--smear, 0) * .9deg)); }
+html.moving .head { translate: calc(var(--smear, 0) * -16px) 0; }
+
+/* buttons and links lean toward the pointer, and buttons get an ink sweep */
+.mag { translate: var(--mx, 0px) var(--my, 0px); transition: translate .35s cubic-bezier(.2, .8, .2, 1), background-color .15s, color .15s, border-color .15s; }
+.btn { position: relative; overflow: hidden; isolation: isolate; }
+.btn::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--blue);
+  transform: scaleX(0); transform-origin: 100% 50%; transition: transform .4s cubic-bezier(.2, .8, .2, 1);
+}
+.btn:hover::before { transform: scaleX(1); transform-origin: 0 50%; }
+.btn--ink:hover, .btn--paper:hover { background: var(--ink); border-color: var(--blue); }
+.btn--paper:hover { background: var(--paper); }
+.btn--line:hover { background: var(--paper); color: var(--paper); border-color: var(--blue); }
+
+/* project names underline from the left on hover */
+.job h3 {
+  width: fit-content; padding-bottom: 4px;
+  background: linear-gradient(var(--blue), var(--blue)) 0 100% / 0 3px no-repeat;
+  transition: background-size .45s cubic-bezier(.2, .8, .2, 1);
+}
+.job:hover h3, .job:focus-within h3 { background-size: 100% 3px; }
+
+/* a halftone burst where a finger taps */
+.burst {
+  position: fixed; z-index: 40; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; pointer-events: none;
+  background-image: radial-gradient(var(--ink) 1.6px, transparent 2px); background-size: 8px 8px;
+  -webkit-mask: radial-gradient(circle, #000 0 30%, transparent 70%); mask: radial-gradient(circle, #000 0 30%, transparent 70%);
+  animation: burst .6s cubic-bezier(.2, .8, .2, 1) forwards;
+}
+@keyframes burst { from { opacity: .9; transform: scale(.2); } to { opacity: 0; transform: scale(1.5); } }
+
+/* a band of tools that drifts sideways and speeds up with scrolling */
+.ticker {
+  margin-top: clamp(28px, 4vw, 44px); overflow: hidden; background: var(--ink); color: var(--paper);
+  transform: rotate(-1.2deg); margin-inline: calc(50% - 50vw - 24px);
+}
+.ticker__track { display: flex; width: max-content; padding: 14px 0 16px; will-change: transform; }
+.ticker__track span { font-family: var(--f-head); font-size: clamp(1.15rem, 2.2vw, 1.7rem); line-height: 1; white-space: nowrap; padding: 0 .55em; }
+.ticker__track i { align-self: center; width: .42em; height: .42em; border-radius: 50%; background: var(--blue); flex: none; }
+html:not(.moving) .ticker__track { flex-wrap: wrap; width: auto; justify-content: center; row-gap: 10px; }
+html:not(.moving) .ticker__track [data-copy] { display: none; }
+
 /* Opening: every panel is inked over, then the ink pulls back, the name slams in,
    the bubble pops and the captions stamp down. Runs once per visit, shorter after that. */
 html.intro { --k: 1; }
@@ -400,10 +480,10 @@ html.intro-quick { --k: .4; }
 @keyframes wipe { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 @keyframes slam {
   0% { opacity: 0; transform: scale(1.8) translate(6%, -8%); animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
-  38% { opacity: 1; transform: scale(.95); animation-timing-function: steps(1, end); }
-  52% { transform: scale(1.03) translate(-1.2%, .8%); animation-timing-function: steps(1, end); }
-  66% { transform: translate(1.4%, -.8%); animation-timing-function: steps(1, end); }
-  80% { transform: translate(-.6%, .4%); animation-timing-function: steps(1, end); }
+  42% { opacity: 1; transform: scale(.96); animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
+  58% { transform: scale(1.02) translate(-.8%, .5%); animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
+  74% { transform: translate(.6%, -.3%); animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
+  88% { transform: translate(-.2%, .1%); animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
   100% { opacity: 1; transform: none; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
@@ -416,16 +496,16 @@ html.intro-quick { --k: .4; }
   100% { opacity: 1; transform: none; }
 }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-html.intro .cover .pnl::after { animation: wipe calc(var(--k) * 320ms) steps(5, end) both; }
+html.intro .cover .pnl::after { animation: wipe calc(var(--k) * 520ms) cubic-bezier(.77, 0, .18, 1) both; }
 html.intro .pnl--b::after { animation-delay: calc(var(--k) * 110ms) !important; }
 html.intro .pnl--c::after { animation-delay: calc(var(--k) * 210ms) !important; }
-html.intro .cover__l1 { animation: slam calc(var(--k) * 380ms) calc(var(--k) * 360ms) both; }
-html.intro .cover__l2 { animation: slam calc(var(--k) * 380ms) calc(var(--k) * 450ms) both; }
+html.intro .cover__l1 { animation: slam calc(var(--k) * 560ms) calc(var(--k) * 380ms) both; }
+html.intro .cover__l2 { animation: slam calc(var(--k) * 560ms) calc(var(--k) * 480ms) both; }
 html.intro .cover__lede { animation: rise calc(var(--k) * 360ms) calc(var(--k) * 680ms) cubic-bezier(.2, .8, .3, 1) both; }
-html.intro .cover__wins li { animation: stamp calc(var(--k) * 240ms) calc(var(--k) * 840ms) steps(3, end) both; }
+html.intro .cover__wins li { animation: stamp calc(var(--k) * 380ms) calc(var(--k) * 840ms) cubic-bezier(.2, .8, .2, 1) both; }
 html.intro .cover__wins li + li { animation-delay: calc(var(--k) * 930ms); }
 html.intro .cover__acts { animation: rise calc(var(--k) * 340ms) calc(var(--k) * 980ms) cubic-bezier(.2, .8, .3, 1) both; }
-html.intro .bubble { animation: pop calc(var(--k) * 300ms) calc(var(--k) * 760ms) steps(4, end) both; }
+html.intro .bubble { animation: pop calc(var(--k) * 520ms) calc(var(--k) * 760ms) cubic-bezier(.34, 1.5, .64, 1) both; }
 html.intro .desk { animation: fade calc(var(--k) * 400ms) calc(var(--k) * 300ms) both; }
 html.intro .cap--note { animation: rise calc(var(--k) * 320ms) calc(var(--k) * 1000ms) cubic-bezier(.2, .8, .3, 1) both; }
 html.intro .cover .pnl::after, html.intro .cover__l1, html.intro .cover__l2,
@@ -435,12 +515,22 @@ html.intro.play .cover .pnl::after, html.intro.play .cover__l1, html.intro.play 
 html.intro.play .cover__lede, html.intro.play .cover__wins li, html.intro.play .cover__acts, html.intro.play .bubble,
 html.intro.play .desk, html.intro.play .cap--note { animation-play-state: running; }
 
-/* Sections ink in once, panel by panel, as they come into view. */
-html.reveal .sec:not(.is-in) .pnl::after { transform: scaleX(1); }
-html.reveal .sec:not(.is-in) .head { opacity: 0; transform: translateX(-18px) rotate(-1deg); }
-html.reveal .sec.is-in .pnl::after { animation: wipe 340ms calc(var(--i, 0) * 90ms) steps(6, end) both; }
-html.reveal .sec.is-in .head { animation: headin 300ms steps(4, end) both; }
-@keyframes headin { from { opacity: 0; transform: translateX(-18px) rotate(-1deg); } to { opacity: 1; transform: rotate(-1deg); } }
+/* Each panel inks in as it comes into view: the ink pulls back, the words rise
+   after it, and work panels slide in from alternating sides. */
+html.reveal .sec .pnl:not(.is-in)::after { transform: scaleX(1); }
+html.reveal .sec .pnl:not(.is-in) .pnl__body > * { opacity: 0; }
+html.reveal .sec .head:not(.is-in) { opacity: 0; transform: translateX(-24px) rotate(-1deg); }
+html.reveal .sec .pnl.is-in::after { animation: wipe 640ms calc(var(--i, 0) * 110ms) cubic-bezier(.77, 0, .18, 1) both; }
+html.reveal .sec .pnl.is-in .pnl__body > * { animation: bodyin 640ms calc(var(--i, 0) * 110ms + 260ms) cubic-bezier(.2, .8, .2, 1) both; }
+html.reveal .sec .pnl.is-in .pnl__body > :nth-child(2) { animation-delay: calc(var(--i, 0) * 110ms + 320ms); }
+html.reveal .sec .pnl.is-in .pnl__body > :nth-child(n+3) { animation-delay: calc(var(--i, 0) * 110ms + 380ms); }
+html.reveal .sec .head.is-in { animation: headin 620ms cubic-bezier(.2, .8, .2, 1) both; }
+html.reveal #work .job.is-in:nth-child(odd), html.reveal .strip > .pnl.is-in:nth-child(odd), html.reveal .wins > .pnl.is-in:nth-child(odd) { animation: slidein-l 760ms calc(var(--i, 0) * 110ms) cubic-bezier(.2, .8, .2, 1) both; }
+html.reveal #work .job.is-in:nth-child(even), html.reveal .strip > .pnl.is-in:nth-child(even), html.reveal .wins > .pnl.is-in:nth-child(even) { animation: slidein-r 760ms calc(var(--i, 0) * 110ms) cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes headin { from { opacity: 0; transform: translateX(-24px) rotate(-3deg); } to { opacity: 1; transform: rotate(-1deg); } }
+@keyframes bodyin { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: 0 0; } }
+@keyframes slidein-l { from { translate: -48px 0; } to { translate: 0 0; } }
+@keyframes slidein-r { from { translate: 48px 0; } to { translate: 0 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

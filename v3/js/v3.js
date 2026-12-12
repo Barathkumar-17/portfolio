@@ -35,6 +35,7 @@
   Loop.prototype.still = function () { this.stop(); this.draw(0, true); };
   function refresh() {
     loops.forEach(function (l) { if (moving()) l.start(); else l.still(); });
+    if (hooks.motion) hooks.motion(moving());
   }
 
   // Size a canvas to its box at up to 2x pixel density.
@@ -85,7 +86,7 @@
     ctx.fill();
   }
   if (toneCanvas && toneCanvas.getContext) {
-    var toneLoop = new Loop(20, function (t) { drawTone(t); }, null);
+    var toneLoop = new Loop(30, function (t) { drawTone(t); }, null);
     var toneQueued = false;
     var redrawTone = function () {
       if (toneLoop.raf || toneQueued) return;
@@ -94,18 +95,32 @@
     };
     window.addEventListener("scroll", redrawTone, { passive: true });
     window.addEventListener("resize", redrawTone);
+    // the halo follows a mouse, and a finger while it is down
+    var halo = { x: -9999, y: -9999 };
     window.addEventListener("pointermove", function (e) {
-      if (e.pointerType !== "mouse") return;
-      mouse.x = e.clientX; mouse.y = e.clientY;
+      if (e.pointerType !== "mouse" && e.buttons === 0) return;
+      halo.x = e.clientX; halo.y = e.clientY;
+      if (mouse.x < -999) { mouse.x = halo.x; mouse.y = halo.y; }
     }, { passive: true });
-    doc.addEventListener("pointerleave", function () { mouse.x = mouse.y = -9999; });
+    window.addEventListener("pointerdown", function (e) {
+      halo.x = mouse.x = e.clientX; halo.y = mouse.y = e.clientY;
+    }, { passive: true });
+    window.addEventListener("pointerup", function (e) {
+      if (e.pointerType !== "mouse") setTimeout(function () { halo.x = halo.y = mouse.x = mouse.y = -9999; }, 450);
+    }, { passive: true });
+    doc.addEventListener("pointerleave", function () { halo.x = halo.y = mouse.x = mouse.y = -9999; });
+    // ease the halo toward the pointer so it trails instead of jumping
+    toneLoop.draw = function (t) {
+      if (halo.x > -999) { mouse.x += (halo.x - mouse.x) * 0.22; mouse.y += (halo.y - mouse.y) * 0.22; }
+      drawTone(t);
+    };
   }
 
   // Speed lines behind the name. They burst in with the name, then hold
   // still and only lean toward the mouse.
   var linesCanvas = doc.querySelector(".lines");
   var panelA = doc.querySelector(".pnl--a");
-  var L = { list: [], focus: null, target: null, burstAt: -1 };
+  var L = { list: [], focus: null, target: null, burstAt: -1, speed: 0 };
   function linesHome() {
     var phone = window.innerWidth < 600;
     return phone ? { x: 0.8, y: 0.3 } : { x: 0.68, y: 0.36 };
@@ -120,8 +135,8 @@
     var f = fit(linesCanvas), ctx = f.ctx, W = f.w, H = f.h;
     var home = linesHome();
     if (!L.focus || still) { L.focus = { x: home.x, y: home.y }; L.target = { x: home.x, y: home.y }; }
-    L.focus.x += (L.target.x - L.focus.x) * 0.25;
-    L.focus.y += (L.target.y - L.focus.y) * 0.25;
+    L.focus.x += (L.target.x - L.focus.x) * 0.12;
+    L.focus.y += (L.target.y - L.focus.y) * 0.12;
     var fx = L.focus.x * W, fy = L.focus.y * H;
     var R = Math.sqrt(Math.pow(Math.max(fx, W - fx), 2) + Math.pow(Math.max(fy, H - fy), 2)) + 8;
     var span = Math.min(W, H * 1.4);
@@ -130,11 +145,14 @@
     if (!still && L.burstAt >= 0) {
       var e = t - L.burstAt;
       if (e < 0) p = 0;
-      else if (e < 0.42) p = Math.ceil(e / 0.084) / 5;
+      else if (e < 0.5) p = 1 - Math.pow(1 - e / 0.5, 3);
       if (e >= 0 && e < 1.2) alpha = 0.12 + 0.3 * Math.max(0, 1 - Math.max(0, e - 0.3) / 0.9);
       if (e < 0) alpha = 0;
       shake = e >= 0 && e < 0.6;
     }
+    // fast scrolling darkens the lines and pulls them in toward the focus
+    if (!still) alpha += L.speed * 0.22;
+    var pull = still ? 1 : 1 - L.speed * 0.35;
     ctx.clearRect(0, 0, W, H);
     if (alpha <= 0) return;
     ctx.fillStyle = "rgba(17, 17, 20, " + alpha.toFixed(3) + ")";
@@ -142,7 +160,7 @@
     for (var i = 0; i < L.list.length; i++) {
       var l = L.list[i];
       if (shake) l.a += (Math.random() - 0.5) * 0.006;
-      var r0 = l.r * span * (1 + (1 - p) * 2.4);
+      var r0 = l.r * span * pull * (1 + (1 - p) * 2.4);
       if (r0 >= R) continue;
       var half = (l.w * 1.7) / R;
       ctx.moveTo(fx + Math.cos(l.a) * r0, fy + Math.sin(l.a) * r0);
@@ -155,7 +173,7 @@
   var linesLoop = null;
   if (linesCanvas && linesCanvas.getContext) {
     seedLines();
-    linesLoop = new Loop(10, drawLines, linesCanvas);
+    linesLoop = new Loop(30, drawLines, linesCanvas);
     if (watch) watch.observe(linesCanvas);
     panelA.addEventListener("pointermove", function (e) {
       if (e.pointerType !== "mouse" || !L.target) return;
@@ -165,6 +183,7 @@
     });
     panelA.addEventListener("pointerleave", function () { L.target = linesHome(); });
     hooks.burst = function (at) { L.burstAt = at; };
+    hooks.speed = function (v) { L.speed = Math.min(1, v); };
   }
 
   // The desk panel: a laptop at night typing code and running its tests,
@@ -296,10 +315,12 @@
     root.classList.add("play");
   }
 
-  // Sections ink in as they come into view.
+  // Panels and headings ink in one by one as they come into view.
   var sections = doc.querySelectorAll(".sec");
+  var revealItems = [];
   sections.forEach(function (sec) {
-    sec.querySelectorAll(".pnl").forEach(function (p, i) { p.style.setProperty("--i", i); });
+    sec.querySelectorAll(".pnl").forEach(function (p, i) { p.style.setProperty("--i", i % 2); revealItems.push(p); });
+    sec.querySelectorAll(".head").forEach(function (h) { revealItems.push(h); });
   });
   if (moving() && "IntersectionObserver" in window) {
     root.classList.add("reveal");
@@ -309,8 +330,8 @@
         e.target.classList.add("is-in");
         seen.unobserve(e.target);
       });
-    }, { rootMargin: "0px 0px -12% 0px", threshold: 0.08 });
-    sections.forEach(function (s) { seen.observe(s); });
+    }, { rootMargin: "0px 0px -10% 0px", threshold: 0.12 });
+    revealItems.forEach(function (el) { seen.observe(el); });
   }
 
   // Underline the nav link for the section in the middle of the screen.
@@ -348,6 +369,147 @@
     });
     window.addEventListener("resize", function () { if (window.innerWidth >= 860) setMenu(false); });
   }
+
+  // Motion that follows the reader: a cursor dot, panels that tilt toward
+  // the pointer, buttons that lean in, a scroll bar, a scroll smear, a tool
+  // ticker tied to scroll speed and an ink burst where a finger taps.
+  // Everything eases with one rAF loop and stops with Pause or reduced motion.
+  var fine = window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var M = {
+    on: false, raf: 0, px: 0, py: 0, tx: 0, ty: 0, cx: -100, cy: -100, ccx: -100, ccy: -100,
+    lastY: window.scrollY, vel: 0, smear: 0, tick: 0, tilt: null
+  };
+  var bar = doc.createElement("div"); bar.className = "progress"; bar.setAttribute("aria-hidden", "true");
+  doc.body.appendChild(bar);
+  var cur = null;
+  if (fine) { cur = doc.createElement("div"); cur.className = "cur"; cur.setAttribute("aria-hidden", "true"); doc.body.appendChild(cur); }
+  var cover = doc.querySelector(".cover");
+  var ticker = doc.querySelector(".ticker__track");
+  var lerp = function (a, b, k) { return a + (b - a) * k; };
+
+  function frame(now) {
+    M.raf = requestAnimationFrame(frame);
+    // scroll progress and velocity
+    var y = window.scrollY, max = Math.max(1, doc.documentElement.scrollHeight - window.innerHeight);
+    bar.style.transform = "scaleX(" + (y / max).toFixed(4) + ")";
+    var v = y - M.lastY; M.lastY = y;
+    M.vel = lerp(M.vel, v, 0.18);
+    var sm = Math.max(-1, Math.min(1, M.vel / 40));
+    M.smear = lerp(M.smear, sm, 0.12);
+    root.style.setProperty("--smear", M.smear.toFixed(3));
+    if (hooks.speed) hooks.speed(Math.abs(M.smear));
+    // cover parallax toward the pointer
+    if (!fine && cover) { M.tx = 0; M.ty = Math.min(1.4, y / Math.max(1, cover.offsetHeight) * 1.6); }
+    M.px = lerp(M.px, M.tx, 0.08); M.py = lerp(M.py, M.ty, 0.08);
+    if (cover) { cover.style.setProperty("--px", M.px.toFixed(3)); cover.style.setProperty("--py", M.py.toFixed(3)); }
+    // cursor dot
+    if (cur) {
+      M.ccx = lerp(M.ccx, M.cx, 0.22); M.ccy = lerp(M.ccy, M.cy, 0.22);
+      cur.style.transform = "translate3d(" + M.ccx.toFixed(1) + "px," + M.ccy.toFixed(1) + "px,0)";
+    }
+    // ticker: steady drift plus scroll speed
+    if (ticker) {
+      M.tick -= 0.6 + Math.abs(M.vel) * 0.35;
+      var half = ticker.scrollWidth / 2;
+      if (half > 0 && -M.tick > half) M.tick += half;
+      ticker.style.transform = "translate3d(" + M.tick.toFixed(1) + "px,0,0)";
+    }
+    // tilted panel eases toward its target and back to rest
+    var tl = M.tilt;
+    if (tl) {
+      tl.rx = lerp(tl.rx, tl.trx, 0.14); tl.ry = lerp(tl.ry, tl.try_, 0.14);
+      tl.el.style.setProperty("--rx", tl.rx.toFixed(2) + "deg");
+      tl.el.style.setProperty("--ry", tl.ry.toFixed(2) + "deg");
+      if (!tl.active && Math.abs(tl.rx) < 0.02 && Math.abs(tl.ry) < 0.02) { tl.el.style.removeProperty("--rx"); tl.el.style.removeProperty("--ry"); M.tilt = null; }
+    }
+  }
+  function motionOn() {
+    if (M.on) return; M.on = true; root.classList.add("moving");
+    M.lastY = window.scrollY; M.raf = requestAnimationFrame(frame);
+  }
+  function motionOff() {
+    if (!M.on) return; M.on = false; root.classList.remove("moving");
+    cancelAnimationFrame(M.raf); M.raf = 0;
+    root.style.setProperty("--smear", "0");
+    if (cover) { cover.style.removeProperty("--px"); cover.style.removeProperty("--py"); }
+    if (ticker) ticker.style.transform = "";
+    doc.querySelectorAll(".tilt").forEach(function (el) { el.style.removeProperty("--rx"); el.style.removeProperty("--ry"); });
+    doc.querySelectorAll(".mag").forEach(function (el) { el.style.removeProperty("--mx"); el.style.removeProperty("--my"); });
+    M.tilt = null;
+    // the progress bar still tracks scroll when motion is off
+    paintBar();
+  }
+  function paintBar() {
+    var max = Math.max(1, doc.documentElement.scrollHeight - window.innerHeight);
+    bar.style.transform = "scaleX(" + (window.scrollY / max).toFixed(4) + ")";
+  }
+  window.addEventListener("scroll", function () { if (!M.on) paintBar(); }, { passive: true });
+  hooks.motion = function (on) { if (on) motionOn(); else motionOff(); };
+
+  window.addEventListener("pointermove", function (e) {
+    if (!M.on) return;
+    M.cx = e.clientX; M.cy = e.clientY;
+    if (cur && e.pointerType === "mouse") cur.classList.add("is-on");
+    if (cover) {
+      var r = cover.getBoundingClientRect();
+      if (e.clientY < r.bottom) {
+        M.tx = Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1));
+        M.ty = Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1));
+      }
+    }
+  }, { passive: true });
+  doc.addEventListener("pointerleave", function () { if (cur) cur.classList.remove("is-on"); M.tx = M.ty = 0; });
+
+  // the cursor dot grows over anything you can press
+  if (cur) {
+    doc.addEventListener("pointerover", function (e) {
+      var hit = e.target.closest && e.target.closest("a, button");
+      cur.classList.toggle("is-link", !!hit);
+      cur.classList.toggle("is-dark", !!(e.target.closest && e.target.closest(".pnl--ink, .pnl--blue, .btn--ink")));
+    });
+  }
+
+  // panels tilt toward the pointer, a few degrees at most
+  doc.querySelectorAll(".job, .win, .strip > li, .log, .kit, .end").forEach(function (el) {
+    el.classList.add("tilt");
+    el.addEventListener("pointermove", function (e) {
+      if (!M.on || e.pointerType !== "mouse") return;
+      var r = el.getBoundingClientRect();
+      var nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5;
+      var amp = Math.max(2.2, Math.min(5, 1800 / Math.max(r.width, r.height)));
+      if (!M.tilt || M.tilt.el !== el) {
+        if (M.tilt) { M.tilt.el.style.removeProperty("--rx"); M.tilt.el.style.removeProperty("--ry"); }
+        M.tilt = { el: el, rx: 0, ry: 0, trx: 0, try_: 0, active: true };
+      }
+      M.tilt.active = true; M.tilt.trx = -ny * amp; M.tilt.try_ = nx * amp;
+    });
+    el.addEventListener("pointerleave", function () {
+      if (M.tilt && M.tilt.el === el) { M.tilt.active = false; M.tilt.trx = 0; M.tilt.try_ = 0; }
+    });
+  });
+
+  // buttons and links lean toward the pointer
+  doc.querySelectorAll(".btn, .lnk, .nav a, .more__list h4 a").forEach(function (el) {
+    el.classList.add("mag");
+    el.addEventListener("pointermove", function (e) {
+      if (!M.on || e.pointerType !== "mouse") return;
+      var r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", (((e.clientX - r.left) / r.width - 0.5) * 8).toFixed(1) + "px");
+      el.style.setProperty("--my", (((e.clientY - r.top) / r.height - 0.5) * 6).toFixed(1) + "px");
+    });
+    el.addEventListener("pointerleave", function () { el.style.removeProperty("--mx"); el.style.removeProperty("--my"); });
+  });
+
+  // a small halftone burst where a finger or pen taps
+  doc.addEventListener("pointerdown", function (e) {
+    if (!M.on || e.pointerType === "mouse") return;
+    var b = doc.createElement("span");
+    b.className = "burst"; b.setAttribute("aria-hidden", "true");
+    b.style.left = e.clientX + "px"; b.style.top = e.clientY + "px";
+    doc.body.appendChild(b);
+    b.addEventListener("animationend", function () { b.remove(); });
+    setTimeout(function () { if (b.parentNode) b.remove(); }, 900);
+  }, { passive: true });
 
   // One button stops every animation on the page, and the choice is kept.
   var motionBtn = doc.querySelector(".motion");
