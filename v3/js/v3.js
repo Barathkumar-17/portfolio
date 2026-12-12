@@ -286,6 +286,23 @@
     root.classList.add("play");
   }
 
+  // Sections ink in as they come into view.
+  var sections = doc.querySelectorAll(".sec");
+  sections.forEach(function (sec) {
+    sec.querySelectorAll(".pnl").forEach(function (p, i) { p.style.setProperty("--i", i); });
+  });
+  if (moving() && "IntersectionObserver" in window) {
+    root.classList.add("reveal");
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("is-in");
+        seen.unobserve(e.target);
+      });
+    }, { rootMargin: "0px 0px -12% 0px", threshold: 0.08 });
+    sections.forEach(function (s) { seen.observe(s); });
+  }
+
   // Underline the nav link for the section in the middle of the screen.
   var links = Array.prototype.slice.call(doc.querySelectorAll(".nav a"));
   if ("IntersectionObserver" in window) {
