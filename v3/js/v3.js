@@ -59,6 +59,103 @@
     });
   }) : null;
 
+  // The sea panel: a halftone sea in the one blue, a small boat that
+  // sails across and two gulls.
+  var seaCanvas = doc.querySelector(".sea");
+  var seaStart = -1;
+  function boat(ctx, x, y, s, tilt) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(tilt);
+    ctx.scale(s, s);
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 2 / s;
+    ctx.strokeStyle = "#111114";
+    ctx.fillStyle = "#111114";
+    ctx.beginPath(); ctx.moveTo(-27, 0); ctx.lineTo(27, 0); ctx.lineTo(19, 10); ctx.lineTo(-19, 10); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -44); ctx.stroke();
+    ctx.fillStyle = "#F5F5F0";
+    ctx.beginPath(); ctx.moveTo(3, -41); ctx.quadraticCurveTo(20, -22, 25, -5); ctx.lineTo(3, -5); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-3, -36); ctx.lineTo(-3, -5); ctx.lineTo(-19, -6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#3255A4";
+    ctx.beginPath(); ctx.moveTo(0, -44); ctx.lineTo(10, -41); ctx.lineTo(0, -38); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  function gull(ctx, x, y, flap) {
+    ctx.beginPath();
+    ctx.moveTo(x - 8, y - 2 - flap);
+    ctx.quadraticCurveTo(x - 3, y - 6 - flap, x, y);
+    ctx.quadraticCurveTo(x + 3, y - 6 - flap, x + 8, y - 2 - flap);
+    ctx.stroke();
+  }
+  function drawSea(t, still) {
+    var f = fit(seaCanvas), ctx = f.ctx, W = f.w, H = f.h;
+    if (seaStart < 0) seaStart = t;
+    var tt = still ? 0 : t - seaStart;
+    ctx.clearRect(0, 0, W, H);
+    var horizon = Math.round(H * 0.5);
+    // sky tone, denser toward the horizon
+    ctx.fillStyle = "#CFCFC8";
+    ctx.beginPath();
+    for (var y = 6, row = 0; y < horizon - 4; y += 7, row++) {
+      var n = y / horizon, r = 1.35 * n * n;
+      if (r < 0.3) continue;
+      for (var x = (row & 1) ? 3.5 : 0; x < W; x += 7) { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); }
+    }
+    ctx.fill();
+    // sun
+    var sunR = Math.min(W, H) * 0.1, sx = W * 0.8, sy = H * 0.24;
+    ctx.fillStyle = "#F5F5F0"; ctx.strokeStyle = "#111114"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(sx, sy, sunR, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.clip();
+    ctx.fillStyle = "#CFCFC8"; ctx.beginPath();
+    for (var hy = sy - sunR; hy < sy + sunR; hy += 5) {
+      var hr = 0.4 + 1.4 * Math.max(0, (hy - (sy - sunR)) / (2 * sunR));
+      for (var hx = sx - sunR + ((hy / 5) & 1 ? 2.5 : 0); hx < sx + sunR; hx += 5) { ctx.moveTo(hx + hr, hy); ctx.arc(hx, hy, hr, 0, Math.PI * 2); }
+    }
+    ctx.fill(); ctx.restore();
+    ctx.beginPath(); ctx.arc(sx, sy, sunR, 0, Math.PI * 2); ctx.stroke();
+    // sea: rows get wider apart and dots get bigger toward the viewer
+    ctx.fillStyle = "#3255A4";
+    ctx.beginPath();
+    var depthRows = H - horizon;
+    for (var i = 0; ; i++) {
+      var yy = horizon + 3 + Math.pow(i, 1.35) * 2.6;
+      if (yy > H + 4) break;
+      var depth = (yy - horizon) / depthRows, gap = 5 + depth * 7;
+      for (var xx = (i & 1) ? gap / 2 : 0; xx < W + gap; xx += gap) {
+        var wave = 0.5 + 0.5 * Math.sin(xx * (0.05 - depth * 0.025) - tt * 1.3 + i * 0.55);
+        var rr = (0.45 + depth * 2.1) * (0.5 + 0.5 * wave);
+        if (rr < 0.3) continue;
+        ctx.moveTo(xx + rr, yy); ctx.arc(xx, yy, rr, 0, Math.PI * 2);
+      }
+    }
+    ctx.fill();
+    ctx.fillStyle = "#111114";
+    ctx.fillRect(0, horizon - 1, W, 2);
+    // boat
+    var s = Math.max(0.7, Math.min(1.35, Math.min(W, H * 1.6) / 300));
+    var travel = W + 140 * s, bx = still ? W * 0.36 : ((W * 0.3 + tt * 11) % travel) - 70 * s;
+    var by = horizon + depthRows * 0.32 + (still ? 0 : Math.sin(tt * 2.1) * 2.2);
+    var tilt = still ? 0 : Math.sin(tt * 1.7) * 0.06;
+    ctx.strokeStyle = "#111114"; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(bx - 30 * s, by + 7 * s); ctx.lineTo(bx - 48 * s, by + 9 * s);
+    ctx.moveTo(bx - 26 * s, by + 11 * s); ctx.lineTo(bx - 40 * s, by + 14 * s);
+    ctx.stroke();
+    boat(ctx, bx, by, s, tilt);
+    // gulls
+    ctx.lineWidth = 1.6; ctx.lineCap = "round";
+    var g1 = still ? W * 0.5 : (W * 0.48 + tt * 16) % (W + 40) - 20;
+    var g2 = still ? W * 0.6 : (W * 0.6 + tt * 13) % (W + 40) - 20;
+    gull(ctx, g1, H * 0.34 + Math.sin(tt * 0.9) * 3, still ? 0 : Math.sin(tt * 7) * 2);
+    gull(ctx, g2, H * 0.4 + Math.sin(tt * 0.7 + 1) * 3, still ? 1 : Math.sin(tt * 6 + 2) * 2);
+  }
+  if (seaCanvas && seaCanvas.getContext) {
+    var seaLoop = new Loop(24, drawSea, seaCanvas);
+    if (watch) watch.observe(seaCanvas);
+  }
+
   // Redraw still frames when the layout changes.
   if ("ResizeObserver" in window) {
     var ro = new ResizeObserver(function () { if (!moving()) loops.forEach(function (l) { l.draw(0, true); }); });
