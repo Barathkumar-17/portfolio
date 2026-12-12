@@ -389,10 +389,21 @@ main { overflow-x: clip; }
   .strip li .pnl__body { padding-block: calc(var(--pad) + var(--s)); }
 }
 
-.end .pnl__body {
-  display: grid; gap: 18px; padding-block: clamp(36px, 6vw, 72px);
-  background-image: repeating-conic-gradient(from 0deg at 100% 0%, rgba(245, 245, 240, .045) 0deg .35deg, transparent .35deg 2.2deg);
+.end .pnl__body { display: grid; gap: 18px; padding-block: clamp(36px, 6vw, 72px); isolation: isolate; }
+.end .pnl__body > * { position: relative; z-index: 1; }
+/* speed lines that turn slowly from the far corner, and a blue halftone corner */
+.end .pnl__body::before {
+  content: ""; position: absolute; z-index: 0; pointer-events: none;
+  width: 260vmax; height: 260vmax; right: -130vmax; top: -130vmax;
+  background: repeating-conic-gradient(rgba(245, 245, 240, .07) 0deg .4deg, transparent .4deg 2.4deg);
 }
+html.moving .end .pnl__body::before { animation: turn 90s linear infinite; }
+.end .pnl__body::after {
+  content: ""; position: absolute; z-index: 0; right: 0; bottom: 0; width: min(46%, 420px); height: 80%; pointer-events: none;
+  background-image: radial-gradient(var(--blue) 1.8px, transparent 2.3px); background-size: 9px 9px;
+  -webkit-mask: radial-gradient(110% 100% at 100% 100%, #000 0 20%, transparent 70%); mask: radial-gradient(110% 100% at 100% 100%, #000 0 20%, transparent 70%);
+}
+@keyframes turn { to { transform: rotate(360deg); } }
 .end__h { font-size: clamp(2.6rem, 7vw, 5.4rem); line-height: .95; }
 .end p { max-width: 44ch; font-size: clamp(1.08rem, 1.5vw, 1.25rem); }
 .end__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; }
@@ -426,7 +437,7 @@ html.moving .desk { translate: calc(var(--px, 0) * -10px) calc(var(--py, 0) * -6
 html.moving .bubble { translate: calc(var(--px, 0) * 12px) calc(var(--py, 0) * 9px); }
 
 /* panels tilt a few degrees toward the pointer */
-.tilt { transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+html.moving .tilt { transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
 
 /* fast scrolling smears the panel rows a little, like a moving page */
 html.moving .wins, html.moving .grid, html.moving .strip, html.moving .kit { transform-origin: 50% 0; }
@@ -455,10 +466,10 @@ html.moving .head { translate: calc(var(--smear, 0) * -16px) 0; }
 
 /* a halftone burst where a finger taps */
 .burst {
-  position: fixed; z-index: 40; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; pointer-events: none;
-  background-image: radial-gradient(var(--ink) 1.6px, transparent 2px); background-size: 8px 8px;
-  -webkit-mask: radial-gradient(circle, #000 0 30%, transparent 70%); mask: radial-gradient(circle, #000 0 30%, transparent 70%);
-  animation: burst .6s cubic-bezier(.2, .8, .2, 1) forwards;
+  position: fixed; z-index: 40; width: 132px; height: 132px; margin: -66px 0 0 -66px; border-radius: 50%; pointer-events: none;
+  background-image: radial-gradient(var(--blue) 2.2px, transparent 2.7px); background-size: 9px 9px;
+  -webkit-mask: radial-gradient(circle, transparent 0 18%, #000 30% 48%, transparent 70%); mask: radial-gradient(circle, transparent 0 18%, #000 30% 48%, transparent 70%);
+  animation: burst .65s cubic-bezier(.2, .8, .2, 1) forwards;
 }
 @keyframes burst { from { opacity: .9; transform: scale(.2); } to { opacity: 0; transform: scale(1.5); } }
 

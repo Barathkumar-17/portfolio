@@ -391,21 +391,25 @@
     M.raf = requestAnimationFrame(frame);
     // scroll progress and velocity
     var y = window.scrollY, max = Math.max(1, doc.documentElement.scrollHeight - window.innerHeight);
-    bar.style.transform = "scaleX(" + (y / max).toFixed(4) + ")";
+    var bS = (y / max).toFixed(4);
+    if (bS !== M.bS) { M.bS = bS; bar.style.transform = "scaleX(" + bS + ")"; }
     var v = y - M.lastY; M.lastY = y;
     M.vel = lerp(M.vel, v, 0.18);
     var sm = Math.max(-1, Math.min(1, M.vel / 40));
     M.smear = lerp(M.smear, sm, 0.12);
-    root.style.setProperty("--smear", M.smear.toFixed(3));
-    if (hooks.speed) hooks.speed(Math.abs(M.smear));
+    if (Math.abs(M.smear) < 0.002) M.smear = 0;
+    // write only when the value changes: a root custom property restyles the page
+    var smS = M.smear.toFixed(3);
+    if (smS !== M.smS) { M.smS = smS; root.style.setProperty("--smear", smS); if (hooks.speed) hooks.speed(Math.abs(M.smear)); }
     // cover parallax toward the pointer
     if (!fine && cover) { M.tx = 0; M.ty = Math.min(1.4, y / Math.max(1, cover.offsetHeight) * 1.6); }
     M.px = lerp(M.px, M.tx, 0.08); M.py = lerp(M.py, M.ty, 0.08);
-    if (cover) { cover.style.setProperty("--px", M.px.toFixed(3)); cover.style.setProperty("--py", M.py.toFixed(3)); }
+    var pS = M.px.toFixed(3) + "," + M.py.toFixed(3);
+    if (cover && pS !== M.pS) { M.pS = pS; cover.style.setProperty("--px", M.px.toFixed(3)); cover.style.setProperty("--py", M.py.toFixed(3)); }
     // cursor dot
     if (cur) {
       M.ccx = lerp(M.ccx, M.cx, 0.22); M.ccy = lerp(M.ccy, M.cy, 0.22);
-      cur.style.transform = "translate3d(" + M.ccx.toFixed(1) + "px," + M.ccy.toFixed(1) + "px,0)";
+      if (Math.abs(M.ccx - M.cx) > 0.1 || Math.abs(M.ccy - M.cy) > 0.1) cur.style.transform = "translate3d(" + M.ccx.toFixed(1) + "px," + M.ccy.toFixed(1) + "px,0)";
     }
     // ticker: steady drift plus scroll speed
     if (ticker) {
@@ -430,7 +434,7 @@
   function motionOff() {
     if (!M.on) return; M.on = false; root.classList.remove("moving");
     cancelAnimationFrame(M.raf); M.raf = 0;
-    root.style.setProperty("--smear", "0");
+    root.style.setProperty("--smear", "0"); M.smS = "0.000"; M.pS = "";
     if (cover) { cover.style.removeProperty("--px"); cover.style.removeProperty("--py"); }
     if (ticker) ticker.style.transform = "";
     doc.querySelectorAll(".tilt").forEach(function (el) { el.style.removeProperty("--rx"); el.style.removeProperty("--ry"); });
