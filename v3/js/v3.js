@@ -85,7 +85,7 @@
     ctx.fill();
   }
   if (toneCanvas && toneCanvas.getContext) {
-    var toneLoop = new Loop(30, function (t) { drawTone(t); }, null);
+    var toneLoop = new Loop(20, function (t) { drawTone(t); }, null);
     var toneQueued = false;
     var redrawTone = function () {
       if (toneLoop.raf || toneQueued) return;
