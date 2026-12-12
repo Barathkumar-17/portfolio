@@ -305,6 +305,18 @@ main, .top, .foot { position: relative; z-index: 1; }
   .strip li:nth-child(odd) .pnl__body { justify-content: flex-end; }
 }
 
+.end .pnl__body {
+  display: grid; gap: 18px; padding-block: clamp(36px, 6vw, 72px);
+  background-image: repeating-conic-gradient(from 0deg at 100% 0%, rgba(245, 245, 240, .045) 0deg .35deg, transparent .35deg 2.2deg);
+}
+.end__h { font-size: clamp(2.6rem, 7vw, 5.4rem); line-height: .95; }
+.end p { max-width: 44ch; font-size: clamp(1.08rem, 1.5vw, 1.25rem); }
+.end__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; }
+
+.foot { padding: 28px 0 40px; }
+.foot__in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; font-size: .92rem; color: var(--muted); }
+.foot__in p { background: var(--paper); padding: 2px 6px; margin-inline: -6px; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
