@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang="en" class="no-js" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
 <meta property="og:title" content="Barathkumar M P">
 <meta property="og:description" content="Computer science student and two-time hackathon winner. Projects, wins and code.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#131312">
+<meta name="theme-color" content="#06191F">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,9 +19,6 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="progress" aria-hidden="true"><i></i></div>
-<canvas class="smoke" aria-hidden="true"></canvas>
-<canvas class="field" aria-hidden="true"></canvas>
-<div class="grain" aria-hidden="true"></div>
 
 <header class="top" id="top-bar">
   <div class="wrap top__bar">
@@ -41,7 +38,8 @@
 </header>
 
 <main id="main">
-  <section class="hero" id="top" aria-labelledby="name">
+  <section class="hero" id="top" data-theme="dark" aria-labelledby="name">
+    <canvas class="field" aria-hidden="true"></canvas>
     <div class="wrap hero__in">
       <h1 class="hero__name" id="name" aria-label="Barathkumar M P"><span class="hero__first">Barathkumar</span> <span class="hero__ini">M P</span></h1>
       <div class="hero__grid">
@@ -59,7 +57,7 @@
     <p class="hero__cue" aria-hidden="true"><span>Scroll</span></p>
   </section>
 
-  <section class="sec" id="wins" aria-labelledby="wins-h">
+  <section class="sec" id="wins" data-theme="dark" aria-labelledby="wins-h">
     <div class="wrap">
       <h2 class="sec__h" id="wins-h"><span class="ln"><span>Wins</span></span></h2>
       <div class="wins">
@@ -92,12 +90,13 @@
     </div>
   </section>
 
-  <section class="sec sec--work" id="work" aria-labelledby="work-h">
+  <section class="sec sec--work sec--fade" id="work" data-theme="light" style="--from:#06191F" aria-labelledby="work-h">
+    <div class="fade" aria-hidden="true"></div>
     <div class="wrap">
       <h2 class="sec__h" id="work-h"><span class="ln"><span>Work</span></span></h2>
       <div class="jobs">
         <article class="job rv" id="crownzero">
-          <div class="job__art"><p class="job__big" aria-hidden="true">CrownZero</p></div>
+          <div class="job__art"><canvas class="poster" data-word="CrownZero" aria-hidden="true"></canvas></div>
           <div class="job__body">
             <h3 class="job__name">CrownZero</h3>
             <p class="job__what">Plays Clash Royale on a real Android phone over USB.</p>
@@ -112,7 +111,7 @@
           </div>
         </article>
         <article class="job rv" id="recall">
-          <div class="job__art"><p class="job__big" aria-hidden="true">Recall</p></div>
+          <div class="job__art"><canvas class="poster" data-word="Recall" aria-hidden="true"></canvas></div>
           <div class="job__body">
             <h3 class="job__name">Recall</h3>
             <p class="job__what">A diagnostic quiz that remembers.</p>
@@ -122,7 +121,7 @@
           </div>
         </article>
         <article class="job rv" id="paygate">
-          <div class="job__art"><p class="job__big" aria-hidden="true">PayGate</p></div>
+          <div class="job__art"><canvas class="poster" data-word="PayGate" aria-hidden="true"></canvas></div>
           <div class="job__body">
             <h3 class="job__name">PayGate</h3>
             <p class="job__what">Sits between AI agents and APIs that move money.</p>
@@ -132,7 +131,7 @@
           </div>
         </article>
         <article class="job rv" id="tesseract">
-          <div class="job__art"><p class="job__big" aria-hidden="true">Tesseract</p></div>
+          <div class="job__art"><canvas class="poster" data-word="Tesseract" aria-hidden="true"></canvas></div>
           <div class="job__body">
             <h3 class="job__name">Tesseract</h3>
             <p class="job__what">Coding tasks for testing AI agents, made from a real repository.</p>
@@ -142,7 +141,7 @@
           </div>
         </article>
         <article class="job rv" id="pqwm">
-          <div class="job__art"><p class="job__big" aria-hidden="true">PQWM</p></div>
+          <div class="job__art"><canvas class="poster" data-word="PQWM" aria-hidden="true"></canvas></div>
           <div class="job__body">
             <h3 class="job__name">PQWM</h3>
             <p class="job__what">Post-quantum document sharing that traces a leaked copy to its recipient.</p>
@@ -152,7 +151,7 @@
           </div>
         </article>
         <article class="job rv" id="sentri">
-          <div class="job__art"><p class="job__big" aria-hidden="true">Sentri</p></div>
+          <div class="job__art"><canvas class="poster" data-word="Sentri" aria-hidden="true"></canvas></div>
           <div class="job__body">
             <h3 class="job__name">Sentri</h3>
             <p class="job__what">Attacks a running web app like a hostile user would.</p>
@@ -173,7 +172,7 @@
     </div>
   </section>
 
-  <section class="sec" id="toolkit" aria-labelledby="toolkit-h">
+  <section class="sec" id="toolkit" data-theme="light" aria-labelledby="toolkit-h">
     <div class="wrap">
       <h2 class="sec__h" id="toolkit-h"><span class="ln"><span>Toolkit</span></span></h2>
       <dl class="kit rv">
@@ -188,7 +187,9 @@
     <div class="ticker" aria-hidden="true"><div class="ticker__track"></div></div>
   </section>
 
-  <section class="sec sec--end" id="contact" aria-labelledby="contact-h">
+  <section class="sec sec--end sec--fade" id="contact" data-theme="dark" style="--from:#C9DCD8" aria-labelledby="contact-h">
+    <div class="fade" aria-hidden="true"></div>
+    <canvas class="field field--end" aria-hidden="true"></canvas>
     <div class="wrap end">
       <h2 class="end__h" id="contact-h"><span class="ln"><span>Find me</span></span> <span class="ln"><span>on GitHub</span></span></h2>
       <div class="end__side">
@@ -199,7 +200,7 @@
   </section>
 </main>
 
-<footer class="foot"><div class="wrap">Barathkumar M P, 2026</div></footer>
+<footer class="foot" data-theme="dark"><div class="wrap">Barathkumar M P, 2026</div></footer>
 <script src="js/v6.js" defer></script>
 </body>
 </html>
