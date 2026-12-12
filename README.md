@@ -93,9 +93,10 @@ v6/js/v6.js         warm smoke, the scattered-letter field, name rise, header, n
 v6/assets/          favicon
 ```
 
-- One warm charcoal colour for the whole page, parchment text and one tan accent. No switching between light and dark sections.
-- The background is a field of scattered code characters in parchment, tan and ember that drift and change on their own clock, over a slow warm smoke and film grain. The pointer only tilts the field a little; nothing chases it. Characters behind text fade so words always read.
-- Type: Funnel Display and Funnel Sans, with JetBrains Mono for the background characters, from Google Fonts under the SIL Open Font License.
+- Petrol night and sea mist, with one lime signal. Sections keep their own colours, and a tall soft band fades one into the next, so the page never flips colour.
+- The hero and contact sections have a field of code characters that drift, breathe and change on their own slow clock. Nothing follows the pointer.
+- Each project's name is drawn in characters that decode once as it scrolls into view.
+- Type: Funnel Display and Funnel Sans, with JetBrains Mono for the characters, from Google Fonts under the SIL Open Font License.
 - Project text describes each project, with no team names.
 - Every animation stops with Pause motion, and the page shows still frames when the system asks for reduced motion.
 - Serve the folder and open `/v6/` to see it.
