@@ -274,10 +274,11 @@ main, .top, .foot { position: relative; z-index: 1; }
 .job__what { font-weight: 700; color: var(--ink); font-size: 1.08rem; line-height: 1.45; }
 .stack { font-size: .92rem; color: var(--muted); }
 .links { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: auto; }
-.figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gut); margin: 6px 0 2px; }
-.figs div { border-top: 2px solid var(--ink); padding-top: 10px; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; }
-.figs dt { font-size: .88rem; color: var(--muted); line-height: 1.35; }
-.figs dd { font-family: var(--f-head); font-size: clamp(1.25rem, 1.9vw, 1.6rem); color: var(--ink); line-height: 1.1; white-space: nowrap; }
+.figs { margin: 6px 0 2px; max-width: 46rem; }
+.figs div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 24px; align-items: baseline; padding: 10px 0; border-top: 2px solid var(--ink); }
+.figs div:last-child { border-bottom: 2px solid var(--ink); }
+.figs dt { font-size: .97rem; color: var(--text); line-height: 1.4; }
+.figs dd { font-weight: 700; font-size: 1.02rem; color: var(--ink); line-height: 1.4; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .more__list li { padding: 14px 0; border-top: 2px solid var(--ink); }
 .more__list li:last-child { padding-bottom: 0; }
 .more__list h4 a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -8px -4px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--blue); }
@@ -303,8 +304,8 @@ main, .top, .foot { position: relative; z-index: 1; }
   .more { margin-left: calc(-1 * var(--s)); --clip: polygon(0 0, 100% 0, 100% 100%, var(--s) 100%); }
   .more .pnl__body { padding-left: calc(var(--pad) + var(--s)); }
 }
-@media (max-width: 599px) {
-  .figs { grid-template-columns: 1fr; gap: 12px; }
+@media (max-width: 420px) {
+  .figs div { grid-template-columns: 1fr; }
 }
 
 .kit__list { display: grid; gap: 0 var(--pad); }
