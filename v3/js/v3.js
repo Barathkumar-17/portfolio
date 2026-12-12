@@ -271,6 +271,21 @@
   doc.addEventListener("visibilitychange", function () { state.hidden = doc.hidden; refresh(); });
   if (reduceMQ.addEventListener) reduceMQ.addEventListener("change", function (e) { state.reduced = e.matches; refresh(); });
 
+  // Start the opening once the fonts are in, or after one second at most.
+  function play() {
+    if (root.classList.contains("play")) return;
+    root.classList.add("play");
+    var k = root.classList.contains("intro-quick") ? 0.4 : 1;
+    if (root.classList.contains("intro") && hooks.burst) hooks.burst(performance.now() / 1000 + 0.36 * k);
+    setTimeout(function () { save("sessionStorage", "bk3-seen", "1"); }, 1500);
+  }
+  if (root.classList.contains("intro")) {
+    var fontsReady = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();
+    Promise.race([fontsReady, new Promise(function (r) { setTimeout(r, 1000); })]).then(play);
+  } else {
+    root.classList.add("play");
+  }
+
   // Underline the nav link for the section in the middle of the screen.
   var links = Array.prototype.slice.call(doc.querySelectorAll(".nav a"));
   if ("IntersectionObserver" in window) {

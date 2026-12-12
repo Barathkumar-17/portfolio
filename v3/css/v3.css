@@ -343,6 +343,54 @@ main, .top, .foot { position: relative; z-index: 1; }
 .foot__in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; font-size: .92rem; color: var(--muted); }
 .foot__in p { background: var(--paper); padding: 2px 6px; margin-inline: -6px; }
 
+/* Opening: every panel is inked over, then the ink pulls back, the name slams in,
+   the bubble pops and the captions stamp down. Runs once per visit, shorter after that. */
+html.intro { --k: 1; }
+html.intro-quick { --k: .4; }
+@keyframes wipe { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes slam {
+  0% { opacity: 0; transform: scale(1.8) translate(6%, -8%); animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+  38% { opacity: 1; transform: scale(.95); animation-timing-function: steps(1, end); }
+  52% { transform: scale(1.03) translate(-1.2%, .8%); animation-timing-function: steps(1, end); }
+  66% { transform: translate(1.4%, -.8%); animation-timing-function: steps(1, end); }
+  80% { transform: translate(-.6%, .4%); animation-timing-function: steps(1, end); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes stamp {
+  0% { opacity: 0; transform: scale(1.35) rotate(-4deg); }
+  50% { opacity: 1; transform: scale(.96) rotate(1deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes pop {
+  0% { opacity: 0; transform: scale(.2); }
+  45% { opacity: 1; transform: scale(1.1); }
+  70% { transform: scale(.96); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes drop { from { transform: translateY(-110%); } to { transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+html.intro .cover .pnl::after { animation: wipe calc(var(--k) * 320ms) steps(5, end) both; }
+html.intro .pnl--b::after { animation-delay: calc(var(--k) * 110ms) !important; }
+html.intro .pnl--c::after { animation-delay: calc(var(--k) * 210ms) !important; }
+html.intro .cover__l1 { animation: slam calc(var(--k) * 380ms) calc(var(--k) * 360ms) both; }
+html.intro .cover__l2 { animation: slam calc(var(--k) * 380ms) calc(var(--k) * 450ms) both; }
+html.intro .cover__role { animation: rise calc(var(--k) * 320ms) calc(var(--k) * 620ms) cubic-bezier(.2, .8, .3, 1) both; }
+html.intro .cover__lede { animation: rise calc(var(--k) * 360ms) calc(var(--k) * 680ms) cubic-bezier(.2, .8, .3, 1) both; }
+html.intro .cover__wins li { animation: stamp calc(var(--k) * 240ms) calc(var(--k) * 840ms) steps(3, end) both; }
+html.intro .cover__wins li + li { animation-delay: calc(var(--k) * 930ms); }
+html.intro .cover__acts { animation: rise calc(var(--k) * 340ms) calc(var(--k) * 980ms) cubic-bezier(.2, .8, .3, 1) both; }
+html.intro .bubble { animation: pop calc(var(--k) * 300ms) calc(var(--k) * 760ms) steps(4, end) both; }
+html.intro .sea { animation: fade calc(var(--k) * 400ms) calc(var(--k) * 300ms) both; }
+html.intro .cap--note { animation: rise calc(var(--k) * 320ms) calc(var(--k) * 1000ms) cubic-bezier(.2, .8, .3, 1) both; }
+html.intro .top { animation: drop calc(var(--k) * 360ms) calc(var(--k) * 1040ms) cubic-bezier(.2, .8, .3, 1) both; }
+html.intro .cover .pnl::after, html.intro .cover__l1, html.intro .cover__l2, html.intro .cover__role,
+html.intro .cover__lede, html.intro .cover__wins li, html.intro .cover__acts, html.intro .bubble,
+html.intro .sea, html.intro .cap--note, html.intro .top { animation-play-state: paused; }
+html.intro.play .cover .pnl::after, html.intro.play .cover__l1, html.intro.play .cover__l2, html.intro.play .cover__role,
+html.intro.play .cover__lede, html.intro.play .cover__wins li, html.intro.play .cover__acts, html.intro.play .bubble,
+html.intro.play .sea, html.intro.play .cap--note, html.intro.play .top { animation-play-state: running; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
