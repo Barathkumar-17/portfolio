@@ -338,5 +338,20 @@
     window.addEventListener("resize", function () { if (window.innerWidth >= 860) setMenu(false); });
   }
 
+  // One button stops every animation on the page, and the choice is kept.
+  var motionBtn = doc.querySelector(".motion");
+  if (motionBtn) {
+    motionBtn.hidden = false;
+    motionBtn.setAttribute("aria-pressed", String(state.paused));
+    motionBtn.addEventListener("click", function () {
+      state.paused = !state.paused;
+      motionBtn.setAttribute("aria-pressed", String(state.paused));
+      save("localStorage", "bk3-motion", state.paused ? "off" : "on");
+      root.classList.toggle("still", state.paused);
+      if (state.paused) { root.classList.remove("intro", "intro-quick", "reveal"); root.classList.add("play"); }
+      refresh();
+    });
+  }
+
   refresh();
 })();

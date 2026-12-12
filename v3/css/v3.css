@@ -120,6 +120,17 @@ main, .top, .foot { position: relative; z-index: 1; }
 .nav a:hover { text-decoration: underline; text-decoration-color: var(--ink); }
 .nav a[aria-current="true"] { text-decoration: underline; text-decoration-color: var(--blue); }
 
+.motion {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px;
+  border: 2px solid var(--ink); background: var(--paper); color: var(--ink);
+  font: 700 .88rem/1 var(--f-body); cursor: pointer; white-space: nowrap;
+}
+.motion__icon { width: 12px; height: 12px; fill: currentColor; }
+.motion:hover { background: var(--ink); color: var(--paper); }
+.motion[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.motion[aria-pressed="true"] .motion__icon rect:last-child { display: none; }
+.motion[aria-pressed="true"] .motion__icon rect:first-child { x: 4px; width: 8px; }
+
 .menu-btn {
   display: none; min-height: 44px; padding: 0 16px; border: 2px solid var(--ink);
   background: var(--ink); color: var(--paper); font: 700 .95rem/1 var(--f-body); cursor: pointer;
