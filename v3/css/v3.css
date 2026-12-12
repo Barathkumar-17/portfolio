@@ -286,7 +286,7 @@ main, .top, .foot { position: relative; z-index: 1; }
 .job:hover .pnl__body::before, .job:focus-within .pnl__body::before { opacity: 1; }
 .job__what { font-weight: 700; color: var(--ink); font-size: 1.1rem; line-height: 1.45; }
 .stack { font-size: .9rem; color: var(--muted); }
-.links { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: auto; }
+.links { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 4px; }
 .figs { margin: 6px 0 2px; max-width: 46rem; }
 .figs div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 24px; align-items: baseline; padding: 10px 0; border-top: 2px solid var(--ink); }
 .figs div:last-child { border-bottom: 2px solid var(--ink); }
