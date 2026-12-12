@@ -94,6 +94,8 @@ main, .top, .foot { position: relative; z-index: 1; }
 
 /* section heads are narration boxes */
 .sec { padding-top: clamp(64px, 9vw, 112px); }
+#wins { padding-top: clamp(40px, 5vw, 64px); }
+#toolkit { padding-top: clamp(56px, 7vw, 88px); }
 .sec--end { padding-bottom: clamp(48px, 6vw, 80px); }
 .head {
   display: inline-block; margin-bottom: clamp(20px, 3vw, 30px);
