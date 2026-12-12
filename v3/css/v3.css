@@ -331,21 +331,19 @@ main, .top, .foot { position: relative; z-index: 1; }
   -webkit-mask: linear-gradient(to top, #000, transparent 55%);
   mask: linear-gradient(to top, #000, transparent 55%);
 }
-@media (min-width: 600px) {
-  .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 1100px) {
-  .strip { grid-template-columns: 1.1fr 1.2fr 1.1fr 1.1fr; --s: 34px; }
-  .strip li { min-height: 300px; }
-  .strip li + li { margin-left: calc(-1 * var(--s)); }
+@media (min-width: 720px) {
+  .strip { grid-template-columns: repeat(9, minmax(0, 1fr)); --s: 34px; }
+  .strip li:nth-child(1), .strip li:nth-child(4) { grid-column: span 5; }
+  .strip li:nth-child(2), .strip li:nth-child(3) { grid-column: span 4; }
+  .strip li:nth-child(2), .strip li:nth-child(4) { margin-left: calc(-1 * var(--s)); }
   .strip li:nth-child(1) { --clip: polygon(0 0, 100% 0, calc(100% - var(--s)) 100%, 0 100%); }
-  .strip li:nth-child(2) { --clip: polygon(var(--s) 0, calc(100% - var(--s)) 0, 100% 100%, 0 100%); }
-  .strip li:nth-child(3) { --clip: polygon(0 0, 100% 0, calc(100% - var(--s)) 100%, var(--s) 100%); }
-  .strip li:nth-child(4) { --clip: polygon(var(--s) 0, 100% 0, 100% 100%, 0 100%); }
-  .strip li:nth-child(1) .pnl__body { padding-right: calc(var(--pad) + var(--s)); }
-  .strip li:nth-child(2) .pnl__body, .strip li:nth-child(3) .pnl__body { padding-inline: calc(var(--pad) + var(--s)); }
-  .strip li:nth-child(4) .pnl__body { padding-left: calc(var(--pad) + var(--s)); }
-  .strip li:nth-child(odd) .pnl__body { justify-content: flex-end; }
+  .strip li:nth-child(2) { --clip: polygon(var(--s) 0, 100% 0, 100% 100%, 0 100%); }
+  .strip li:nth-child(3) { --clip: polygon(0 0, calc(100% - var(--s)) 0, 100% 100%, 0 100%); }
+  .strip li:nth-child(4) { --clip: polygon(0 0, 100% 0, 100% 100%, var(--s) 100%); }
+  .strip li:nth-child(odd) .pnl__body { padding-right: calc(var(--pad) + var(--s)); }
+  .strip li:nth-child(even) .pnl__body { padding-left: calc(var(--pad) + var(--s)); }
+  .strip h3 { font-size: 1.45rem; }
+  .strip p { max-width: 44ch; }
 }
 
 .end .pnl__body {
