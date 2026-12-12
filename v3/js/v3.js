@@ -343,7 +343,9 @@
   // One button stops every animation on the page, and the choice is kept.
   var motionBtn = doc.querySelector(".motion");
   if (motionBtn) {
-    motionBtn.hidden = false;
+    // With reduced motion everything is already still, so the button has nothing to do.
+    motionBtn.hidden = state.reduced;
+    if (reduceMQ.addEventListener) reduceMQ.addEventListener("change", function (e) { motionBtn.hidden = e.matches; });
     motionBtn.setAttribute("aria-pressed", String(state.paused));
     motionBtn.addEventListener("click", function () {
       state.paused = !state.paused;
