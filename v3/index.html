@@ -115,6 +115,93 @@
     </div>
   </section>
 
+  <section class="sec" id="work" aria-labelledby="work-h">
+    <div class="wrap">
+      <h2 class="head" id="work-h">Work</h2>
+      <div class="grid">
+        <article class="pnl job job--wide" id="crownzero">
+          <div class="pnl__body">
+            <h3>CrownZero</h3>
+            <p class="job__what">An agent that plays Clash Royale on a real Android phone over USB.</p>
+            <p>It reads the screen, works out the game state and picks a move. The network learned from blank weights: behaviour cloning first, then 7.93M reinforcement learning steps on a Rust simulator. No outside AI APIs.</p>
+            <p>On Team Olympus I owned the schema freeze, the vision-to-state extractor, the action inferrer and the audit layer, and merged about 80 pull requests.</p>
+            <dl class="figs">
+              <div><dt>Stage 2 games won in the simulator, against scripted bots</dt><dd>21 of 24</dd></div>
+              <div><dt>Parameters, trained from blank weights</dt><dd>1.74M</dd></div>
+              <div><dt>Time to pick a move on a laptop CPU, p95</dt><dd>2.75–3.90&nbsp;ms</dd></div>
+            </dl>
+            <p class="stack">Python, PyTorch, PPO, Rust simulator, ADB</p>
+            <p class="links"><a class="lnk" href="https://github.com/Hexraei/CrownZero" rel="noopener">Code<span class="sr"> for CrownZero</span></a></p>
+          </div>
+        </article>
+        <article class="pnl job job--side" id="recall">
+          <div class="pnl__body">
+            <h3>Recall</h3>
+            <p class="job__what">A diagnostic quiz that remembers.</p>
+            <p>A student's mistakes are checked against their own earlier attempts. It only says a mistake came back when it can cite the exact earlier answer, and it asks a teacher before acting on anything that matters.</p>
+            <p class="stack">Python, FastAPI, multi-agent</p>
+            <p class="links"><a class="lnk" href="https://github.com/Hexraei/recall-agentathon" rel="noopener">Code<span class="sr"> for Recall</span></a></p>
+          </div>
+        </article>
+        <article class="pnl job" id="tesseract">
+          <div class="pnl__body">
+            <h3>Tesseract</h3>
+            <p class="job__what">Coding tasks for testing AI agents, built from a real repository.</p>
+            <p>It turns a pinned Python repo into feature tasks that must pass every check. 14 tasks made it, 57 of 71 candidates were dropped, and all 294 deliberately wrong solutions scored zero. I led Team Olympus for the Innodata AI Hackathon.</p>
+            <p class="stack">Python, pytest, Docker, Harbor</p>
+            <p class="links"><a class="lnk" href="https://hexraei.github.io/Tesseract/" rel="noopener">Live page<span class="sr"> for Tesseract</span></a><a class="lnk" href="https://github.com/Hexraei/Tesseract" rel="noopener">Code<span class="sr"> for Tesseract</span></a></p>
+          </div>
+        </article>
+        <article class="pnl job" id="paygate">
+          <div class="pnl__body">
+            <h3>PayGate</h3>
+            <p class="job__what">A gate between AI agents and APIs that move money.</p>
+            <p>The agent only holds a scoped key. PayGate checks policy, asks a person when the amount needs it, runs each request at most once and signs a receipt for it. 191 tests pass.</p>
+            <p class="stack">Python 3.12, FastAPI, SQLite, Docker</p>
+            <p class="links"><a class="lnk" href="https://paygate-vo6w.onrender.com/ui" rel="noopener">Live demo<span class="sr"> of PayGate</span></a><a class="lnk" href="https://github.com/Barathkumar-17/paygate" rel="noopener">Code<span class="sr"> for PayGate</span></a></p>
+          </div>
+        </article>
+        <article class="pnl job" id="pqwm">
+          <div class="pnl__body">
+            <h3>PQWM</h3>
+            <p class="job__what">Post-quantum file sharing with a watermark in every copy.</p>
+            <p>One AES-256-GCM ciphertext, opened per reader through ML-KEM-768 envelopes and ML-DSA-65 signatures, with a three-node ledger that needs 2 of 3 to agree. A marked copy stays at SSIM 0.98 or more. About 980 tests. Built for SIH 2026.</p>
+            <p class="stack">Python, liboqs, Reed-Solomon, DCT watermarking, Streamlit, Docker</p>
+            <p class="links"><a class="lnk" href="https://github.com/Barathkumar-17/pqwm" rel="noopener">Code<span class="sr"> for PQWM</span></a></p>
+          </div>
+        </article>
+        <article class="pnl job job--third" id="sentri">
+          <div class="pnl__body">
+            <h3>Sentri</h3>
+            <p class="job__what">An agent that attacks a running web app like a hostile user.</p>
+            <p>It works inside a throwaway Docker environment. The model plans the attacks, plain code decides pass or fail, and every bug goes into a ledger that survives across commits.</p>
+            <p class="stack">Python, FastAPI, React, TypeScript, Playwright</p>
+            <p class="links"><a class="lnk" href="https://github.com/Barathkumar-17/SENTRI" rel="noopener">Code<span class="sr"> for Sentri</span></a></p>
+          </div>
+        </article>
+        <div class="pnl job job--rest more">
+          <div class="pnl__body">
+            <h3>More</h3>
+            <ul class="more__list">
+              <li>
+                <h4><a href="https://www.agensi.io/skills/project-brainstorm" rel="noopener">Project Brainstorm</a></h4>
+                <p>A Claude Code skill that questions a project design one decision at a time, then writes eight design documents. Free on Agensi.</p>
+              </li>
+              <li>
+                <h4><a href="https://github.com/Barathkumar-17/Budget-Tracker" rel="noopener">Budget Tracker</a></h4>
+                <p>Monthly budgets, balance alerts, recurring expenses and savings goals. My software engineering course project. Flutter, FastAPI, SQLite.</p>
+              </li>
+              <li>
+                <h4><a href="https://github.com/Barathkumar-17/ResumeMatch" rel="noopener">ResumeMatch</a></h4>
+                <p>Scores a resume out of 100 against a skill dictionary. Plain Java 17 on Tomcat, with no frameworks and no AI in the app.</p>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 </body>
