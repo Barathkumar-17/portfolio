@@ -212,7 +212,8 @@
     }
     ctx.fill();
     // sun
-    var sunR = Math.min(W, H) * 0.1, sx = W * 0.8, sy = H * 0.24;
+    var narrow = W < 560;
+    var sunR = Math.min(W, H) * (narrow ? 0.085 : 0.1), sx = W * (narrow ? 0.86 : 0.8), sy = H * 0.24;
     ctx.fillStyle = "#F5F5F0"; ctx.strokeStyle = "#111114"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(sx, sy, sunR, 0, Math.PI * 2); ctx.fill();
     ctx.save(); ctx.clip();
@@ -254,8 +255,8 @@
     boat(ctx, bx, by, s, tilt);
     // gulls
     ctx.lineWidth = 1.6; ctx.lineCap = "round";
-    var g1 = still ? W * 0.5 : (W * 0.48 + tt * 16) % (W + 40) - 20;
-    var g2 = still ? W * 0.6 : (W * 0.6 + tt * 13) % (W + 40) - 20;
+    var g1 = still ? W * (narrow ? 0.74 : 0.5) : (W * 0.48 + tt * 16) % (W + 40) - 20;
+    var g2 = still ? W * (narrow ? 0.84 : 0.6) : (W * 0.6 + tt * 13) % (W + 40) - 20;
     gull(ctx, g1, H * 0.34 + Math.sin(tt * 0.9) * 3, still ? 0 : Math.sin(tt * 7) * 2);
     gull(ctx, g2, H * 0.4 + Math.sin(tt * 0.7 + 1) * 3, still ? 1 : Math.sin(tt * 6 + 2) * 2);
   }
