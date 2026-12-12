@@ -103,7 +103,7 @@ main, .top, .foot { position: relative; z-index: 1; }
   font-size: clamp(1.9rem, 4.2vw, 3rem); line-height: 1; transform: rotate(-1deg);
 }
 @media print {
-  .tone, .lines, .sea, .motion, .menu-btn { display: none !important; }
+  .tone, .lines, .desk, .motion, .menu-btn { display: none !important; }
   .top { position: static; }
   .pnl::after { display: none !important; }
   html.reveal .sec .head { opacity: 1 !important; transform: rotate(-1deg) !important; }
@@ -195,8 +195,8 @@ main, .top, .foot { position: relative; z-index: 1; }
 .bubble::before { left: -31px; top: calc(50% - 17px); width: 31px; height: 26px; background: var(--ink); clip-path: polygon(0 0, 100% 28%, 100% 100%); }
 .bubble::after { left: -23px; top: calc(50% - 12px); width: 27px; height: 20px; background: var(--paper); clip-path: polygon(0 0, 100% 30%, 100% 100%); }
 .pnl--b .pnl__body { padding: 0; min-height: 220px; }
-.sea { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cap--note { position: absolute; left: 14px; top: 14px; max-width: min(62%, 22em); display: block; font-weight: 500; font-size: .9rem; }
+.desk { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cap--note { position: absolute; left: 14px; top: auto; bottom: calc(var(--t) + 12px); max-width: min(62%, 22em); display: block; font-weight: 500; font-size: .9rem; }
 .lines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
 
 @media (min-width: 960px) {
@@ -210,7 +210,7 @@ main, .top, .foot { position: relative; z-index: 1; }
   .pnl--b { margin-left: calc(-1 * var(--s)); --clip: polygon(0 0, 100% 0, 100% calc(100% - var(--t)), calc(var(--s) * .53) 100%); }
   .pnl--c { margin-left: calc(-1 * var(--s)); --clip: polygon(calc(var(--s) * .55) var(--t), 100% 0, 100% 100%, var(--s) 100%); }
   .pnl--b .pnl__body { min-height: 0; }
-  .cap--note { left: 16px; top: 16px; }
+  .cap--note { left: 16px; }
   .pnl--c .pnl__body { padding: calc(var(--t) + 12px) 20px 16px calc(var(--s) + 28px); }
 }
 @media (min-width: 600px) and (max-width: 959px) {
@@ -222,7 +222,7 @@ main, .top, .foot { position: relative; z-index: 1; }
   .pnl--b { margin-top: calc(-1 * var(--t)); --clip: polygon(0 var(--t), 100% calc(var(--t) * .5), 100% 100%, 0 100%); }
   .pnl--c { margin-top: calc(-1 * var(--t)); --clip: polygon(0 calc(var(--t) * .48), 100% 0, 100% 100%, 0 100%); }
   .pnl--b .pnl__body { min-height: 280px; }
-  .cap--note { top: calc(var(--t) + 10px); max-width: 62%; }
+  .cap--note { max-width: 70%; }
   .pnl--c .pnl__body { padding-top: calc(var(--pad) + var(--t)); }
   .bubble::before { left: 34%; top: -31px; width: 26px; height: 31px; clip-path: polygon(0 0, 28% 100%, 100% 100%); }
   .bubble::after { left: calc(34% + 5px); top: -23px; width: 20px; height: 27px; clip-path: polygon(0 0, 30% 100%, 100% 100%); }
@@ -235,7 +235,7 @@ main, .top, .foot { position: relative; z-index: 1; }
   .pnl--a .pnl__body { padding-bottom: calc(var(--pad) + var(--t)); padding-top: calc(var(--pad) + 6px); }
   .pnl--b { margin-top: calc(-1 * var(--t)); --clip: polygon(0 var(--t), 100% 0, 100% 100%, 0 calc(100% - var(--t))); }
   .pnl--b .pnl__body { min-height: 250px; }
-  .cap--note { max-width: 62%; font-size: .9rem; top: calc(var(--t) + 10px); }
+  .cap--note { max-width: 80%; font-size: .9rem; }
   .pnl--c { margin-top: calc(-1 * var(--t)); --clip: polygon(0 0, 100% var(--t), 100% 100%, 0 100%); }
   .pnl--c .pnl__body { padding-top: calc(var(--pad) + var(--t)); }
   .bubble::before { left: 34%; top: -31px; width: 26px; height: 31px; clip-path: polygon(0 0, 28% 100%, 100% 100%); }
@@ -243,7 +243,7 @@ main, .top, .foot { position: relative; z-index: 1; }
   .btn { flex: 1 1 auto; }
 }
 @media (max-width: 379px) {
-  .cap--note { max-width: 74%; font-size: .8rem; }
+  .cap--note { max-width: 86%; font-size: .85rem; }
   .pnl--b .pnl__body { min-height: 280px; }
 }
 
@@ -426,14 +426,14 @@ html.intro .cover__wins li { animation: stamp calc(var(--k) * 240ms) calc(var(--
 html.intro .cover__wins li + li { animation-delay: calc(var(--k) * 930ms); }
 html.intro .cover__acts { animation: rise calc(var(--k) * 340ms) calc(var(--k) * 980ms) cubic-bezier(.2, .8, .3, 1) both; }
 html.intro .bubble { animation: pop calc(var(--k) * 300ms) calc(var(--k) * 760ms) steps(4, end) both; }
-html.intro .sea { animation: fade calc(var(--k) * 400ms) calc(var(--k) * 300ms) both; }
+html.intro .desk { animation: fade calc(var(--k) * 400ms) calc(var(--k) * 300ms) both; }
 html.intro .cap--note { animation: rise calc(var(--k) * 320ms) calc(var(--k) * 1000ms) cubic-bezier(.2, .8, .3, 1) both; }
 html.intro .cover .pnl::after, html.intro .cover__l1, html.intro .cover__l2,
 html.intro .cover__lede, html.intro .cover__wins li, html.intro .cover__acts, html.intro .bubble,
-html.intro .sea, html.intro .cap--note { animation-play-state: paused; }
+html.intro .desk, html.intro .cap--note { animation-play-state: paused; }
 html.intro.play .cover .pnl::after, html.intro.play .cover__l1, html.intro.play .cover__l2,
 html.intro.play .cover__lede, html.intro.play .cover__wins li, html.intro.play .cover__acts, html.intro.play .bubble,
-html.intro.play .sea, html.intro.play .cap--note { animation-play-state: running; }
+html.intro.play .desk, html.intro.play .cap--note { animation-play-state: running; }
 
 /* Sections ink in once, panel by panel, as they come into view. */
 html.reveal .sec:not(.is-in) .pnl::after { transform: scaleX(1); }

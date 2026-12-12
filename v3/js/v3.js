@@ -167,108 +167,116 @@
     hooks.burst = function (at) { L.burstAt = at; };
   }
 
-  // The sea panel: a halftone sea in the one blue, a small boat that
-  // sails across and two gulls.
-  var seaCanvas = doc.querySelector(".sea");
-  var seaStart = -1;
-  function boat(ctx, x, y, s, tilt) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(tilt);
-    ctx.scale(s, s);
-    ctx.lineJoin = "round";
-    ctx.lineWidth = 2 / s;
-    ctx.strokeStyle = "#111114";
-    ctx.fillStyle = "#111114";
-    ctx.beginPath(); ctx.moveTo(-27, 0); ctx.lineTo(27, 0); ctx.lineTo(19, 10); ctx.lineTo(-19, 10); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -44); ctx.stroke();
-    ctx.fillStyle = "#F5F5F0";
-    ctx.beginPath(); ctx.moveTo(3, -41); ctx.quadraticCurveTo(20, -22, 25, -5); ctx.lineTo(3, -5); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-3, -36); ctx.lineTo(-3, -5); ctx.lineTo(-19, -6); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#3255A4";
-    ctx.beginPath(); ctx.moveTo(0, -44); ctx.lineTo(10, -41); ctx.lineTo(0, -38); ctx.closePath(); ctx.fill();
-    ctx.restore();
-  }
-  function gull(ctx, x, y, flap) {
+  // The desk panel: a laptop at night typing code and running its tests,
+  // a window with a toned night sky and a moon, and a mug that steams.
+  var deskCanvas = doc.querySelector(".desk");
+  var deskStart = -1;
+  var INK = "#111114", PAPER = "#F5F5F0", TONE = "#CFCFC8", BLUE = "#3255A4";
+  // One fixed page of "code": indent and length of each line.
+  var CODE = [[0, .55], [1, .7], [1, .42], [2, .62], [2, .35], [1, .5], [0, .3], [0, .6], [1, .48], [1, .66], [2, .4]];
+  function dots(ctx, x0, y0, x1, y1, gap, r) {
     ctx.beginPath();
-    ctx.moveTo(x - 8, y - 2 - flap);
-    ctx.quadraticCurveTo(x - 3, y - 6 - flap, x, y);
-    ctx.quadraticCurveTo(x + 3, y - 6 - flap, x + 8, y - 2 - flap);
-    ctx.stroke();
+    for (var y = y0, row = 0; y < y1; y += gap, row++) {
+      for (var x = x0 + ((row & 1) ? gap / 2 : 0); x < x1; x += gap) { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); }
+    }
+    ctx.fill();
   }
-  function drawSea(t, still) {
-    var f = fit(seaCanvas), ctx = f.ctx, W = f.w, H = f.h;
-    if (seaStart < 0) seaStart = t;
-    var tt = still ? 0 : t - seaStart;
+  function drawDesk(t, still) {
+    var f = fit(deskCanvas), ctx = f.ctx, W = f.w, H = f.h;
+    if (deskStart < 0) deskStart = t;
+    var tt = still ? 99 : t - deskStart;
+    var narrow = W < 560;
     ctx.clearRect(0, 0, W, H);
-    var horizon = Math.round(H * 0.5);
-    // sky tone, denser toward the horizon
-    ctx.fillStyle = "#CFCFC8";
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    // wall tone, lighter at the top
+    ctx.fillStyle = TONE;
+    var deskY = Math.round(H * 0.6);
     ctx.beginPath();
-    for (var y = 6, row = 0; y < horizon - 4; y += 7, row++) {
-      var n = y / horizon, r = 1.35 * n * n;
-      if (r < 0.3) continue;
+    for (var y = 5, row = 0; y < deskY - 2; y += 7, row++) {
+      var r = 0.35 + 0.9 * (y / deskY);
       for (var x = (row & 1) ? 3.5 : 0; x < W; x += 7) { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); }
     }
     ctx.fill();
-    // sun
-    var narrow = W < 560;
-    var sunR = Math.min(W, H) * (narrow ? 0.085 : 0.1), sx = W * (narrow ? 0.86 : 0.8), sy = H * 0.24;
-    ctx.fillStyle = "#F5F5F0"; ctx.strokeStyle = "#111114"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(sx, sy, sunR, 0, Math.PI * 2); ctx.fill();
-    ctx.save(); ctx.clip();
-    ctx.fillStyle = "#CFCFC8"; ctx.beginPath();
-    for (var hy = sy - sunR; hy < sy + sunR; hy += 5) {
-      var hr = 0.4 + 1.4 * Math.max(0, (hy - (sy - sunR)) / (2 * sunR));
-      for (var hx = sx - sunR + ((hy / 5) & 1 ? 2.5 : 0); hx < sx + sunR; hx += 5) { ctx.moveTo(hx + hr, hy); ctx.arc(hx, hy, hr, 0, Math.PI * 2); }
+    // window with a night sky and a moon
+    var ww = Math.min(W * (narrow ? 0.26 : 0.3), 140), wh = Math.min(deskY * 0.48, ww * 1.1);
+    var wx = W - ww - Math.max(14, W * 0.06), wy = Math.max(12, deskY * 0.08);
+    ctx.fillStyle = PAPER; ctx.fillRect(wx, wy, ww, wh);
+    ctx.save(); ctx.beginPath(); ctx.rect(wx, wy, ww, wh); ctx.clip();
+    ctx.fillStyle = INK; dots(ctx, wx, wy + 2, wx + ww + 4, wy + wh + 4, 4, 1.25);
+    var mr = ww * 0.17, mx = wx + ww * 0.62, my = wy + wh * 0.34;
+    // crescent: a paper disc with an offset disc of night sky over it
+    ctx.fillStyle = PAPER; ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(mx + mr * 0.5, my - mr * 0.22, mr * 0.92, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = PAPER; ctx.fillRect(mx - mr * 2, my - mr * 2, mr * 4, mr * 4);
+    ctx.fillStyle = INK; dots(ctx, wx, wy + 2, wx + ww + 4, wy + wh + 4, 4, 1.25);
+    ctx.restore();
+    // a slow star blink
+    var tw = still ? 1 : 0.5 + 0.5 * Math.sin(tt * 2.2);
+    ctx.fillStyle = PAPER; ctx.beginPath(); ctx.arc(wx + ww * 0.22, wy + wh * 0.7, 1.2 + 1.3 * tw, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.strokeRect(wx, wy, ww, wh);
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(wx + ww / 2, wy); ctx.lineTo(wx + ww / 2, wy + wh); ctx.moveTo(wx, wy + wh / 2); ctx.lineTo(wx + ww, wy + wh / 2); ctx.stroke();
+    // desk
+    ctx.fillStyle = INK; ctx.fillRect(0, deskY - 1, W, 2.5);
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.beginPath();
+    for (var hx = -H; hx < W; hx += 9) { ctx.moveTo(hx, H + 2); ctx.lineTo(hx + (H - deskY) * 0.9, deskY + 3); }
+    ctx.globalAlpha = 0.28; ctx.stroke(); ctx.globalAlpha = 1;
+    // laptop
+    var s = Math.max(0.6, Math.min(1.2, Math.min(W / 300, deskY / 150)));
+    var lw = 170 * s, lh = 108 * s, lx = Math.max(16, W * (narrow ? 0.08 : 0.1)), ly = deskY - 10 * s - lh;
+    ctx.fillStyle = INK; ctx.fillRect(lx - 5 * s, ly - 5 * s, lw + 10 * s, lh + 10 * s);
+    ctx.fillStyle = PAPER; ctx.fillRect(lx, ly, lw, lh);
+    ctx.beginPath(); ctx.moveTo(lx - 24 * s, deskY - 1); ctx.lineTo(lx + lw + 24 * s, deskY - 1); ctx.lineTo(lx + lw + 6 * s, ly + lh + 5 * s); ctx.lineTo(lx - 6 * s, ly + lh + 5 * s); ctx.closePath();
+    ctx.fillStyle = INK; ctx.fill();
+    // screen: code types in line by line, then the test dots run, then a pass bar
+    var cycle = 9, c = still ? cycle : tt % cycle;
+    var lineH = 8.2 * s, pad = 10 * s, cx0 = lx + pad, cy0 = ly + pad + 2 * s;
+    var maxLines = Math.min(CODE.length, Math.floor((lh - pad * 2 - 18 * s) / lineH));
+    var typed = Math.min(maxLines, c / 0.42);
+    ctx.fillStyle = INK;
+    for (var i = 0; i < maxLines; i++) {
+      if (i >= typed) break;
+      var part = Math.min(1, typed - i), ind = CODE[i][0] * 10 * s, len = (lw - pad * 2 - ind) * CODE[i][1] * part;
+      ctx.fillRect(cx0 + ind, cy0 + i * lineH, Math.max(2, len), 2.6 * s);
+      if (i === Math.floor(typed) && !still && Math.floor(tt * 3) % 2 === 0) ctx.fillRect(cx0 + ind + len + 2 * s, cy0 + i * lineH - 2 * s, 2 * s, 6.5 * s);
     }
-    ctx.fill(); ctx.restore();
-    ctx.beginPath(); ctx.arc(sx, sy, sunR, 0, Math.PI * 2); ctx.stroke();
-    // sea: rows get wider apart and dots get bigger toward the viewer
-    ctx.fillStyle = "#3255A4";
-    ctx.beginPath();
-    var depthRows = H - horizon;
-    for (var i = 0; ; i++) {
-      var yy = horizon + 3 + Math.pow(i, 1.35) * 2.6;
-      if (yy > H + 4) break;
-      var depth = (yy - horizon) / depthRows, gap = 5 + depth * 7;
-      for (var xx = (i & 1) ? gap / 2 : 0; xx < W + gap; xx += gap) {
-        var wave = 0.5 + 0.5 * Math.sin(xx * (0.05 - depth * 0.025) - tt * 1.3 + i * 0.55);
-        var rr = (0.45 + depth * 2.1) * (0.5 + 0.5 * wave);
-        if (rr < 0.3) continue;
-        ctx.moveTo(xx + rr, yy); ctx.arc(xx, yy, rr, 0, Math.PI * 2);
+    var ty = ly + lh - pad - 4 * s, runStart = maxLines * 0.42 + 0.3, n = 14;
+    var done = Math.max(0, Math.min(n, Math.floor((c - runStart) / 0.16)));
+    ctx.fillStyle = BLUE;
+    for (var k = 0; k < done; k++) { ctx.beginPath(); ctx.arc(cx0 + 2 * s + k * 7.5 * s, ty, 2.2 * s, 0, Math.PI * 2); ctx.fill(); }
+    if (done >= n) {
+      var bx = cx0 + 2 * s + n * 7.5 * s + 4 * s;
+      ctx.fillRect(bx, ty - 4.5 * s, Math.min(32 * s, lx + lw - pad - bx), 9 * s);
+      ctx.fillStyle = PAPER; ctx.font = "700 " + (7 * s).toFixed(1) + "px sans-serif"; ctx.textBaseline = "middle";
+      ctx.fillText("PASS", bx + 3.5 * s, ty + 0.5 * s);
+    }
+    // mug and steam
+    var mw = 26 * s, mh = 30 * s, mxl = Math.min(W - mw - 22 * s, lx + lw + 34 * s), myl = deskY - mh;
+    if (mxl > lx + lw + 18 * s) {
+      ctx.fillStyle = PAPER; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.rect(mxl, myl, mw, mh); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(mxl + mw, myl + mh * 0.45, mh * 0.22, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+      ctx.fillStyle = BLUE; ctx.fillRect(mxl + 3, myl + mh * 0.55, mw - 6, 3);
+      ctx.lineWidth = 1.8; ctx.beginPath();
+      for (var w = 0; w < 2; w++) {
+        var sx0 = mxl + mw * (0.32 + w * 0.36), rise = still ? 0 : (tt * 9 + w * 11) % 18;
+        for (var j = 0; j <= 10; j++) {
+          var yy = myl - 4 - j * 2.6 * s - rise * 0.3, xx = sx0 + Math.sin(j * 0.8 + (still ? 0 : tt * 2.4) + w) * 3 * s;
+          if (j === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+        }
       }
+      ctx.globalAlpha = 0.7; ctx.stroke(); ctx.globalAlpha = 1;
     }
-    ctx.fill();
-    ctx.fillStyle = "#111114";
-    ctx.fillRect(0, horizon - 1, W, 2);
-    // boat
-    var s = Math.max(0.7, Math.min(1.35, Math.min(W, H * 1.6) / 300));
-    var travel = W + 140 * s, bx = still ? W * 0.36 : ((W * 0.3 + tt * 11) % travel) - 70 * s;
-    var by = horizon + depthRows * 0.32 + (still ? 0 : Math.sin(tt * 2.1) * 2.2);
-    var tilt = still ? 0 : Math.sin(tt * 1.7) * 0.06;
-    ctx.strokeStyle = "#111114"; ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(bx - 30 * s, by + 7 * s); ctx.lineTo(bx - 48 * s, by + 9 * s);
-    ctx.moveTo(bx - 26 * s, by + 11 * s); ctx.lineTo(bx - 40 * s, by + 14 * s);
-    ctx.stroke();
-    boat(ctx, bx, by, s, tilt);
-    // gulls
-    ctx.lineWidth = 1.6; ctx.lineCap = "round";
-    var g1 = still ? W * (narrow ? 0.74 : 0.5) : (W * 0.48 + tt * 16) % (W + 40) - 20;
-    var g2 = still ? W * (narrow ? 0.84 : 0.6) : (W * 0.6 + tt * 13) % (W + 40) - 20;
-    gull(ctx, g1, H * 0.34 + Math.sin(tt * 0.9) * 3, still ? 0 : Math.sin(tt * 7) * 2);
-    gull(ctx, g2, H * 0.4 + Math.sin(tt * 0.7 + 1) * 3, still ? 1 : Math.sin(tt * 6 + 2) * 2);
   }
-  if (seaCanvas && seaCanvas.getContext) {
-    var seaLoop = new Loop(24, drawSea, seaCanvas);
-    if (watch) watch.observe(seaCanvas);
+  if (deskCanvas && deskCanvas.getContext) {
+    var deskLoop = new Loop(24, drawDesk, deskCanvas);
+    if (watch) watch.observe(deskCanvas);
   }
 
   // Redraw still frames when the layout changes.
   if ("ResizeObserver" in window) {
     var ro = new ResizeObserver(function () { if (!moving()) loops.forEach(function (l) { l.draw(0, true); }); });
-    doc.querySelectorAll(".lines, .sea").forEach(function (c) { ro.observe(c); });
+    doc.querySelectorAll(".lines, .desk").forEach(function (c) { ro.observe(c); });
   }
   doc.addEventListener("visibilitychange", function () { state.hidden = doc.hidden; refresh(); });
   if (reduceMQ.addEventListener) reduceMQ.addEventListener("change", function (e) { state.reduced = e.matches; refresh(); });
