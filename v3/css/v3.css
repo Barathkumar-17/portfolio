@@ -159,7 +159,6 @@ main, .top, .foot { position: relative; z-index: 1; }
 .cover__page { display: grid; gap: var(--gut); }
 .pnl--a .pnl__body { display: flex; flex-direction: column; justify-content: center; gap: 0; }
 .pnl--a .pnl__body > :not(canvas) { position: relative; z-index: 1; }
-.cover__role { font-size: .95rem; font-weight: 500; color: var(--muted); margin-bottom: 14px; }
 .cover__name {
   display: flex; flex-direction: column; margin-bottom: 20px;
   font-size: clamp(3rem, 7.2vw, 6.6rem); line-height: .92; text-transform: uppercase; letter-spacing: 0;
@@ -167,7 +166,7 @@ main, .top, .foot { position: relative; z-index: 1; }
 .cover__l1, .cover__l2 { display: block; transform-origin: 30% 60%; }
 .cover__l2 { padding-left: .34em; }
 .cover__l2 small { font-family: var(--f-body); font-weight: 700; font-size: .26em; letter-spacing: .02em; vertical-align: .1em; }
-.cover__lede { max-width: 31ch; font-size: clamp(1.15rem, 1.65vw, 1.45rem); font-weight: 500; line-height: 1.45; color: var(--ink); margin-bottom: 22px; }
+.cover__lede { max-width: 36ch; font-size: clamp(1.15rem, 1.65vw, 1.45rem); font-weight: 500; line-height: 1.45; color: var(--ink); margin-bottom: 22px; }
 .cover__wins { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
 .cover__acts { display: flex; flex-wrap: wrap; gap: 12px; }
 .pnl--c .pnl__body {
@@ -386,7 +385,6 @@ html.intro .pnl--b::after { animation-delay: calc(var(--k) * 110ms) !important; 
 html.intro .pnl--c::after { animation-delay: calc(var(--k) * 210ms) !important; }
 html.intro .cover__l1 { animation: slam calc(var(--k) * 380ms) calc(var(--k) * 360ms) both; }
 html.intro .cover__l2 { animation: slam calc(var(--k) * 380ms) calc(var(--k) * 450ms) both; }
-html.intro .cover__role { animation: rise calc(var(--k) * 320ms) calc(var(--k) * 620ms) cubic-bezier(.2, .8, .3, 1) both; }
 html.intro .cover__lede { animation: rise calc(var(--k) * 360ms) calc(var(--k) * 680ms) cubic-bezier(.2, .8, .3, 1) both; }
 html.intro .cover__wins li { animation: stamp calc(var(--k) * 240ms) calc(var(--k) * 840ms) steps(3, end) both; }
 html.intro .cover__wins li + li { animation-delay: calc(var(--k) * 930ms); }
@@ -395,10 +393,10 @@ html.intro .bubble { animation: pop calc(var(--k) * 300ms) calc(var(--k) * 760ms
 html.intro .sea { animation: fade calc(var(--k) * 400ms) calc(var(--k) * 300ms) both; }
 html.intro .cap--note { animation: rise calc(var(--k) * 320ms) calc(var(--k) * 1000ms) cubic-bezier(.2, .8, .3, 1) both; }
 html.intro .top { animation: drop calc(var(--k) * 360ms) calc(var(--k) * 1040ms) cubic-bezier(.2, .8, .3, 1) both; }
-html.intro .cover .pnl::after, html.intro .cover__l1, html.intro .cover__l2, html.intro .cover__role,
+html.intro .cover .pnl::after, html.intro .cover__l1, html.intro .cover__l2,
 html.intro .cover__lede, html.intro .cover__wins li, html.intro .cover__acts, html.intro .bubble,
 html.intro .sea, html.intro .cap--note, html.intro .top { animation-play-state: paused; }
-html.intro.play .cover .pnl::after, html.intro.play .cover__l1, html.intro.play .cover__l2, html.intro.play .cover__role,
+html.intro.play .cover .pnl::after, html.intro.play .cover__l1, html.intro.play .cover__l2,
 html.intro.play .cover__lede, html.intro.play .cover__wins li, html.intro.play .cover__acts, html.intro.play .bubble,
 html.intro.play .sea, html.intro.play .cap--note, html.intro.play .top { animation-play-state: running; }
 
