@@ -59,6 +59,48 @@
     });
   }) : null;
 
+  // Background: a halftone field that swells slowly, drifts with scroll
+  // and thickens around the mouse.
+  var toneCanvas = doc.querySelector(".tone");
+  var mouse = { x: -9999, y: -9999 };
+  function drawTone(t) {
+    var f = fit(toneCanvas), ctx = f.ctx, W = f.w, H = f.h;
+    ctx.clearRect(0, 0, W, H);
+    var sp = W < 600 ? 18 : 16, drift = window.scrollY * 0.25;
+    var first = Math.floor(drift / sp) * sp - sp;
+    ctx.fillStyle = "#CFCFC8";
+    ctx.beginPath();
+    for (var gy = first; gy - drift < H + sp; gy += sp) {
+      var y = gy - drift, row = Math.round(gy / sp), shift = (row & 1) ? sp / 2 : 0;
+      for (var x = -sp + shift; x < W + sp; x += sp) {
+        var v = Math.sin(x * 0.0075 + t * 0.45) * Math.cos(gy * 0.0062 - t * 0.33) + 0.6 * Math.sin((x + gy) * 0.004 + t * 0.25);
+        var n = (v + 1.6) / 3.2, r = 2.5 * Math.pow(n, 2.4);
+        var dx = x - mouse.x, dy = y - mouse.y, d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 170) { var k = 1 - d / 170; r += 2 * k * k; }
+        if (r < 0.35) continue;
+        ctx.moveTo(x + r, y);
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+      }
+    }
+    ctx.fill();
+  }
+  if (toneCanvas && toneCanvas.getContext) {
+    var toneLoop = new Loop(30, function (t) { drawTone(t); }, null);
+    var toneQueued = false;
+    var redrawTone = function () {
+      if (toneLoop.raf || toneQueued) return;
+      toneQueued = true;
+      requestAnimationFrame(function () { toneQueued = false; drawTone(0); });
+    };
+    window.addEventListener("scroll", redrawTone, { passive: true });
+    window.addEventListener("resize", redrawTone);
+    window.addEventListener("pointermove", function (e) {
+      if (e.pointerType !== "mouse") return;
+      mouse.x = e.clientX; mouse.y = e.clientY;
+    }, { passive: true });
+    doc.addEventListener("pointerleave", function () { mouse.x = mouse.y = -9999; });
+  }
+
   // Speed lines behind the name. They burst in with the name, then boil
   // gently, like redrawn ink, and lean toward the mouse.
   var linesCanvas = doc.querySelector(".lines");
