@@ -49,7 +49,7 @@ v3/assets/          favicon
 
 ## v4
 
-`v4/` is the newest version. v1 (root) and v3 stay as they were.
+v4 stays as it was.
 
 ```
 v4/index.html       the page
@@ -63,6 +63,24 @@ v4/assets/          favicon
 - Type: Anybody for display (its width axis reacts to the pointer) and Commissioner for text, both from Google Fonts under the SIL Open Font License.
 - Every animation stops with Pause motion, and the page shows still frames when the system asks for reduced motion.
 - Serve the folder and open `/v4/` to see it.
+
+## v5
+
+`v5/` is the newest version. v1 (root), v3 and v4 stay as they were.
+
+```
+v5/index.html       the page
+v5/css/v5.css       tokens, layout, cards, reveals and the motion states
+v5/js/v5.js         the flip-panel wall, the name's letter flip, nav pill, card tilt, ticker, menu and pause button
+v5/assets/          favicon
+```
+
+- Warm stone ground with near-black ink, one bright accent (Klein blue) and one soft one (apricot).
+- The background is a wall of rectangular panels that flip toward the pointer and ripple on a tap. No lines or curves.
+- Type: Hubot Sans for display and Mona Sans for text, GitHub's open typefaces, from Google Fonts under the SIL Open Font License.
+- "M P" sits on the same line as the name, at under half its size.
+- Every animation stops with Pause motion, and the page shows still frames when the system asks for reduced motion.
+- Serve the folder and open `/v5/` to see it.
 
 ## License
 
