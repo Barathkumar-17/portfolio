@@ -325,6 +325,7 @@
   var menuBtn = doc.querySelector(".menu-btn"), nav = doc.getElementById("nav");
   function setMenu(open, focusBack) {
     menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.textContent = open ? "Close" : "Menu";
     nav.classList.toggle("is-open", open);
     if (!open && focusBack) menuBtn.focus();
   }
@@ -346,10 +347,12 @@
     // With reduced motion everything is already still, so the button has nothing to do.
     motionBtn.hidden = state.reduced;
     if (reduceMQ.addEventListener) reduceMQ.addEventListener("change", function (e) { motionBtn.hidden = e.matches; });
-    motionBtn.setAttribute("aria-pressed", String(state.paused));
+    var motionText = motionBtn.querySelector(".motion__text");
+    var label = function () { motionText.textContent = state.paused ? "Play motion" : "Pause motion"; motionBtn.classList.toggle("is-off", state.paused); };
+    label();
     motionBtn.addEventListener("click", function () {
       state.paused = !state.paused;
-      motionBtn.setAttribute("aria-pressed", String(state.paused));
+      label();
       save("localStorage", "bk3-motion", state.paused ? "off" : "on");
       root.classList.toggle("still", state.paused);
       if (state.paused) { root.classList.remove("intro", "intro-quick", "reveal"); root.classList.add("play"); }

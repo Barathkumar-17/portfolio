@@ -137,9 +137,10 @@ main, .top, .foot { position: relative; z-index: 1; }
 }
 .motion__icon { width: 12px; height: 12px; fill: currentColor; }
 .motion:hover .motion__text { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.motion[aria-pressed="true"] { color: var(--blue); }
-.motion[aria-pressed="true"] .motion__icon rect:last-child { display: none; }
-.motion[aria-pressed="true"] .motion__icon rect:first-child { x: 4px; width: 8px; }
+.motion .ic-play, .motion.is-off .ic-pause { display: none; }
+.motion.is-off .ic-play { display: inline; }
+.motion.is-off { color: var(--blue); }
+.pl { font-family: "Helvetica Neue", Arial, sans-serif; font-weight: 700; letter-spacing: -.02em; }
 
 .menu-btn {
   display: none; min-height: 44px; padding: 0 16px; border: 2px solid var(--ink);
@@ -161,8 +162,7 @@ main, .top, .foot { position: relative; z-index: 1; }
 }
 @media (max-width: 479px) {
   .mark__name { display: none; }
-  .motion__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .motion { min-width: 44px; min-height: 44px; justify-content: center; padding: 0; }
+  .motion { padding: 0 6px; }
 }
 
 .cover { padding-top: calc(var(--top-h) + var(--gut)); }
@@ -251,7 +251,7 @@ main, .top, .foot { position: relative; z-index: 1; }
   mask: radial-gradient(120% 90% at 100% 100%, #000 0 25%, transparent 62%);
 }
 .win .pnl__body > * { position: relative; }
-.win__place { font-family: var(--f-head); font-size: clamp(3.6rem, 7vw, 6.4rem); line-height: .8; text-transform: uppercase; }
+.win__place { font-family: var(--f-head); font-size: clamp(3rem, 5.6vw, 5rem); line-height: .85; }
 .win__text { display: grid; gap: 10px; max-width: 34em; }
 .win h3 { font-size: clamp(1.5rem, 2.4vw, 2rem); }
 .win .meta { font-size: .9rem; font-weight: 500; opacity: .86; }
@@ -303,37 +303,31 @@ main, .top, .foot { position: relative; z-index: 1; }
 }
 @media (min-width: 600px) and (max-width: 959px) {
   .grid { --s: 30px; }
-  #recall, #paygate, #sentri { --clip: polygon(0 0, 100% 0, calc(100% - var(--s)) 100%, 0 100%); }
-  #paygate { --clip: polygon(0 0, calc(100% - var(--s)) 0, 100% 100%, 0 100%); }
-  #recall .pnl__body, #paygate .pnl__body, #sentri .pnl__body { padding-right: calc(var(--pad) + var(--s)); }
-  #tesseract, #pqwm, .more { margin-left: calc(-1 * var(--s)); }
-  #tesseract, .more { --clip: polygon(var(--s) 0, 100% 0, 100% 100%, 0 100%); }
+  #recall, #tesseract, #sentri { --clip: polygon(0 0, 100% 0, calc(100% - var(--s)) 100%, 0 100%); }
+  #tesseract { --clip: polygon(0 0, calc(100% - var(--s)) 0, 100% 100%, 0 100%); }
+  #recall .pnl__body, #tesseract .pnl__body, #sentri .pnl__body { padding-right: calc(var(--pad) + var(--s)); }
+  #paygate, #pqwm, .more { margin-left: calc(-1 * var(--s)); }
+  #paygate, .more { --clip: polygon(var(--s) 0, 100% 0, 100% 100%, 0 100%); }
   #pqwm { --clip: polygon(0 0, 100% 0, 100% 100%, var(--s) 100%); }
-  #tesseract .pnl__body, #pqwm .pnl__body, .more .pnl__body { padding-left: calc(var(--pad) + var(--s)); }
+  #paygate .pnl__body, #pqwm .pnl__body, .more .pnl__body { padding-left: calc(var(--pad) + var(--s)); }
 }
 @media (min-width: 960px) {
   .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-  .job { grid-column: span 4; }
   .job--wide { grid-column: span 8; --clip: polygon(0 0, 100% 0, calc(100% - var(--s)) 100%, 0 100%); }
   .job--wide .pnl__body { padding-right: calc(var(--pad) + var(--s)); }
-  .job--side { margin-left: calc(-1 * var(--s)); --clip: polygon(var(--s) 0, 100% 0, 100% 100%, 0 100%); }
+  .job--side { grid-column: span 4; margin-left: calc(-1 * var(--s)); --clip: polygon(var(--s) 0, 100% 0, 100% 100%, 0 100%); }
   .job--side .pnl__body { padding-left: calc(var(--pad) + var(--s)); }
-  #tesseract { grid-column: span 4; --clip: polygon(0 0, 100% 0, calc(100% - var(--s)) 100%, 0 100%); }
-  #tesseract .pnl__body { padding-right: calc(var(--pad) + var(--s) * .5); }
-  #paygate { grid-column: span 3; margin-left: calc(-1 * var(--s)); --clip: polygon(var(--s) 0, 100% 0, calc(100% - var(--s)) 100%, 0 100%); }
-  #paygate .pnl__body { padding-left: calc(var(--pad) + var(--s) * .8); padding-right: calc(var(--pad) * .5 + var(--s) * .5); }
-  #pqwm { grid-column: span 5; margin-left: calc(-1 * var(--s)); --clip: polygon(var(--s) 0, 100% 0, 100% 100%, 0 100%); }
-  #pqwm .pnl__body { padding-left: calc(var(--pad) + var(--s)); }
-  .job--third { grid-column: span 5; }
-  .job--rest { grid-column: span 7; }
-  .more__list li { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr); gap: 4px var(--pad); align-items: baseline; }
-  #sentri { --clip: polygon(0 0, calc(100% - var(--s)) 0, 100% 100%, 0 100%); }
-  #sentri .pnl__body { padding-right: calc(var(--pad) + var(--s)); }
-  .more { margin-left: calc(-1 * var(--s)); --clip: polygon(0 0, 100% 0, 100% 100%, var(--s) 100%); }
-  .more .pnl__body { padding-left: calc(var(--pad) + var(--s)); }
-}
-@media (max-width: 420px) {
-  .figs div { grid-template-columns: 1fr; }
+  #paygate { grid-column: span 5; --clip: polygon(0 0, calc(100% - var(--s)) 0, 100% 100%, 0 100%); }
+  #paygate .pnl__body { padding-right: calc(var(--pad) + var(--s)); }
+  #tesseract { grid-column: span 7; margin-left: calc(-1 * var(--s)); --clip: polygon(0 0, 100% 0, 100% 100%, var(--s) 100%); }
+  #tesseract .pnl__body { padding-left: calc(var(--pad) + var(--s)); }
+  #pqwm { grid-column: span 7; --clip: polygon(0 0, 100% 0, calc(100% - var(--s)) 100%, 0 100%); }
+  #pqwm .pnl__body { padding-right: calc(var(--pad) + var(--s)); }
+  #sentri { grid-column: span 5; margin-left: calc(-1 * var(--s)); --clip: polygon(var(--s) 0, 100% 0, 100% 100%, 0 100%); }
+  #sentri .pnl__body { padding-left: calc(var(--pad) + var(--s)); }
+  .more { grid-column: 1 / -1; }
+  .more__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--pad); }
+  .more__list li:last-child { padding-bottom: 14px; }
 }
 @media (max-width: 599px) {
   .grid { --s: 14px; }

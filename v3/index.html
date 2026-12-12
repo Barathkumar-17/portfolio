@@ -47,8 +47,8 @@
         <li><a href="#contact">Contact</a></li>
       </ul>
     </nav>
-    <button class="motion" type="button" aria-pressed="false" hidden>
-      <svg class="motion__icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg>
+    <button class="motion" type="button" hidden>
+      <svg class="motion__icon" viewBox="0 0 16 16" aria-hidden="true"><g class="ic-pause"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></g><polygon class="ic-play" points="4,2 14,8 4,14"/></svg>
       <span class="motion__text">Pause motion</span>
     </button>
   </div>
@@ -61,7 +61,7 @@
         <div class="pnl__body">
           <canvas class="lines" aria-hidden="true"></canvas>
           <h1 class="cover__name" id="name" aria-label="Barathkumar M P"><span class="cover__l1" aria-hidden="true">Barath</span><span class="cover__l2" aria-hidden="true">kumar<small> M P</small></span></h1>
-          <p class="cover__lede">I&rsquo;m a computer science student. I build agents that do real work, and plain code that checks what they did.</p>
+          <p class="cover__lede">I&rsquo;m a computer science student. I build agents in Python and Java and ship them with real tests and real benchmarks.</p>
           <ul class="cover__wins" aria-label="Wins">
             <li class="cap cap--blue"><b>1st</b> <span>Agent-A-Thon, CEG, Anna University</span></li>
             <li class="cap cap--ink"><b>1st</b> <span>Clash of Commits, AI/ML track, VIT Chennai</span></li>
@@ -96,7 +96,7 @@
             <div class="win__text">
               <h3>Agent-A-Thon</h3>
               <p class="meta"><span>CEG ASTRA, Anna University</span> · <span>September 2026</span> · <span>Team Mavericks</span></p>
-              <p>With Navin V and Jasper, I built Recall, a quiz that remembers where each student went wrong in earlier sittings.</p>
+              <p>First place with Recall, built with Navin V and Jasper.</p>
               <a class="lnk" href="#recall">Read about Recall</a>
             </div>
           </div>
@@ -107,7 +107,7 @@
             <div class="win__text">
               <h3>Clash of Commits: The&nbsp;Raid</h3>
               <p class="meta"><span>VIT Chennai</span> · <span>4–5 December 2026</span> · <span>AI/ML track</span> · <span>Team Olympus</span></p>
-              <p>We built CrownZero, an agent that learns Clash Royale from blank weights and plays it on a real Android phone.</p>
+              <p>First place in the AI/ML track with CrownZero.</p>
               <a class="lnk" href="#crownzero">Read about CrownZero</a>
             </div>
           </div>
@@ -116,9 +116,8 @@
           <div class="pnl__body">
             <h3 class="log__h">Also this year</h3>
             <ul class="log__list">
-              <li><b>Innodata AI Hackathon</b><span>Team leader for Tesseract. Submitted 6&nbsp;December&nbsp;2026.</span></li>
-              <li><b>NovaStark Hacks</b><span>Submitted 10&nbsp;December&nbsp;2026.</span></li>
-              <li><b>Smart India Hackathon 2026</b><span>Team Cyber-punks, with PQWM and SecureMailScope. Submitted 5&nbsp;October&nbsp;2026.</span></li>
+              <li><b>Innodata AI Hackathon</b><span>Led Team Olympus and built Tesseract, a set of coding tasks for testing AI agents. December 2026.</span></li>
+              <li><b>Smart India Hackathon 2026</b><span>Built PQWM and SecureMailScope with Team Cyber-punks. October 2026.</span></li>
             </ul>
           </div>
         </div>
@@ -138,7 +137,7 @@
             <p>On Team Olympus I owned the schema freeze, the vision-to-state extractor, the action inferrer and the audit layer, and merged about 80 pull requests.</p>
             <dl class="figs">
               <div><dt>Simulator games won against scripted bots</dt><dd>21 of 24</dd></div>
-              <div><dt>Parameters, trained from blank weights</dt><dd>1.74M</dd></div>
+              <div><dt>Parameters</dt><dd>1.74M</dd></div>
               <div><dt>Time to pick a move on a laptop CPU, p95</dt><dd>2.75–3.90&nbsp;ms</dd></div>
             </dl>
             <p class="stack">Python, PyTorch, PPO, Rust simulator, ADB</p>
@@ -155,15 +154,6 @@
             <p class="links"><a class="lnk" href="https://github.com/Hexraei/recall-agentathon" rel="noopener">Code<span class="sr"> for Recall</span></a></p>
           </div>
         </article>
-        <article class="pnl job" id="tesseract">
-          <div class="pnl__body">
-            <h3>Tesseract</h3>
-            <p class="job__what">Coding tasks for testing AI agents, built from a real repository.</p>
-            <p>It turns a pinned Python repo into feature tasks that must pass every check. 14 tasks made it, 57 of 71 candidates were dropped, and all 294 deliberately wrong solutions scored zero. I led Team Olympus for the Innodata AI Hackathon.</p>
-            <p class="stack">Python, pytest, Docker, Harbor</p>
-            <p class="links"><a class="lnk" href="https://hexraei.github.io/Tesseract/" rel="noopener">Live page<span class="sr"> for Tesseract</span></a><a class="lnk" href="https://github.com/Hexraei/Tesseract" rel="noopener">Code<span class="sr"> for Tesseract</span></a></p>
-          </div>
-        </article>
         <article class="pnl job" id="paygate">
           <div class="pnl__body">
             <h3>PayGate</h3>
@@ -171,6 +161,15 @@
             <p>The agent only holds a scoped key. PayGate checks policy, asks a person when the amount needs it, runs each request at most once and signs a receipt for it. 191 tests pass.</p>
             <p class="stack">Python 3.12, FastAPI, SQLite, Docker</p>
             <p class="links"><a class="lnk" href="https://paygate-vo6w.onrender.com/ui" rel="noopener">Live demo<span class="sr"> of PayGate</span></a><a class="lnk" href="https://github.com/Barathkumar-17/paygate" rel="noopener">Code<span class="sr"> for PayGate</span></a></p>
+          </div>
+        </article>
+        <article class="pnl job" id="tesseract">
+          <div class="pnl__body">
+            <h3>Tesseract</h3>
+            <p class="job__what">Coding tasks for testing AI agents, built from a real repository.</p>
+            <p>It turns a pinned Python repo into feature tasks that must pass every check. 14 tasks made it, 57 of 71 candidates were dropped, and all 294 deliberately wrong solutions scored zero. I led Team Olympus for the Innodata AI Hackathon.</p>
+            <p class="stack">Python, pytest, Docker, Harbor</p>
+            <p class="links"><a class="lnk" href="https://hexraei.github.io/Tesseract/" rel="noopener">Live page<span class="sr"> for Tesseract</span></a><a class="lnk" href="https://github.com/Hexraei/Tesseract" rel="noopener">Code<span class="sr"> for Tesseract</span></a></p>
           </div>
         </article>
         <article class="pnl job" id="pqwm">
@@ -182,7 +181,7 @@
             <p class="links"><a class="lnk" href="https://github.com/Barathkumar-17/pqwm" rel="noopener">Code<span class="sr"> for PQWM</span></a></p>
           </div>
         </article>
-        <article class="pnl job job--third" id="sentri">
+        <article class="pnl job" id="sentri">
           <div class="pnl__body">
             <h3>Sentri</h3>
             <p class="job__what">An agent that attacks a running web app like a hostile user.</p>
@@ -191,7 +190,7 @@
             <p class="links"><a class="lnk" href="https://github.com/Barathkumar-17/SENTRI" rel="noopener">Code<span class="sr"> for Sentri</span></a></p>
           </div>
         </article>
-        <div class="pnl job job--rest more">
+        <div class="pnl job more">
           <div class="pnl__body">
             <h3>More</h3>
             <ul class="more__list">
@@ -220,12 +219,12 @@
       <div class="pnl kit">
         <div class="pnl__body">
           <dl class="kit__list">
-            <div><dt>Languages</dt><dd>Python, Java 17, C++, C, TypeScript, JavaScript, SQL, HTML and CSS</dd></div>
-            <div><dt>Frameworks</dt><dd>FastAPI, React with Vite, Flutter, Java servlets and JSP on Tomcat, Streamlit, Playwright, scikit-learn</dd></div>
-            <div><dt>Agents and ML</dt><dd>PyTorch, PPO and behaviour cloning, one overseer over several agents, swappable model backends, token and step budgets on every run</dd></div>
+            <div><dt>Languages</dt><dd>Python, Java 17, C<span class="pl">++</span>, C, TypeScript, JavaScript, SQL, HTML and CSS</dd></div>
+            <div><dt>Frameworks</dt><dd>FastAPI, React with Vite, Flutter, Java servlets and JSP on Tomcat, Streamlit, Playwright</dd></div>
+            <div><dt>Agents and ML</dt><dd>PyTorch, PPO, scikit-learn, Pydantic, fastembed</dd></div>
             <div><dt>Security</dt><dd>AES-256-GCM, ML-KEM-768 and ML-DSA-65 through liboqs, Shamir secret sharing, SHA3-256, DCT spread-spectrum watermarking with Reed-Solomon coding</dd></div>
-            <div><dt>Data</dt><dd>MySQL, SQLite with sqlite-vec, JDBC, Pydantic contracts at every boundary</dd></div>
-            <div><dt>Every day</dt><dd>Claude Code in VS Code, Git and GitHub, Docker, and a laptop that dual-boots Ubuntu and Windows</dd></div>
+            <div><dt>Data</dt><dd>MySQL, SQLite, sqlite-vec, JDBC</dd></div>
+            <div><dt>Every day</dt><dd>Claude Code, VS Code, Git, GitHub, Docker, Ubuntu and Windows</dd></div>
           </dl>
         </div>
       </div>
@@ -236,10 +235,10 @@
     <div class="wrap">
       <h2 class="head" id="how-h">How I work</h2>
       <ol class="strip">
-        <li class="pnl"><div class="pnl__body"><h3>Evidence decides</h3><p>The agents I build plan and act. Whether a step passed is decided by code that measured it, so anyone can check the result.</p></div></li>
-        <li class="pnl"><div class="pnl__body"><h3>I learn what I ship</h3><p>I build with Claude Code, read what it writes, and learn the internals well enough to defend each part in a review. That is how I handled both of my course project reviews.</p></div></li>
-        <li class="pnl"><div class="pnl__body"><h3>Numbers come from runs</h3><p>I run the full test suite on my own laptop, and the numbers on this page come from those runs.</p></div></li>
-        <li class="pnl"><div class="pnl__body"><h3>Security came first</h3><p>I came to computer science with a cybersecurity background, which is where PQWM comes from, and I had already worked in C++ with the STL.</p></div></li>
+        <li class="pnl"><div class="pnl__body"><h3>Evidence decides</h3><p>When one of my agents says a step passed, code measured it. The figures on this page come from full test runs.</p></div></li>
+        <li class="pnl"><div class="pnl__body"><h3>I can defend what I ship</h3><p>I write most of my code with AI help, then learn the internals well enough to defend each part in a review. Both of my course project reviews went that way.</p></div></li>
+        <li class="pnl"><div class="pnl__body"><h3>My laptop is my CI</h3><p>Builds, full test suites and Docker run on the Ubuntu side of my laptop rather than in the cloud.</p></div></li>
+        <li class="pnl"><div class="pnl__body"><h3>Build on what I know</h3><p>I came to college with a cybersecurity background and C<span class="pl">++</span> with the STL, so I trim coursework to what actually scores instead of starting from zero.</p></div></li>
       </ol>
     </div>
   </section>
@@ -248,7 +247,7 @@
     <div class="wrap">
       <div class="pnl pnl--ink end">
         <div class="pnl__body">
-          <h2 class="end__h" id="contact-h">Contact</h2>
+          <h2 class="end__h" id="contact-h">Find me on GitHub</h2>
           <p>I&rsquo;m open to hackathon teams, open-source work and projects on agents.</p>
           <p class="end__acts"><a class="btn btn--paper" href="https://github.com/Barathkumar-17" rel="noopener">My GitHub profile</a><a class="lnk" href="#top">Back to top</a></p>
         </div>
