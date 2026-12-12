@@ -65,7 +65,7 @@ main, .top, .foot { position: relative; z-index: 1; }
 .btn--line { background: var(--paper); color: var(--ink); }
 .btn--line:hover { background: var(--ink); color: var(--paper); }
 .btn--paper { background: var(--paper); color: var(--ink); border-color: var(--paper); }
-.btn--paper:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
+.btn--paper:hover { background: var(--blue); color: var(--paper); border-color: var(--blue); }
 
 /* panels: the ink layer is the border, the body is the paper inside it */
 .pnl { position: relative; background: var(--ink); padding: var(--bw); clip-path: var(--clip, none); }
@@ -74,12 +74,12 @@ main, .top, .foot { position: relative; z-index: 1; }
   content: ""; position: absolute; inset: 0; z-index: 4; background: var(--ink);
   transform: scaleX(0); transform-origin: 100% 50%; pointer-events: none;
 }
-.pnl--blue .pnl__body { background: var(--blue); color: #fff; }
+.pnl--blue .pnl__body { background: var(--blue); color: var(--paper); }
 .pnl--ink .pnl__body { background: var(--ink); color: var(--paper); }
 .pnl--blue h3, .pnl--ink h3, .pnl--blue h2, .pnl--ink h2 { color: inherit; }
 .pnl--blue .lnk, .pnl--ink .lnk { text-decoration-color: currentColor; }
 .pnl--blue .lnk:hover, .pnl--ink .lnk:hover { color: inherit; text-decoration-thickness: 3px; }
-.pnl--blue :focus-visible, .pnl--ink :focus-visible { outline-color: #fff; }
+.pnl--blue :focus-visible, .pnl--ink :focus-visible { outline-color: var(--paper); }
 
 /* caption boxes */
 .cap {
@@ -89,7 +89,7 @@ main, .top, .foot { position: relative; z-index: 1; }
   font-size: .92rem; font-weight: 700; line-height: 1.35;
 }
 .cap b { font-family: var(--f-head); font-weight: 400; }
-.cap--blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+.cap--blue { background: var(--blue); border-color: var(--blue); color: var(--paper); }
 .cap--ink { background: var(--ink); color: var(--paper); }
 
 /* section heads are narration boxes */
