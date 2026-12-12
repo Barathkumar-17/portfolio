@@ -47,6 +47,23 @@ v3/assets/          favicon
 - Every animation stops with Pause motion, and the page shows still frames when the system asks for reduced motion.
 - Serve the folder and open `/v3/` to see it.
 
+## v4
+
+`v4/` is the newest version. v1 (root) and v3 stay as they were.
+
+```
+v4/index.html       the page
+v4/css/v4.css       tokens, cards, layout, the intro and reveals
+v4/js/v4.js         the tile fields, the widening name, motion, menu and pause button
+v4/assets/          favicon
+```
+
+- The look is a two-ink risograph print: cool paper, green and fluorescent pink that overprint into dark teal.
+- Everything is square: the tiles, the cards and the buttons.
+- Type: Anybody for display (its width axis reacts to the pointer) and Commissioner for text, both from Google Fonts under the SIL Open Font License.
+- Every animation stops with Pause motion, and the page shows still frames when the system asks for reduced motion.
+- Serve the folder and open `/v4/` to see it.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
