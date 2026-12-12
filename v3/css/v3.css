@@ -118,6 +118,30 @@ main, .top, .foot { position: relative; z-index: 1; }
 .nav a:hover { text-decoration: underline; text-decoration-color: var(--ink); }
 .nav a[aria-current="true"] { text-decoration: underline; text-decoration-color: var(--blue); }
 
+.menu-btn {
+  display: none; min-height: 44px; padding: 0 16px; border: 2px solid var(--ink);
+  background: var(--ink); color: var(--paper); font: 700 .95rem/1 var(--f-body); cursor: pointer;
+}
+@media (max-width: 859px) {
+  html.js .menu-btn { display: inline-flex; align-items: center; order: 3; }
+  html.js .motion { order: 2; }
+  html.js .nav {
+    position: absolute; left: 0; right: 0; top: 100%; display: none;
+    background: var(--paper); border-bottom: var(--bw) solid var(--ink); border-top: 1px solid var(--tone);
+  }
+  html.js .nav.is-open { display: block; }
+  html.js .nav ul { flex-direction: column; width: min(100% - 2 * var(--side), var(--wrap)); margin: 8px auto 12px; }
+  html.js .nav a { width: 100%; font-size: 1.1rem; padding: 0 4px; min-height: 48px; }
+  html:not(.js) .top { height: auto; position: absolute; }
+  html:not(.js) .top__bar { flex-wrap: wrap; padding-block: 10px; }
+  html:not(.js) .nav ul { flex-wrap: wrap; }
+}
+@media (max-width: 479px) {
+  .mark__name { display: none; }
+  .motion__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .motion { min-width: 44px; min-height: 44px; justify-content: center; padding: 0; }
+}
+
 .cover { padding-top: calc(var(--top-h) + var(--gut)); }
 .cover__page { display: grid; gap: var(--gut); }
 .pnl--a .pnl__body { display: flex; flex-direction: column; justify-content: center; gap: 0; }
