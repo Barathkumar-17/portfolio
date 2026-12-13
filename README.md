@@ -103,7 +103,7 @@ v6/assets/          favicon
 
 ## v7
 
-`v7/` is the newest version. The root page (v2) and v3 to v6 stay as they were.
+`v7/` stays as it was when v8 was made.
 
 ```
 v7/index.html       the page
@@ -119,6 +119,25 @@ v7/assets/          favicon
 - Type: Bricolage Grotesque for headings, Onest for text and Martian Mono for labels and characters, from Google Fonts under the SIL Open Font License.
 - Every animation stops with Pause motion, and the page shows still frames when the system asks for reduced motion.
 - Serve the folder and open `/v7/` to see it.
+
+## v8
+
+`v8/` is the newest version. The root page (v2) and v3 to v7 stay as they were.
+
+```
+v8/index.html       the page
+v8/css/v8.css       colours, layout, posters, interface states and reveals
+v8/js/v8.js         the wave background, reveals, count-ups, voyage log rail, menu, accordion, toolkit lookup and pause button
+v8/assets/          favicon
+```
+
+- A pirate voyage feel, all original: a night sea, gold and red accents, and the page told as a voyage log in chapters.
+- The background is a few layers of simple waves that never stop moving. Scrolling speeds them up, and a tap sends a swell out across them. Nothing follows the pointer.
+- Each first place gets its own chapter with a paper poster card for the win.
+- Picking a tool in the toolkit lists the projects on the page that use it.
+- Type: Doto for headings, Host Grotesk for text, Fragment Mono for labels and Alfa Slab One on the posters, from Google Fonts under the SIL Open Font License.
+- Every animation stops with Pause motion, and the waves stay still when the system asks for reduced motion.
+- Serve the folder and open `/v8/` to see it.
 
 ## License
 
