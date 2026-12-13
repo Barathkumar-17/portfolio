@@ -20,9 +20,10 @@
   d.classList.replace("no-js", "js");
   var seen = false, still = false;
   try { seen = sessionStorage.getItem("bk8-intro") === "1"; } catch (e) {}
-  try { still = localStorage.getItem("bk8-motion") === "off"; } catch (e) {}
+  try { still = sessionStorage.getItem("bk8b-motion") === "off"; } catch (e) {}
+  if (!still && matchMedia("(prefers-reduced-motion: reduce)").matches) { try { still = sessionStorage.getItem("bk8b-motion") !== "on"; } catch (e) { still = true; } }
   if (still) d.classList.add("still");
-  if (!seen && !still && !matchMedia("(prefers-reduced-motion: reduce)").matches) d.classList.add("intro");
+  if (!seen && !still) d.classList.add("intro");
 })();
 </script>
 </head>

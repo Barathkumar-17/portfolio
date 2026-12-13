@@ -6,7 +6,7 @@
   "use strict";
   var doc = document.documentElement;
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var still = doc.classList.contains("still") || reduce;
+  var still = doc.classList.contains("still");
   var introOn = doc.classList.contains("intro");
   try { sessionStorage.setItem("bk8-intro", "1"); } catch (e) {}
 
@@ -16,6 +16,43 @@
   var TOP = ["#1B3A58", "#173350", "#152F4A", "#132B44", "#12283F"];
   var LIT = ["#24476A", "#1F4062", "#1C3B5C", "#1A3754", "#18334E"];
   var LOW = ["#14304B", "#112A43", "#0F253D", "#0D2035", "#0A192A"];
+
+  /* Some viewers show the page in a frame as tall as the whole page and scroll the outer page instead.
+     Then this frame never scrolls and its "screen" is thousands of pixels tall, so the sea would sit far
+     below what you can see. In that case, find the part of the frame that is on screen and keep the sea
+     and the header there. */
+  var tall = innerHeight > (screen.height || 900) * 1.3 && doc.scrollHeight <= innerHeight + 4;
+  var vis = { top: 0, h: Math.min(innerHeight, screen.height || 900) };
+  var bar = document.querySelector(".bar");
+  var onView = function () {};
+  if (tall) {
+    doc.classList.add("tall");
+    /* a column of invisible 200px markers down the page; where they are cut off tells which part is on screen */
+    var probes = new Map(), th = []; for (var i = 0; i <= 100; i++) th.push(i / 100);
+    var pio = new IntersectionObserver(function (es) {
+      es.forEach(function (en) { if (en.isIntersecting) probes.set(en.target, en.intersectionRect); else probes.delete(en.target); });
+      var top = Infinity, bot = -Infinity;
+      probes.forEach(function (r) { top = Math.min(top, r.top); bot = Math.max(bot, r.bottom); });
+      if (!(bot - top > 40)) return;
+      var nh = Math.round(bot - top), moved = Math.round(top) - vis.top;
+      vis.top = Math.round(top);
+      if (cv) { cv.style.top = vis.top + "px"; cv.style.height = nh + "px"; cv.style.bottom = "auto"; }
+      if (bar) bar.style.top = vis.top + "px";
+      if (!still) vel = vel * .7 + moved * .3;
+      if (Math.abs(nh - vis.h) > 2) { vis.h = nh; size(); }
+      onView();
+    }, { threshold: th });
+    var col = document.createElement("div");
+    col.setAttribute("aria-hidden", "true");
+    col.style.cssText = "position:absolute;left:0;top:0;width:1px;pointer-events:none;visibility:hidden";
+    for (var y = 0, end = doc.scrollHeight; y < end; y += 200) {
+      var pr = document.createElement("div");
+      pr.style.cssText = "position:absolute;left:0;width:1px;height:" + Math.min(200, end - y) + "px;top:" + y + "px";
+      col.appendChild(pr);
+    }
+    document.body.appendChild(col);
+    [].forEach.call(col.children, function (pr) { pio.observe(pr); });
+  }
 
   function build() {
     layers = [];
@@ -41,7 +78,7 @@
   function size() {
     if (!cv) return;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = innerWidth; H = innerHeight;
+    W = innerWidth; H = tall ? vis.h : innerHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     build();
@@ -55,7 +92,7 @@
       var reach = age * W * .16, wd = W * .10 + age * W * .015;
       var fade = Math.exp(-age * .55) * Math.min(1, age * 3) * (.6 + .4 * (1 - Math.abs(L.depth - .5) * 2));
       var d1 = (x - sw.x - reach) / wd, d2 = (x - sw.x + reach) / wd;
-      lift += H * .03 * fade * (Math.exp(-d1 * d1) + Math.exp(-d2 * d2));
+      lift += H * .05 * fade * (Math.exp(-d1 * d1) + Math.exp(-d2 * d2));
     }
     return lift;
   }
@@ -124,15 +161,14 @@
   /* pause the waves */
   var pause = document.querySelector(".pause");
   function setPause(off) {
-    still = off || reduce;
+    still = off;
     doc.classList.toggle("still", off);
     if (pause) pause.textContent = off ? "Play motion" : "Pause motion";
     fill();
-    try { localStorage.setItem("bk8-motion", off ? "off" : "on"); } catch (e) {}
+    try { sessionStorage.setItem("bk8b-motion", off ? "off" : "on"); } catch (e) {}
     if (still) { vel = 0; pace = 1; stop(); } else start();
   }
-  if (pause && reduce) { pause.hidden = true; }
-  else if (pause) {
+  if (pause) {
     setPause(doc.classList.contains("still"));
     pause.addEventListener("click", function () { setPause(!doc.classList.contains("still")); });
   }
@@ -152,9 +188,9 @@
   var secs = navLinks.map(function (a) { return document.querySelector(a.getAttribute("href")); });
   var cur = -2;
   function onScroll() {
-    var idx = -1, mid = innerHeight * .4;
+    var vt = tall ? vis.top : 0, vhh = tall ? vis.h : innerHeight, mid = vt + vhh * .4, idx = -1;
     secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top <= mid) idx = i; });
-    if (innerHeight + scrollY >= doc.scrollHeight - 4) idx = secs.length - 1;
+    if (vt + vhh + scrollY >= doc.scrollHeight - 4) idx = secs.length - 1;
     if (idx === cur) return; cur = idx;
     navLinks.forEach(function (a, i) { if (i === idx) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
     place();
@@ -167,14 +203,46 @@
     mark.style.transform = "translateX(" + a.offsetLeft + "px) scaleX(" + a.offsetWidth + ")";
   }
   addEventListener("resize", place);
-  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  addEventListener("scroll", onScroll, { passive: true }); onView = onScroll; onScroll();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
 
-  /* the dot-matrix names fill in dot by dot as they come up the screen, and thin out again if you scroll back.
-     Project names stop half filled and fill the rest when you point at them or tap them. */
+  /* The dot-matrix names fill in dot by dot as they come up the screen, and thin out again if you scroll back.
+     Project names stop half filled and fill the rest when you point at them or tap them.
+     This reads visibility with IntersectionObserver, so it works whether the page scrolls itself or sits
+     inside a frame that the outer page scrolls. Each name gets a 320px tall invisible marker below its top. */
   var heads = [].slice.call(document.querySelectorAll(".sec__h, .win__name, .job__name, .small__h, .end__link"));
-  var hero = document.querySelector(".hero__name"), queued = false, introStart = performance.now();
+  var hero = document.querySelector(".hero__name"), heroSec = document.querySelector(".hero");
+  var prog = new Map(), heroP = 1, queued = false, introStart = performance.now();
   function ease(p) { p = Math.min(1, Math.max(0, p)); return p * p * (3 - 2 * p); }
+  var steps = []; for (var i = 0; i <= 40; i++) steps.push(i / 40);
+  /* past the top counts as fully seen. When a marker leaves view, whether it left by the top or the bottom
+     is read from where it was last (a frame inside another page can't see the outer scroll). */
+  function seen(en, before) {
+    if (en.isIntersecting) return en.intersectionRect.top > en.boundingClientRect.top + 1 ? 1 : en.intersectionRatio;
+    if (en.rootBounds) return en.boundingClientRect.bottom < en.rootBounds.top ? 1 : 0;
+    return before > .5 ? 1 : 0;
+  }
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (en.target === heroSec) {
+          if (en.isIntersecting) heroP = en.intersectionRect.top > en.boundingClientRect.top + 1 ? en.intersectionRatio : 1;
+          else heroP = en.rootBounds ? (en.boundingClientRect.bottom < en.rootBounds.top ? 0 : 1) : (heroP < .5 ? 0 : 1);
+        } else {
+          var h = en.target.parentNode;
+          prog.set(h, seen(en, prog.has(h) ? prog.get(h) : 0));
+        }
+      });
+      ask();
+    }, { threshold: steps });
+    heads.forEach(function (el) {
+      el.style.position = "relative";
+      var m = document.createElement("span");
+      m.className = "fill-mark"; m.setAttribute("aria-hidden", "true");
+      el.appendChild(m); io.observe(m);
+    });
+    if (heroSec) io.observe(heroSec);
+  } else heads.forEach(function (el) { prog.set(el, 1); });
   function fill() {
     queued = false;
     if (!heads) return;
@@ -182,17 +250,15 @@
       heads.concat(hero).forEach(function (el) { if (el) { el.style.removeProperty("--w"); el.style.removeProperty("--x"); } });
       return;
     }
-    var vh = innerHeight, atEnd = innerHeight + scrollY >= doc.scrollHeight - vh * .4;
+    var atEnd = doc.scrollHeight - innerHeight > 50 && innerHeight + scrollY >= doc.scrollHeight - 80;
     heads.forEach(function (el) {
-      var r = el.getBoundingClientRect();
-      if (r.bottom < -200 || r.top > vh + 200) return;
-      var e = atEnd ? 1 : ease((vh * .96 - r.top) / (vh * .48));
+      var e = atEnd ? 1 : ease(prog.has(el) ? prog.get(el) : 0);
       var max = el.classList.contains("job__name") ? 560 : 900;
-      el.style.setProperty("--w", Math.round(300 + (max - 300) * e));
-      if (el.classList.contains("sec__h") || el.classList.contains("win__name")) el.style.setProperty("--x", ((1 - e) * -12).toFixed(1) + "px");
+      el.style.setProperty("--w", Math.round(200 + (max - 200) * e));
+      if (el.classList.contains("sec__h") || el.classList.contains("win__name")) el.style.setProperty("--x", ((1 - e) * -16).toFixed(1) + "px");
     });
     if (hero) {
-      var out = 900 - 640 * ease(scrollY / (vh * .75));
+      var out = 260 + 640 * ease(heroP);
       var inP = introOn ? ease((performance.now() - introStart - 250) / 1300) : 1;
       hero.style.setProperty("--w", Math.round(Math.min(out, 100 + 800 * inP)));
       if (introOn && inP < 1) ask();

@@ -22,6 +22,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 ul, dl, dd { margin: 0; padding: 0; list-style: none; }
 ::selection { background: var(--gold); color: var(--sea0); }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.fill-mark { position: absolute; left: 0; top: 0; width: 1px; height: 320px; pointer-events: none; visibility: hidden; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: fixed; left: 12px; top: -60px; z-index: 50; background: var(--gold); color: var(--sea0); padding: 8px 14px; text-decoration: none; font-weight: 600; }
 .skip:focus { top: 12px; }
@@ -43,6 +44,8 @@ ul, dl, dd { margin: 0; padding: 0; list-style: none; }
 /* links */
 .lnk { color: var(--ink); text-decoration: none; background: linear-gradient(var(--gold), var(--gold)) 0 100% / 100% 1px no-repeat; padding-bottom: 2px; transition: color .2s, background-size .3s var(--ease); }
 .lnk:hover { color: var(--gold); background-size: 100% 2px; }
+.lnk span[aria-hidden] { display: inline-block; transition: transform .25s var(--ease); }
+.lnk:hover span[aria-hidden], .lnk:focus-visible span[aria-hidden] { transform: translate(2px, -2px); }
 
 /* hero */
 .hero { padding: clamp(120px, 22vh, 220px) 0 clamp(56px, 10vh, 112px); }
@@ -130,3 +133,6 @@ section[id], article[id], .job[id] { scroll-margin-top: 84px; }
   html { scroll-behavior: auto; }
   .nav__mark { transition: none; }
 }
+
+/* a frame as tall as the page: no screen-height padding, so the page can't keep growing */
+.tall .sec--end { padding-bottom: 240px; }
