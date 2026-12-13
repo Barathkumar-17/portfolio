@@ -126,17 +126,16 @@ v7/assets/          favicon
 
 ```
 v8/index.html       the page
-v8/css/v8.css       colours, layout, posters, interface states and reveals
-v8/js/v8.js         the wave background, reveals, count-ups, voyage log rail, menu, accordion, toolkit lookup and pause button
+v8/css/v8.css       colours, layout and interface states
+v8/js/v8.js         the wave background, the pause button, the menu and the current section in the nav
 v8/assets/          favicon
 ```
 
-- A pirate voyage feel, all original: a night sea, gold and red accents, and the page told as a voyage log in chapters.
-- The background is a few layers of simple waves that never stop moving. Scrolling speeds them up, and a tap sends a swell out across them. Nothing follows the pointer.
-- Each first place gets its own chapter with a paper poster card for the win.
-- Picking a tool in the toolkit lists the projects on the page that use it.
-- Type: Doto for headings, Host Grotesk for text, Fragment Mono for labels and Alfa Slab One on the posters, from Google Fonts under the SIL Open Font License.
-- Every animation stops with Pause motion, and the waves stay still when the system asks for reduced motion.
+- A night sea in navy and gold. Headings and project names are set in Doto, everything else in Host Grotesk, both from Google Fonts under the SIL Open Font License.
+- The top of the page names both wins with the event, the track and what each project does.
+- Wins get a wide layout with the figures beside the text; other projects sit in a two-column list with the name on the left.
+- The background is five layers of simple waves. Far layers are small, light and slow, near ones large and dark, and each is two trochoid waves added together so the crests are a little sharper than the troughs. Scrolling speeds the sea up a little, and a tap sends a swell out across it. Nothing follows the pointer.
+- Pause waves stops the sea, and it stays still when the system asks for reduced motion.
 - Serve the folder and open `/v8/` to see it.
 
 ## License
