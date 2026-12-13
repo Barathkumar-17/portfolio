@@ -127,7 +127,7 @@ v7/assets/          favicon
 ```
 v8/index.html       the page
 v8/css/v8.css       colours, layout and interface states
-v8/js/v8.js         the wave background, the pause button, the menu and the current section in the nav
+v8/js/v8.js         the wave background, the heading fill, the pause button, the menu and the nav marker
 v8/assets/          favicon
 ```
 
@@ -135,7 +135,8 @@ v8/assets/          favicon
 - The top of the page names both wins with the event, the track and what each project does.
 - Wins get a wide layout with the figures beside the text; other projects sit in a two-column list with the name on the left.
 - The background is five layers of simple waves. Far layers are small, light and slow, near ones large and dark, and each is two trochoid waves added together so the crests are a little sharper than the troughs. Scrolling speeds the sea up a little, and a tap sends a swell out across it. Nothing follows the pointer.
-- Pause waves stops the sea, and it stays still when the system asks for reduced motion.
+- The dot-matrix headings fill in dot by dot as they rise up the screen, and thin out again when you scroll back. Project names fill the rest of the way and turn gold when you point at them, focus them or tap them. A gold marker slides under the current section in the nav.
+- Pause motion stops all of it, and the page stays still and fully drawn when the system asks for reduced motion.
 - Serve the folder and open `/v8/` to see it.
 
 ## License

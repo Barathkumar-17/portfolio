@@ -126,7 +126,8 @@
   function setPause(off) {
     still = off || reduce;
     doc.classList.toggle("still", off);
-    if (pause) pause.textContent = off ? "Play waves" : "Pause waves";
+    if (pause) pause.textContent = off ? "Play motion" : "Pause motion";
+    fill();
     try { localStorage.setItem("bk8-motion", off ? "off" : "on"); } catch (e) {}
     if (still) { vel = 0; pace = 1; stop(); } else start();
   }
@@ -147,7 +148,7 @@
   }
 
   /* which section you are in */
-  var navLinks = [].slice.call(document.querySelectorAll(".nav a"));
+  var navLinks = [].slice.call(document.querySelectorAll(".nav a")), mark = document.querySelector(".nav__mark");
   var secs = navLinks.map(function (a) { return document.querySelector(a.getAttribute("href")); });
   var cur = -2;
   function onScroll() {
@@ -156,6 +157,61 @@
     if (innerHeight + scrollY >= doc.scrollHeight - 4) idx = secs.length - 1;
     if (idx === cur) return; cur = idx;
     navLinks.forEach(function (a, i) { if (i === idx) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+    place();
   }
+  function place() {
+    if (!mark) return;
+    var a = navLinks[cur];
+    if (!a || innerWidth < 760) { mark.style.opacity = 0; return; }
+    mark.style.opacity = 1;
+    mark.style.transform = "translateX(" + a.offsetLeft + "px) scaleX(" + a.offsetWidth + ")";
+  }
+  addEventListener("resize", place);
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+
+  /* the dot-matrix names fill in dot by dot as they come up the screen, and thin out again if you scroll back.
+     Project names stop half filled and fill the rest when you point at them or tap them. */
+  var heads = [].slice.call(document.querySelectorAll(".sec__h, .win__name, .job__name, .small__h, .end__link"));
+  var hero = document.querySelector(".hero__name"), queued = false, introStart = performance.now();
+  function ease(p) { p = Math.min(1, Math.max(0, p)); return p * p * (3 - 2 * p); }
+  function fill() {
+    queued = false;
+    if (!heads) return;
+    if (still) {
+      heads.concat(hero).forEach(function (el) { if (el) { el.style.removeProperty("--w"); el.style.removeProperty("--x"); } });
+      return;
+    }
+    var vh = innerHeight, atEnd = innerHeight + scrollY >= doc.scrollHeight - vh * .4;
+    heads.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > vh + 200) return;
+      var e = atEnd ? 1 : ease((vh * .96 - r.top) / (vh * .48));
+      var max = el.classList.contains("job__name") ? 560 : 900;
+      el.style.setProperty("--w", Math.round(300 + (max - 300) * e));
+      if (el.classList.contains("sec__h") || el.classList.contains("win__name")) el.style.setProperty("--x", ((1 - e) * -12).toFixed(1) + "px");
+    });
+    if (hero) {
+      var out = 900 - 640 * ease(scrollY / (vh * .75));
+      var inP = introOn ? ease((performance.now() - introStart - 250) / 1300) : 1;
+      hero.style.setProperty("--w", Math.round(Math.min(out, 100 + 800 * inP)));
+      if (introOn && inP < 1) ask();
+    }
+  }
+  function ask() { if (!queued) { queued = true; requestAnimationFrame(fill); } }
+  addEventListener("scroll", ask, { passive: true });
+  addEventListener("resize", ask);
+  fill();
+
+  /* a tap on a project marks it the way a pointer does */
+  document.querySelectorAll(".job").forEach(function (j) {
+    j.addEventListener("click", function () {
+      document.querySelectorAll(".job.is-tap").forEach(function (o) { if (o !== j) o.classList.remove("is-tap"); });
+      j.classList.add("is-tap");
+    });
+  });
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest(".job")) return;
+    document.querySelectorAll(".job.is-tap").forEach(function (o) { o.classList.remove("is-tap"); });
+  });
 })();
