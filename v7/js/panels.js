@@ -273,16 +273,31 @@
     var horizon = h * (0.3 - S.lift * 0.09), amp = (S.v === "ridge" ? 26 : 30) * k * (1 + S.lift * 0.25);
     var vx = w / 2, cxs = S.camX + (S.look || 0) * 3.5, fz = S.camZ % 1, fx = cxs - Math.floor(cxs), bz = Math.floor(S.camZ), bx = Math.floor(cxs);
     var pts = S.pts || (S.pts = []);
+    // the nearest line stops just above the bottom border: find the depth whose ground sits there (after the 1.1 zoom below)
+    var yEdge = h * 0.55 + (h * 0.45 - Math.max(10, h * 0.04)) / 1.1;
+    var sEdge = Math.min(1 / 0.45, (yEdge - horizon) / ((h - horizon) * 0.5)), zEdge = (1 / sEdge - 0.45) / 0.3;
+    function put(p, z, xw, hh) {
+      var s = 1 / Math.max(0.45, z * 0.3 + 0.45);
+      p.x = vx + xw * cell * s * 0.62; p.y = horizon + (h - horizon) * s * 0.5 - hh * s * amp;
+      var a = Math.max(0, 1 - z / (rowsN - 1)); p.a = a * a;
+    }
     for (var gz = 0; gz < rowsN; gz++) {
       var row = pts[gz] || (pts[gz] = []);
       for (var gx = 0; gx <= cols + 1; gx++) {
-        var z = gz - fz, x = gx - fx - (cols + 1) / 2;
+        var x = gx - fx - (cols + 1) / 2;
         var hh = hf((bx + gx) * 0.8, (bz + gz) * 0.8, S.time);
         if (S.v === "hills") hh *= 0.25 + Math.min(1, Math.abs(x) / 11) * 1.1;
-        var s = 1 / Math.max(0.45, z * 0.3 + 0.45);
         var p = row[gx] || (row[gx] = {});
-        p.x = vx + x * cell * s * 0.62; p.y = horizon + (h - horizon) * s * 0.4 - hh * s * amp;   // a little room at the front, so the nearest row stays inside the panel
-        var a = Math.max(0, 1 - z / (rowsN - 1)); p.a = a * a;
+        p.z = gz - fz; p.xw = x; p.hh = hh;
+        put(p, p.z, x, hh);
+      }
+    }
+    var first = 0; while (first < rowsN - 1 && pts[first][0].z < zEdge) first++;   // rows nearer than the edge are folded onto it
+    if (first > 0) {
+      var A = pts[first - 1], B = pts[first], t = (zEdge - A[0].z) / (B[0].z - A[0].z);
+      for (gx = 0; gx <= cols + 1; gx++) {
+        var hhE = A[gx].hh + (B[gx].hh - A[gx].hh) * t;
+        for (var r0 = 0; r0 < first; r0++) put(pts[r0][gx], zEdge, A[gx].xw, hhE);
       }
     }
     c.save();
