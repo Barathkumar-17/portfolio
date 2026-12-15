@@ -114,7 +114,7 @@ v7/js/panels.js      one wireframe model per project card
 v7/assets/           favicon
 ```
 
-- Graphite with a soft violet and an orange accent, over v3's moving contour map, which slides at half the scroll speed.
+- Warm near-black with off-white text and one orange accent, over v3's moving contour map, which slides at half the scroll speed. Type: Familjen Grotesk from Google Fonts under the SIL Open Font License.
 - Each project card has its own wireframe model tied to the project, turning slowly on its own: a mountain ridge for CrownZero, a phone with a quiz for Recall, a coin for PayGate, a 4D tesseract for Tesseract, an envelope with a padlock for PQWM, a browser window with a target for Sentri and a scored resume page for ResumeMatch.
 - The CrownZero ridge sits as a wide strip on top of its card, and the mouse steers its flight left or right.
 - Project text describes each project, with no team names.
