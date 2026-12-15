@@ -370,7 +370,7 @@
     cur.classList.toggle("is-link", !!(t && t.closest("a, button")));
   });
   doc.querySelectorAll(".card").forEach(function (el) {
-    var tilts = !el.classList.contains("end");
+    var tilts = false;   // cards never tilt: a tilted card looked like it was growing under the mouse
     if (tilts) el.classList.add("tilt");
     el.addEventListener("pointermove", function (e) {
       if (e.pointerType !== "mouse") return;
