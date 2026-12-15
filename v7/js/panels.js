@@ -268,7 +268,8 @@
   function drawTerrain(c, w, h, S) {
     // fewer, wider-spaced rows, drawn far to near with each strip filled, so lines behind a peak are hidden: no tangle
     // one scale from the panel's height for both directions, so the ridge keeps its shape at every size; a wider panel only gets more columns
-    var k = h / 330, cell = 20 * k, cols = Math.max(22, 2 * Math.ceil(w * 0.6 / (cell * 1.38))), rowsN = 15, hf = HEIGHT[S.v];
+    var k = h / 330 * (w < 600 ? 1.5 : 1), cell = 20 * k,      // a phone gets a closer, zoomed-in ridge
+    cols = Math.max(22, 2 * Math.ceil(w * 0.6 / (cell * 1.38))), rowsN = 15, hf = HEIGHT[S.v];
     var horizon = h * (0.3 - S.lift * 0.09), amp = (S.v === "ridge" ? 26 : 30) * k * (1 + S.lift * 0.25);
     var vx = w / 2, cxs = S.camX + (S.look || 0) * 3.5, fz = S.camZ % 1, fx = cxs - Math.floor(cxs), bz = Math.floor(S.camZ), bx = Math.floor(cxs);
     var pts = S.pts || (S.pts = []);
@@ -280,7 +281,7 @@
         if (S.v === "hills") hh *= 0.25 + Math.min(1, Math.abs(x) / 11) * 1.1;
         var s = 1 / Math.max(0.45, z * 0.3 + 0.45);
         var p = row[gx] || (row[gx] = {});
-        p.x = vx + x * cell * s * 0.62; p.y = horizon + (h - horizon) * s * 0.5 - hh * s * amp;
+        p.x = vx + x * cell * s * 0.62; p.y = horizon + (h - horizon) * s * 0.4 - hh * s * amp;   // a little room at the front, so the nearest row stays inside the panel
         var a = Math.max(0, 1 - z / (rowsN - 1)); p.a = a * a;
       }
     }
@@ -313,9 +314,6 @@
       }
     }
     c.restore();
-    var bf = c.createLinearGradient(0, h * 0.74, 0, h);                 // fade the nearest rows out before the bottom edge, so no line runs into the border
-    bf.addColorStop(0, "rgba(25,26,23,0)"); bf.addColorStop(0.7, "rgba(25,26,23,.9)"); bf.addColorStop(1, "rgba(25,26,23,1)");
-    c.fillStyle = bf; c.fillRect(0, h * 0.74, w, h * 0.26 + 1);
     var core = h * 0.75, edge = w / 2 - core, sh = 0;                 // a wide panel: fade its sides so the ridge stays the centre of it, as on a square panel
     if (edge > 20) {
       [[sh, sh + edge], [w + sh, w + sh - edge]].forEach(function (e) {
@@ -354,7 +352,7 @@
         S.nx = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1); S.ny = clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1);
       };
       card.addEventListener("pointermove", function (e) {
-        if (e.pointerType !== "mouse" && e.buttons === 0) return;   // on touch, only while a finger is down
+        if (e.pointerType !== "mouse") return;                      // touch never steers it, so a finger only scrolls
         aim(e); S.hover = true; if (!moving()) frame(p, 1 / 30);
       });
       card.addEventListener("pointerleave", function () { S.hover = false; if (!moving()) frame(p, 1 / 30); });

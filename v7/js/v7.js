@@ -189,6 +189,7 @@
     }, { passive: true });
     doc.addEventListener("pointerleave", function () { F.liftT = 0; });
     window.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "mouse") return;                   // touch never reacts, so a finger only scrolls
       if (e.target.closest && e.target.closest(".card, .top, a, button")) return;
       F.ripples.push({ x: e.clientX, y: e.clientY, at: performance.now() / 1000 });
       if (F.ripples.length > 4) F.ripples.shift();
@@ -234,7 +235,7 @@
       if (!moving()) draw(0, true);
     });
     card.addEventListener("pointerleave", function () { G.liftT = 0; G.hover = false; if (!moving()) { G.lift = 0; draw(0, true); } });
-    card.addEventListener("pointerdown", function (e) {
+    if (false) card.addEventListener("pointerdown", function (e) {   // touch never reacts on the cards
       if (e.pointerType === "mouse") return;
       var r = cv.getBoundingClientRect();
       G.mx = G.tx = e.clientX - r.left; G.my = G.ty = e.clientY - r.top; G.liftT = 1;
@@ -399,7 +400,7 @@
     el.addEventListener("pointerleave", function () { el.style.removeProperty("--mx"); el.style.removeProperty("--my"); });
   });
   doc.addEventListener("pointerdown", function (e) {
-    if (!M.on || e.pointerType === "mouse") return;
+    if (true) return;                                         // no ring on a tap: touch only scrolls
     var b = doc.createElement("span"); b.className = "ring"; b.setAttribute("aria-hidden", "true");
     b.style.left = e.clientX + "px"; b.style.top = e.clientY + "px";
     doc.body.appendChild(b);
