@@ -2,13 +2,12 @@
    A ridge (CrownZero), a phone with a quiz (Recall), a coin (PayGate), a 4D tesseract (Tesseract),
    a sealed envelope with a padlock (PQWM), a browser window with a target (Sentri) and a resume page with its score (ResumeMatch).
    The models turn on their own and ignore the mouse; the mouse steers the ridge's flight and banks it.
-   Under reduced motion each shows a still frame (the ridge still follows the mouse, without gliding). */
+   Under reduced motion each shows a still frame (the ridge still follows the mouse, without gliding).
+   Plain JavaScript, no libraries. */
 (function () {
   "use strict";
   var doc = document, root = doc.documentElement;
   var WARM = "236,232,223", HOT = "255,106,61", PANEL = "#191A17";
-  var MONO = 'ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace';
-  var RAMP = ".,-~:;=!*#$@";
   function moving() { return root.classList.contains("moving"); }
   function ease(cur, target, dt, rate) { return cur + (target - cur) * (1 - Math.exp(-dt * rate)); }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -19,56 +18,6 @@
     var a = h(xi, yi), b = h(xi + 1, yi), c = h(xi, yi + 1), d = h(xi + 1, yi + 1);
     return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
   }
-
-  // ---------- ASCII shapes: points on the surface with their normals, built once ----------
-  function sphere() {
-    var pts = [], R = 1.08;
-    for (var la = -1.5708; la <= 1.5708; la += 0.028) for (var lo = 0; lo < 6.283; lo += 0.028 / Math.max(0.2, Math.cos(la))) {
-      var x = Math.cos(la) * Math.cos(lo), y = Math.sin(la), z = Math.cos(la) * Math.sin(lo);
-      var grid = Math.abs(((la + 1.5708) / 0.7854) % 1 - 0.5) > 0.42 || Math.abs((lo / 0.7854) % 1 - 0.5) > 0.42 ? 1 : 0;
-      pts.push(x * R, y * R, z * R, x, y, z, grid);
-    }
-    return { pts: pts, rad: R };
-  }
-  var SHAPES = { sphere: sphere() };
-  var LIGHT = (function () { var x = -0.45, y = 0.7, z = -0.55, l = Math.hypot(x, y, z); return [x / l, y / l, z / l]; })();
-
-  function drawShape(c, w, h, S) {
-    var M = SHAPES[S.v], P = M.pts;
-    var fs = clamp(Math.round(h / 23), 7, 10), cw = fs * 0.6, lh = fs * 1.12;
-    var cols = Math.floor(w / cw), rows = Math.floor(h / lh), n = cols * rows;
-    if (!S.zb || S.zb.length !== n) { S.zb = new Float32Array(n); S.lum = new Float32Array(n); S.tag = new Uint8Array(n); }
-    var zb = S.zb, lum = S.lum, tag = S.tag; zb.fill(0);
-    var D = 4.2, f = 0.47 * Math.min(w, h) * (D - M.rad) / M.rad;
-    var cy = Math.cos(S.yaw), sy = Math.sin(S.yaw), cpi = Math.cos(S.pitch), spi = Math.sin(S.pitch);
-    var ox = cols / 2, oy = rows / 2, fx = f / cw, fy = f / lh;
-    for (var i = 0; i < P.length; i += 7) {
-      var x = P[i], y = P[i + 1], z = P[i + 2];
-      var x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
-      var y2 = y * cpi - z1 * spi, z2 = y * spi + z1 * cpi;
-      var iz = 1 / (z2 + D);
-      var px = (ox + x1 * fx * iz) | 0, py = (oy - y2 * fy * iz) | 0;
-      if (px < 0 || px >= cols || py < 0 || py >= rows) continue;
-      var k = py * cols + px;
-      if (iz <= zb[k]) continue;
-      var nx = P[i + 3], ny = P[i + 4], nz = P[i + 5];
-      var nx1 = nx * cy + nz * sy, nz1 = -nx * sy + nz * cy;
-      var ny2 = ny * cpi - nz1 * spi, nz2 = ny * spi + nz1 * cpi;
-      zb[k] = iz; lum[k] = nx1 * LIGHT[0] + ny2 * LIGHT[1] + nz2 * LIGHT[2]; tag[k] = P[i + 6];
-    }
-    c.font = fs + "px " + MONO; c.textBaseline = "top";
-    var glow = S.hoverK || 0;
-    for (var j = 0; j < rows; j++) for (var q = 0; q < cols; q++) {
-      var kk = j * cols + q; if (!zb[kk]) continue;
-      var L = lum[kk], li = clamp(Math.floor((L * 0.5 + 0.5) * 12), 0, 11);
-      var a = 0.16 + li * 0.065 + glow * 0.08;
-      var ch = RAMP[li];
-      if (tag[kk]) c.fillStyle = "rgba(" + HOT + "," + clamp(0.5 + li * 0.04 + glow * 0.1, 0, 1) + ")";
-      else c.fillStyle = "rgba(" + WARM + "," + clamp(a, 0, 1) + ")";
-      c.fillText(ch, q * cw, j * lh);
-    }
-  }
-
 
   // ---------- wireframe objects, one per project: vertices and edges ----------
   function box(V, E, cx, cy, cz, sx, sy, sz, ry) {           // a thin box, turned by ry around the vertical axis
@@ -134,18 +83,6 @@
       }
     };
   }
-  function lattice() {                                       // PQWM: a lattice, the maths behind its post-quantum keys
-    var V = [], E = [], n = 3, s = 0.62, sh = 0.18;
-    for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) for (var k = 0; k < n; k++)
-      V.push([(i - 1) * s + (j - 1) * sh, (j - 1) * s, (k - 1) * s + (i - 1) * sh * 0.6]);   // slightly skewed, like a real lattice basis
-    function id(i, j, k) { return i * 9 + j * 3 + k; }
-    for (i = 0; i < n; i++) for (j = 0; j < n; j++) for (k = 0; k < n; k++) {
-      if (i < n - 1) E.push([id(i, j, k), id(i + 1, j, k)]);
-      if (j < n - 1) E.push([id(i, j, k), id(i, j + 1, k)]);
-      if (k < n - 1) E.push([id(i, j, k), id(i, j, k + 1)]);
-    }
-    return { V: V, E: E, rad: 1.15, dots: 27 };
-  }
   function resume() {                                        // ResumeMatch: a resume page with its score ring, 78 of 100 in orange
     var V = [], E = [], hw = 0.7, hh = 0.95, t = 0.03, fold = 0.26, fz = t + 0.002;
     var out = [[-hw, -hh], [hw, -hh], [hw, hh - fold], [hw - fold, hh], [-hw, hh]];   // page outline with a folded corner
@@ -208,7 +145,7 @@
     seg(cx, cy - 0.34, cx, cy - 0.14, z, 1); seg(cx, cy + 0.14, cx, cy + 0.34, z, 1);
     return { V: V, E: E, rad: 1.12, dots: 0 };
   }
-  var WIRES = { phone: phone(), coin: coin(), hyper: hypercube(), lattice: lattice(), resume: resume(), envelope: envelope(), browser: browser() };
+  var WIRES = { phone: phone(), coin: coin(), hyper: hypercube(), resume: resume(), envelope: envelope(), browser: browser() };
   function drawWire(c, w, h, S) {
     var M = WIRES[S.v], V = M.update ? M.update(S) : M.V, D = 4.2, f = 0.4 * Math.min(w, h) * D / M.rad;
     var cy = Math.cos(S.yaw), sy = Math.sin(S.yaw), cp = Math.cos(S.pitch), sp = Math.sin(S.pitch);
@@ -232,8 +169,8 @@
     }
   }
 
-  function stepShape(S, dt, auto) {                          // turns steadily on its own, with a gentle nod; still under reduced motion
-    var spin = { sphere: 0.5, phone: 0.5, coin: 0.7, hyper: 0.3, lattice: 0.35, resume: 0.5, envelope: 0.5, browser: 0.45 }[S.v] || 0.5;
+  function stepWire(S, dt, auto) {                          // turns steadily on its own, with a gentle nod; still under reduced motion
+    var spin = { phone: 0.5, coin: 0.7, hyper: 0.3, resume: 0.5, envelope: 0.5, browser: 0.45 }[S.v] || 0.5;
     if (auto) { S.yaw += spin * dt; S.w4 = (S.w4 || 0) + dt * 0.5; }
     S.pitch = S.base + Math.sin(S.now * 0.4) * 0.15;
   }
@@ -243,34 +180,28 @@
     ridge: function (x, z) {                                   // sharp mountain ridges
       var r = 1 - Math.abs(noise2(x * 0.22, z * 0.22) * 2 - 1), r2 = 1 - Math.abs(noise2(x * 0.5 + 9, z * 0.5) * 2 - 1);
       return r * r * 1.5 + r2 * r2 * 0.35;
-    },
-    hills: function (x, z) {                                   // soft rolling hills
-      return noise2(x * 0.3 + 50, z * 0.3) * 1.05 + noise2(x * 0.75, z * 0.75) * 0.3;
-    },
-    waves: function (x, z, t) {                                // a moving sea surface
-      return (Math.sin(x * 0.55 + t * 1.3) * 0.32 + Math.sin(z * 0.7 - t * 1.7 + x * 0.2) * 0.42 + Math.sin((x - z) * 0.33 + t * 0.9) * 0.28) + 0.9;
     }
   };
   function stepTerrain(S, dt, auto) {
     // left alone it flies straight ahead, so the view stays centred on the ridge;
     // the mouse over the card pans the view over the ground, and banks it, quickly; it never changes size
-    var nx = S.hover ? S.nx : 0, ny = S.hover ? S.ny : 0;
+    var nx = S.hover ? S.nx : 0;
     var r = auto ? 7 : 1e4;                                    // under reduced motion it follows at once, nothing glides
     S.look = 0;
-    S.steer = ease(S.steer || 0, nx, dt, auto ? 7 : 1e4);    // the original effect: the mouse steers the flight left or right and banks it
+    S.steer = ease(S.steer || 0, nx, dt, auto ? 7 : 1e4);    // the mouse steers the flight left or right and banks it
     S.roll = ease(S.roll, -S.steer * 0.16, dt, r);
     if (auto) S.camX += (S.steer * 5 + Math.sin(S.time * 0.2) * 0.3) * dt;   // with no mouse it drifts gently from side to side
     S.lift = 0;                                              // up and down does nothing: the ridge never grows or shrinks with the mouse
     S.speed = ease(S.speed, S.hover ? 1.7 : 1.5, dt, auto ? 3 : 1e4);
     S.hoverK = ease(S.hoverK || 0, S.hover ? 1 : 0, dt, auto ? 6 : 1e4);
-    if (auto) { S.camZ += S.speed * (S.v === "waves" ? 0.45 : 1) * dt; S.time += dt; }
+    if (auto) { S.camZ += S.speed * dt; S.time += dt; }
   }
   function drawTerrain(c, w, h, S) {
     // fewer, wider-spaced rows, drawn far to near with each strip filled, so lines behind a peak are hidden: no tangle
     // one scale from the panel's height for both directions, so the ridge keeps its shape at every size; a wider panel only gets more columns
     var k = h / 330 * (w < 600 ? 1.5 : 1), cell = 20 * k,      // a phone gets a closer, zoomed-in ridge
     cols = Math.max(22, 2 * Math.ceil(w * 0.6 / (cell * 1.38))), rowsN = 15, hf = HEIGHT[S.v];
-    var horizon = h * (0.3 - S.lift * 0.09), amp = (S.v === "ridge" ? 26 : 30) * k * (1 + S.lift * 0.25);
+    var horizon = h * (0.3 - S.lift * 0.09), amp = 26 * k * (1 + S.lift * 0.25);
     var vx = w / 2, cxs = S.camX + (S.look || 0) * 3.5, fz = S.camZ % 1, fx = cxs - Math.floor(cxs), bz = Math.floor(S.camZ), bx = Math.floor(cxs);
     var pts = S.pts || (S.pts = []);
     // the nearest line stops just above the bottom border: find the depth whose ground sits there (after the 1.1 zoom below)
@@ -286,7 +217,6 @@
       for (var gx = 0; gx <= cols + 1; gx++) {
         var x = gx - fx - (cols + 1) / 2;
         var hh = hf((bx + gx) * 0.8, (bz + gz) * 0.8, S.time);
-        if (S.v === "hills") hh *= 0.25 + Math.min(1, Math.abs(x) / 11) * 1.1;
         var p = row[gx] || (row[gx] = {});
         p.z = gz - fz; p.xw = x; p.hh = hh;
         put(p, p.z, x, hh);
@@ -359,7 +289,7 @@
 
   // which card gets which panel: every card is different
   var KIND = {
-    crownzero: ["terrain", "ridge"],    // a mountain ridge to fly over (you liked it)
+    crownzero: ["terrain", "ridge"],    // a mountain ridge to fly over
     recall: ["wire", "phone"],          // a phone showing a quiz
     paygate: ["wire", "coin"],          // a coin: it guards payments
     tesseract: ["wire", "hyper"],       // a real tesseract, the 4D cube it is named after
@@ -368,13 +298,12 @@
     resumematch: ["wire", "resume"]     // a resume page with its score ring
   };
 
-  var on = true;                                             // false = show the current contour map
   var panels = [];
   doc.querySelectorAll(".job .glyph").forEach(function (g) {
     var card = g.closest(".card"), kind = KIND[card.id]; if (!kind) return;
-    var cv = doc.createElement("canvas"); cv.className = "fill fill--" + (kind[0] === "terrain" ? "terrain" : "shape"); cv.setAttribute("aria-hidden", "true");
+    var cv = doc.createElement("canvas"); cv.className = "fill"; cv.setAttribute("aria-hidden", "true");
     card.appendChild(cv);
-    var base0 = { phone: 0.12, coin: 0.25, hyper: 0.35, lattice: 0.4, resume: 0.15, envelope: 0.18, browser: 0.15 }[kind[1]] || 0.45;
+    var base0 = { phone: 0.12, coin: 0.25, hyper: 0.35, resume: 0.15, envelope: 0.18, browser: 0.15 }[kind[1]] || 0.45;
     var S = { base: base0, type: kind[0], v: kind[1], yaw: 0.6, pitch: base0, now: 0, hoverK: 0,
       look: 0, roll: 0, lift: 0, speed: 1.5, camX: 0, camZ: 0, time: 4.2, hover: false, nx: 0, ny: 0 };
     var p = { g: g, card: card, cv: cv, S: S, raf: 0, vis: false, last: 0, ctx: cv.getContext("2d"), w: 0, h: 0 };
@@ -402,14 +331,13 @@
     if (p.w !== w || p.h !== h) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); p.w = w; p.h = h; p.ctx.setTransform(d, 0, 0, d, 0, 0); }
   }
   function frame(p, dt) {
-    if (!on) return;
     place(p);
     if (!p.w || !p.h) return;
     var S = p.S, auto = moving(); S.now += dt;
-    if (S.type !== "terrain") stepShape(S, dt, auto); else stepTerrain(S, dt, auto);
+    if (S.type === "wire") stepWire(S, dt, auto); else stepTerrain(S, dt, auto);
     var c = p.ctx;
     c.fillStyle = PANEL; c.fillRect(0, 0, p.w, p.h);
-    if (S.type === "shape") drawShape(c, p.w, p.h, S); else if (S.type === "wire") drawWire(c, p.w, p.h, S); else drawTerrain(c, p.w, p.h, S);
+    if (S.type === "wire") drawWire(c, p.w, p.h, S); else drawTerrain(c, p.w, p.h, S);
   }
   function loop(p) {
     function tick(now) {
@@ -423,8 +351,7 @@
   function refresh() {
     panels.forEach(function (p) {
       stop(p);
-      p.cv.style.display = on ? "block" : "none";
-      if (!on) return;
+      p.cv.style.display = "block";
       if (p.vis && moving()) loop(p); else frame(p, 0);
     });
   }
@@ -438,23 +365,5 @@
   new MutationObserver(refresh).observe(root, { attributes: true, attributeFilter: ["class"] });
   window.addEventListener("resize", function () { panels.forEach(function (p) { p.w = 0; }); refresh(); });
 
-  if (root.hasAttribute("data-preview")) {                // the preview page only: a bar to compare with the old contour panels
-    // ---------- the switcher bar: the new panels against what v7 has now ----------
-    var bar = doc.createElement("div"); bar.className = "pick"; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Card panels to preview");
-    bar.innerHTML = '<span class="pick__lbl">Card panels</span><div class="pick__row">' +
-      '<button class="pick__btn" type="button" data-on="1" aria-pressed="true">One per card (new)</button>' +
-      '<button class="pick__btn" type="button" data-on="0" aria-pressed="false">Contour map (now)</button>' +
-      '</div><a class="pick__go" href="#work">Go to cards</a>';
-    doc.body.appendChild(bar);
-    bar.addEventListener("click", function (e) {
-      var b = e.target.closest(".pick__btn"); if (!b) return;
-      on = b.getAttribute("data-on") === "1";
-      bar.querySelectorAll(".pick__btn").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
-      refresh();
-      var wk = doc.getElementById("work"), r = wk && wk.getBoundingClientRect();
-      if (r && (r.bottom < 0 || r.top > innerHeight)) wk.scrollIntoView({ behavior: moving() ? "smooth" : "auto" });
-    });
-  }
-  window.__panels = { panels: panels, frame: frame, SHAPES: SHAPES, HEIGHT: HEIGHT, WIRES: WIRES };
   refresh();
 })();

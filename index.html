@@ -1,211 +1,201 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Barathkumar M P · agents, security tools and the code that checks them</title>
-<meta name="description" content="Barathkumar M P is a computer science student who builds agentic systems in Python and Java: an RL agent that plays Clash Royale from phone screen frames, post-quantum document sharing with leak tracing, and an agent that attacks a web app so it breaks in testing, not on stage.">
-<meta name="theme-color" content="#f2e8d5">
+<title>Barathkumar M P · portfolio</title>
+<meta name="description" content="Barathkumar M P, computer science student and two-time hackathon winner. Projects, wins and code.">
 <meta property="og:title" content="Barathkumar M P">
-<meta property="og:description" content="Agents, security tools and the code that checks them.">
+<meta property="og:description" content="Computer science student and two-time hackathon winner. Projects, wins and code.">
 <meta property="og:type" content="website">
+<meta name="theme-color" content="#121311">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Barlow+Condensed:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/style.css">
-  <script>document.documentElement.classList.add("js");</script>
+<link rel="stylesheet" href="css/panels.css">
+<script>document.documentElement.classList.replace("no-js", "js"); try { if (matchMedia("(prefers-reduced-motion: reduce)").matches && localStorage.getItem("bk-motion") !== "on") document.documentElement.classList.add("still"); } catch (e) {} setTimeout(function () { document.documentElement.classList.add("play"); }, 2500);</script>
 </head>
 <body>
+<canvas class="field" aria-hidden="true"></canvas>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="masthead">
-  <div class="wrap masthead__row">
-    <a class="masthead__name" href="#top">Barathkumar M P</a>
-    <nav class="nav" aria-label="Sections">
-      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-list">Menu</button>
-      <ul class="nav__list" id="nav-list">
+<header class="top" id="top-bar">
+  <div class="wrap top__bar">
+    <a class="mark" href="#top" aria-label="Barathkumar M P, back to top"><span class="mark__dot" aria-hidden="true"></span>Barathkumar M P</a>
+    <nav class="nav" id="nav" aria-label="Sections">
+      <ul>
+        <li><a href="#wins">Wins</a></li>
         <li><a href="#work">Work</a></li>
-        <li><a href="#results">Results</a></li>
         <li><a href="#toolkit">Toolkit</a></li>
-        <li><a href="#approach">How I work</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
     </nav>
+    <button class="motion" type="button"><span class="motion__icon" aria-hidden="true"></span><span class="motion__text">Pause motion</span></button>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
   </div>
 </header>
 
 <main id="main">
-  <section class="hero wrap" id="top" aria-labelledby="hero-title">
-    <p class="hero__kicker"><span>Computer science student</span> <span class="hero__dot" aria-hidden="true">·</span> <span>Two first-place hackathon <span class="nw">finishes in 2026</span></span></p>
-    <h1 class="hero__title" id="hero-title">Barathkumar M&nbsp;P</h1>
-    <div class="hero__body">
-      <p class="hero__lead">I build agents that do real work, and plain code that checks what they did.</p>
-      <p>Most of it is Python and Java. This year that meant an RL agent that plays Clash Royale from phone screen frames, a <span class="nw">document-sharing</span> system that traces a leaked copy back to the person who leaked it, and an agent that attacks a web app so it breaks in testing and not on stage.</p>
-      <p class="hero__links">
-        <a class="button" href="#work">See the work</a>
-        <a class="textlink" href="https://github.com/Barathkumar-17" rel="noopener">github.com/Barathkumar-17</a>
-      </p>
-    </div>
-  </section>
-
-  <section class="chart" aria-labelledby="chart-title">
-    <div class="wrap chart__head">
-      <div class="chart__label">
-        <h2 class="chart__title" id="chart-title">The route so far</h2>
-        <p class="chart__note">Each island is a project. Select one to <span class="nw">jump to it.</span></p>
-      </div>
-      <button class="chart__pause" type="button" aria-pressed="false" aria-controls="chart">Pause motion</button>
-    </div>
-    <div class="wrap">
-      <figure class="chart__frame">
-        <svg class="chart__svg" id="chart" role="group" aria-label="A hand-drawn sea chart with one island for each project, joined by a dotted route"></svg>
-      </figure>
-    </div>
-  </section>
-
-  <section class="work wrap" id="work" aria-labelledby="work-title">
-    <h2 class="section-title" id="work-title">Work</h2>
-
-    <article class="feature" id="p-crownzero">
-      <div class="feature__text">
-        <p class="feature__meta"><span>Clash of Commits <span class="nw">“The Raid”</span>, <span class="nw">VIT Chennai</span></span> <span class="feature__dot" aria-hidden="true">·</span> <span class="nw">1st place, AI/ML track</span></p>
-        <h3 class="feature__name">CrownZero</h3>
-        <p class="feature__desc">A reinforcement learning agent that plays Clash Royale on a real Android phone, reading the game from screen frames. It was trained from blank weights, with no outside AI APIs.</p>
-        <p>On Team Olympus I owned the contracts and the schema freeze, the <span class="nw">vision-to-state</span> extractor, the action inferrer and the audit layer, and merged about 80 pull requests.</p>
-        <p class="stack">Python, PyTorch, PPO, a Rust simulator, computer vision, ADB</p>
-        <p class="feature__links"><a class="textlink" href="https://github.com/Barathkumar-17/CrownZero" rel="noopener">Code on GitHub<span class="sr"> for CrownZero</span></a></p>
-      </div>
-      <dl class="logbox">
-        <div><dt>Win rate in the simulator</dt><dd>87.5%</dd></div>
-        <div><dt>Parameters in the model</dt><dd>1.74M</dd></div>
-        <div><dt>Time per decision on a CPU</dt><dd>under 4 ms</dd></div>
-      </dl>
-    </article>
-
-    <article class="feature feature--flip" id="p-pqwm">
-      <div class="feature__text">
-        <p class="feature__meta"><span>Smart India Hackathon 2026</span> <span class="feature__dot" aria-hidden="true">·</span> <span class="nw">team Cyber-punks</span></p>
-        <h3 class="feature__name">PQWM</h3>
-        <p class="feature__desc">Post-quantum document sharing. A file is encrypted once and sealed to each recipient’s key, and every issued copy carries a watermark, so a leaked copy can be traced back to one recipient and checked offline.</p>
-        <p>One <span class="nw">AES-256-GCM</span> ciphertext with <span class="nw">ML-KEM-768</span> envelopes, <span class="nw">ML-DSA-65</span> signatures and a three-node ledger where two of three nodes must agree. The attack results are measured, not claimed.</p>
-        <p class="stack">Python, liboqs, <span class="nw">Reed-Solomon</span> coding, DCT watermarking, Streamlit, Docker</p>
-        <p class="feature__links"><a class="textlink" href="https://github.com/Barathkumar-17/pqwm" rel="noopener">Code on GitHub<span class="sr"> for PQWM</span></a></p>
-      </div>
-      <dl class="logbox">
-        <div><dt>Tests passing on a full local run</dt><dd>about 980</dd></div>
-        <div><dt>Similarity of a marked copy to the <span class="nw">original (SSIM)</span></dt><dd>0.98 or more</dd></div>
-        <div><dt>Ledger nodes</dt><dd>3</dd></div>
-      </dl>
-    </article>
-
-    <h3 class="subhead">More projects</h3>
-    <ul class="ledger">
-      <li class="ledger__row" id="p-sentri">
-        <h4 class="ledger__name">Sentri</h4>
-        <p class="ledger__desc">An agent that attacks a running web app like a hostile user, inside a throwaway Docker environment. The model plans the attacks, plain code decides pass or fail, and every bug goes into a ledger that survives across commits.</p>
-        <p class="ledger__stack">Python, FastAPI, React, TypeScript, Playwright</p>
-        <a class="ledger__link textlink" href="https://github.com/Barathkumar-17/SENTRI" rel="noopener">Code<span class="sr"> for Sentri</span></a>
-      </li>
-      <li class="ledger__row" id="p-recall">
-        <h4 class="ledger__name">Recall</h4>
-        <p class="ledger__desc">A learning tool that keeps a student’s state across quizzes and lessons instead of forgetting it. Five agents share one memory. Built with team Mavericks, and it took first place at <span class="nw">Agent-A-Thon</span>.</p>
-        <p class="ledger__stack">Python, FastAPI, multi-agent, LLM</p>
-        <a class="ledger__link textlink" href="https://github.com/Hexraei/recall-agentathon" rel="noopener">Code<span class="sr"> for Recall</span></a>
-      </li>
-      <li class="ledger__row" id="p-brainstorm">
-        <h4 class="ledger__name">Project Brainstorm</h4>
-        <p class="ledger__desc">A Claude Code skill that questions a project design one decision at a time, then writes eight design documents with diagrams and requirement-to-test tracing. MIT licensed and listed free on the Agensi skills marketplace.</p>
-        <p class="ledger__stack">Claude Code skills, design documents</p>
-        <a class="ledger__link textlink" href="https://www.agensi.io/skills/project-brainstorm" rel="noopener">Agensi<span class="sr"> listing for Project Brainstorm</span></a>
-      </li>
-      <li class="ledger__row" id="p-budget">
-        <h4 class="ledger__name">Budget Tracker</h4>
-        <p class="ledger__desc">Monthly budgets with balance alerts, recurring expenses, a dashboard and savings goals. My Software Engineering course project, reviewed with a data flow diagram and four UML diagrams.</p>
-        <p class="ledger__stack">Flutter, FastAPI, SQLite, hosted on Render</p>
-        <a class="ledger__link textlink" href="https://github.com/Barathkumar-17/Budget-Tracker" rel="noopener">Code<span class="sr"> for Budget Tracker</span></a>
-      </li>
-      <li class="ledger__row" id="p-resumematch">
-        <h4 class="ledger__name">ResumeMatch</h4>
-        <p class="ledger__desc">Upload a resume, get a score out of 100 against a skill dictionary, and see which job requirements it already meets. Plain Java on Tomcat, with no frameworks and no AI in the app.</p>
-        <p class="ledger__stack"><span class="nw">Java 17</span>, servlets, JSP, JDBC, MySQL</p>
-        <a class="ledger__link textlink" href="https://github.com/Barathkumar-17/ResumeMatch" rel="noopener">Code<span class="sr"> for ResumeMatch</span></a>
-      </li>
-    </ul>
-  </section>
-
-  <section class="results" id="results" aria-labelledby="results-title">
-    <div class="wrap">
-      <h2 class="section-title" id="results-title">Results</h2>
-      <div class="notices">
-        <article class="notice">
-          <p class="notice__head">First place</p>
-          <p class="notice__event">Clash of Commits “The Raid”</p>
-          <p class="notice__where">VIT Chennai · AI/ML track</p>
-          <hr class="notice__rule">
-          <p class="notice__crew">Team Olympus</p>
-          <p class="notice__for">for CrownZero, an RL agent that plays from phone screen frames</p>
-        </article>
-        <article class="notice notice--tilt">
-          <p class="notice__head">First place</p>
-          <p class="notice__event"><span class="nw">Agent-A-Thon</span></p>
-          <p class="notice__where">CEG, Anna University</p>
-          <hr class="notice__rule">
-          <p class="notice__crew">Team Mavericks</p>
-          <p class="notice__for">for Recall, a learning tool that remembers each student</p>
-        </article>
-      </div>
-      <h3 class="subhead">Also this year</h3>
-      <ul class="log">
-        <li><span class="log__what">NovaStark Hacks</span><span class="log__detail">Deck, repository and demo video submitted on <span class="nw">10 December 2026</span></span><span class="log__state">Shortlist pending</span></li>
-        <li><span class="log__what">Innodata AI Hackathon</span><span class="log__detail">Team leader on <span class="nw">Hack2skill</span>, submitted on <span class="nw">6 December 2026</span></span><span class="log__state">Submitted</span></li>
-        <li><span class="log__what">Project Brainstorm</span><span class="log__detail">Open-source Claude Code skill, listed on Agensi since <span class="nw">12 November 2026</span></span><span class="log__state">Published</span></li>
-        <li><span class="log__what">Smart India Hackathon 2026</span><span class="log__detail">Team <span class="nw">Cyber-punks</span>, two entries (PQWM and SecureMailScope), submitted on <span class="nw">5 October 2026</span></span><span class="log__state">Submitted</span></li>
+  <section class="hero" id="top" aria-labelledby="name">
+    <div class="wrap hero__in">
+      <p class="hero__kicker rv">Computer science student, two-time hackathon winner</p>
+      <h1 class="hero__name" id="name" aria-label="Barathkumar M P"><span class="ln"><span>Barathkumar</span></span><span class="ln ln--ini"><span>M P</span></span></h1>
+      <p class="hero__lede rv">I work across frontend and backend, with agentic systems at the center of what I build. I build real projects, engineer them like products, and ship them.</p>
+      <ul class="hero__wins rv" aria-label="Wins">
+        <li><b>1st</b> Agent-A-Thon, CEG ASTRA, Anna University</li>
+        <li><b>1st</b> Clash of Commits &ldquo;The Raid&rdquo;, VIT Chennai</li>
       </ul>
+      <p class="hero__acts rv"><a class="btn btn--solid" href="#work">See my work</a><a class="btn btn--line" href="https://github.com/Barathkumar-17" rel="noopener">GitHub</a></p>
     </div>
+    <p class="hero__hint" aria-hidden="true">Move the pointer over the map</p>
   </section>
 
-  <section class="toolkit wrap" id="toolkit" aria-labelledby="toolkit-title">
-    <h2 class="section-title" id="toolkit-title">Toolkit</h2>
-    <dl class="kit">
-      <div><dt>Languages</dt><dd>Python, <span class="nw">Java 17</span>, C++, C, TypeScript, JavaScript, SQL, HTML and CSS</dd></div>
-      <div><dt>Frameworks</dt><dd>FastAPI, React with Vite, Flutter, Java servlets and JSP on Tomcat, Streamlit, Playwright, <span class="nw">scikit-learn</span></dd></div>
-      <div><dt>Agents and ML</dt><dd>Multi-agent setups with one overseer, pass or fail verdicts from measured evidence, swappable model backends, token and step budgets on every run, PPO</dd></div>
-      <div><dt>Security</dt><dd><span class="nw">AES-256-GCM</span>, <span class="nw">ML-KEM-768</span> and <span class="nw">ML-DSA-65</span> through liboqs, Shamir secret sharing, <span class="nw">SHA3-256</span>, DCT <span class="nw">spread-spectrum</span> watermarking with <span class="nw">Reed-Solomon</span> coding</dd></div>
-      <div><dt>Data</dt><dd>MySQL, SQLite, JDBC</dd></div>
-      <div><dt>Every day</dt><dd>Claude Code in VS Code, Git and GitHub, Docker, a terminal, and a laptop that <span class="nw">dual-boots</span> Ubuntu and Windows</dd></div>
-    </dl>
-  </section>
-
-  <section class="approach wrap" id="approach" aria-labelledby="approach-title">
-    <h2 class="section-title" id="approach-title">How I work</h2>
-    <div class="approach__cols">
-      <p class="approach__pull">A model proposes. Plain code decides.</p>
-      <div class="approach__text">
-        <p>The agents I build plan and act, but pass or fail comes from evidence the code measured, so a result can be checked instead of trusted.</p>
-        <p>I write most of my code with Claude Code, then learn the internals well enough to defend each part in a review. I defended both of my course projects in review this way.</p>
-        <p>I run the full test suite on my own laptop rather than in the cloud, and I report numbers from those runs, not estimates.</p>
-        <p>I came to computer science with a cybersecurity background, which is where projects like PQWM come from, and I had already worked in C++ with the STL.</p>
+  <section class="sec" id="wins" aria-labelledby="wins-h">
+    <div class="wrap">
+      <h2 class="sec__h" id="wins-h"><span class="ln"><span>Wins</span></span></h2>
+      <div class="wins">
+        <article class="win card rv">
+          <p class="win__place">1st place</p>
+          <h3>Agent-A-Thon</h3>
+          <p class="meta">CEG ASTRA, Anna University <span aria-hidden="true">·</span> <span class="nw">September 2026</span></p>
+          <p>Recall is a diagnostic quiz that remembers. It compares each student&rsquo;s mistakes with their own earlier attempts, and only says a mistake came back when it can point to the earlier answer.</p>
+          <a class="lnk" href="#recall">Read about Recall</a>
+        </article>
+        <article class="win card rv">
+          <p class="win__place">1st place</p>
+          <h3>Clash of Commits &ldquo;The&nbsp;Raid&rdquo;</h3>
+          <p class="meta">VIT Chennai <span aria-hidden="true">·</span> <span class="nw">AI/ML track</span> <span aria-hidden="true">·</span> <span class="nw">December 2026</span></p>
+          <p>CrownZero plays Clash Royale on a real Android phone over USB. It reads the screen, turns it into game state and picks a move, with no hand-coded strategy.</p>
+          <a class="lnk" href="#crownzero">Read about CrownZero</a>
+        </article>
+      </div>
+      <div class="log rv">
+        <h3 class="log__h">Also this year</h3>
+        <ul>
+          <li><b>Innodata AI Hackathon</b><span>Tesseract, for the Coding Task Factory track. It turns a pinned Python repository into feature tasks for testing AI agents, and every task must pass every check.</span></li>
+          <li><b>NovaStark Hacks 2026</b><span>PayGate, shortlisted as a finalist for the Grand Finale on 20 December.</span></li>
+          <li><b>Smart India Hackathon 2026</b><span>PQWM, post-quantum document sharing that traces a leaked copy back to its recipient.</span></li>
+        </ul>
       </div>
     </div>
   </section>
 
-  <section class="contact wrap" id="contact" aria-labelledby="contact-title">
-    <div class="contact__inner">
-    <h2 class="section-title" id="contact-title">Contact</h2>
-    <p class="contact__text">I’m open to hackathon teams, <span class="nw">open-source</span> work and projects on agentic systems. Each project here links to its code or its listing, and most of the code is on my GitHub.</p>
-    <p><a class="button" href="https://github.com/Barathkumar-17" rel="noopener">My GitHub profile</a></p>
+  <section class="sec" id="work" aria-labelledby="work-h">
+    <div class="wrap">
+      <h2 class="sec__h" id="work-h"><span class="ln"><span>Work</span></span></h2>
+      <div class="grid">
+        <article class="job job--wide card rv" id="crownzero">
+          <canvas class="glyph" data-seed="3" aria-hidden="true"></canvas>
+          <div class="job__body">
+            <h3>CrownZero</h3>
+            <p class="job__what">Plays Clash Royale on a real Android phone over USB.</p>
+            <p>It reads the screen, turns it into game state and picks a move. The model was trained from blank weights, first by behaviour cloning, then with 7.93M reinforcement learning steps on a Rust simulator. There is no hand-coded strategy.</p>
+            <dl class="figs">
+              <div><dt>Model size</dt><dd><span class="count" data-to="1742593">1,742,593</span> parameters</dd></div>
+              <div><dt>Simulator games won against scripted bots</dt><dd>21 of 24 (20 on a CPU re-run)</dd></div>
+              <div><dt>Time to pick a move on a laptop CPU, p95</dt><dd>2.75 to 3.90 ms</dd></div>
+            </dl>
+            <p class="stack">Python, PyTorch, PPO, Rust simulator, ADB</p>
+            <p class="links"><a class="lnk" href="https://github.com/Hexraei/CrownZero" rel="noopener">GitHub<span class="sr"> for CrownZero</span></a></p>
+          </div>
+        </article>
+        <article class="job card rv" id="recall">
+          <canvas class="glyph" data-seed="11" aria-hidden="true"></canvas>
+          <div class="job__body">
+            <h3>Recall</h3>
+            <p class="job__what">A diagnostic quiz that remembers.</p>
+            <p>It compares a student&rsquo;s mistakes with their own earlier attempts, and only says a mistake came back when it can point to the earlier answer. Real students took its 20-question quiz at the event.</p>
+            <p class="stack">Python, FastAPI, Pydantic, SQLite with sqlite-vec, fastembed</p>
+            <p class="links"><a class="lnk" href="https://github.com/Hexraei/recall-agentathon" rel="noopener">GitHub<span class="sr"> for Recall</span></a></p>
+          </div>
+        </article>
+        <article class="job card rv" id="paygate">
+          <canvas class="glyph" data-seed="23" aria-hidden="true"></canvas>
+          <div class="job__body">
+            <h3>PayGate</h3>
+            <p class="job__what">Sits between AI agents and APIs that move money.</p>
+            <p>It checks policy before every call, asks a person when the amount needs it, runs each request at most once and signs a receipt for it. The agent only ever holds a scoped key. <span class="count" data-to="191">191</span> tests pass.</p>
+            <p class="stack">Python 3.12, FastAPI, SQLite, Docker</p>
+            <p class="links"><a class="lnk" href="https://paygate-vo6w.onrender.com/ui" rel="noopener">Live demo<span class="sr"> of PayGate</span></a><a class="lnk" href="https://github.com/Barathkumar-17/PayGate" rel="noopener">GitHub<span class="sr"> for PayGate</span></a></p>
+          </div>
+        </article>
+        <article class="job card rv" id="tesseract">
+          <canvas class="glyph" data-seed="37" aria-hidden="true"></canvas>
+          <div class="job__body">
+            <h3>Tesseract</h3>
+            <p class="job__what">Coding tasks for testing AI agents, made from a real repository.</p>
+            <p>It turns a pinned Python repo into feature tasks that must pass every check. Out of 71 candidates, 14 tasks shipped, and all <span class="count" data-to="294">294</span> deliberately wrong solutions scored zero.</p>
+            <p class="stack">Python, pytest, Docker, Harbor</p>
+            <p class="links"><a class="lnk" href="https://hexraei.github.io/Tesseract/" rel="noopener">Results page<span class="sr"> for Tesseract</span></a><a class="lnk" href="https://github.com/Hexraei/Tesseract" rel="noopener">GitHub<span class="sr"> for Tesseract</span></a></p>
+          </div>
+        </article>
+        <article class="job card rv" id="pqwm">
+          <canvas class="glyph" data-seed="41" aria-hidden="true"></canvas>
+          <div class="job__body">
+            <h3>PQWM</h3>
+            <p class="job__what">Post-quantum document sharing that traces a leaked copy to its recipient.</p>
+            <p>One AES-256-GCM ciphertext, an ML-KEM-768 envelope for each recipient, records signed with ML-DSA-65, and a three-node ledger where 2 of 3 must agree. Every copy carries an invisible mark; the lowest SSIM in the committed run was 0.9826.</p>
+            <p class="stack">Python, liboqs, Streamlit, Docker</p>
+            <p class="links"><a class="lnk" href="https://github.com/Barathkumar-17/pqwm" rel="noopener">GitHub<span class="sr"> for PQWM</span></a></p>
+          </div>
+        </article>
+        <article class="job card rv" id="sentri">
+          <canvas class="glyph" data-seed="53" aria-hidden="true"></canvas>
+          <div class="job__body">
+            <h3>Sentri</h3>
+            <p class="job__what">Attacks a running web app like a hostile user would.</p>
+            <p>The model plans the attacks and code judges each result from measured evidence. Confirmed bugs go into a ledger that is checked again on later runs, so regressions show up.</p>
+            <p class="stack">Python, FastAPI, React, TypeScript, Playwright</p>
+            <p class="links"><a class="lnk" href="https://github.com/Barathkumar-17/SENTRI" rel="noopener">GitHub<span class="sr"> for Sentri</span></a></p>
+          </div>
+        </article>
+        <article class="job card rv" id="resumematch">
+          <canvas class="glyph" data-seed="61" aria-hidden="true"></canvas>
+          <div class="job__body">
+            <h3>ResumeMatch</h3>
+            <p class="job__what">Reads a resume, scores it out of 100 and finds the jobs it already fits.</p>
+            <p>It is rule-based, with no AI. Skills come from a fixed dictionary, and every point of the score comes with the rule behind it. A job match is the share of the job&rsquo;s required skills the resume already has, and the skill gap names what to learn next.</p>
+            <p class="stack">Java 17, Servlets and JSP, JDBC, MySQL 8, Tomcat 9</p>
+            <p class="links"><a class="lnk" href="https://github.com/Barathkumar-17/ResumeMatch" rel="noopener">GitHub<span class="sr"> for ResumeMatch</span></a></p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="toolkit" aria-labelledby="toolkit-h">
+    <div class="wrap">
+      <h2 class="sec__h" id="toolkit-h"><span class="ln"><span>Toolkit</span></span></h2>
+      <dl class="kit rv">
+        <div><dt>Languages</dt><dd>Python, Java, C++, C, TypeScript, Dart, SQL</dd></div>
+        <div><dt>Frameworks</dt><dd>FastAPI, React, Flutter, Java servlets and JSP, Streamlit, Playwright</dd></div>
+        <div><dt>Machine learning</dt><dd>PyTorch, PPO, behaviour cloning</dd></div>
+        <div><dt>Security</dt><dd>liboqs (ML-KEM-768, ML-DSA-65), AES-256-GCM</dd></div>
+        <div><dt>Data</dt><dd>SQLite, MySQL</dd></div>
+        <div><dt>Tools</dt><dd>Docker, Git, Linux, Claude Code</dd></div>
+      </dl>
+    </div>
+    <div class="ticker" aria-hidden="true"><div class="ticker__track"></div></div>
+  </section>
+
+  <section class="sec sec--end" id="contact" aria-labelledby="contact-h">
+    <div class="wrap">
+      <div class="end card rv">
+        <canvas class="glyph glyph--end" data-seed="71" aria-hidden="true"></canvas>
+        <div class="end__body">
+          <h2 class="end__h" id="contact-h"><span class="ln"><span>Find me on GitHub</span></span></h2>
+          <p>My code and my newest projects are there.</p>
+          <p class="end__acts"><a class="btn btn--solid" href="https://github.com/Barathkumar-17" rel="noopener">My GitHub profile</a><a class="lnk" href="#top">Back to top</a></p>
+        </div>
+      </div>
     </div>
   </section>
 </main>
 
-<footer class="footer">
-  <div class="wrap footer__row">
-    <p>© 2026 Barathkumar M P</p>
-    <p>Built with plain HTML, CSS and JavaScript.</p>
-  </div>
-</footer>
-
+<footer class="foot"><div class="wrap">Barathkumar M P, 2026</div></footer>
 <script src="js/main.js" defer></script>
+<script src="js/panels.js" defer></script>
 </body>
 </html>

@@ -1,351 +1,396 @@
-// Portfolio scripts: the sea chart, the ship, the mobile menu and the current-section marker.
+// Portfolio. Plain JavaScript, no libraries.
+// One contour map, drawn live from layered noise, runs behind the whole page; the pointer
+// raises a hill in it, a tap sends a ripple through it, and scrolling slides it along.
+// The contact card has a smaller map of its own. Each project card's 3D model is in panels.js.
 (function () {
   "use strict";
+  var doc = document, root = doc.documentElement;
+  var reduceMQ = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  var fine = window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches;
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  // With reduced motion asked for, the page starts still and "Play motion" can start it.
+  var saved = load("bk-motion");
+  var state = { paused: saved === "off" || (reduceMQ.matches && saved !== "on"), reduced: reduceMQ.matches, hidden: doc.hidden };
+  function moving() { return !state.paused && !state.hidden; }
+  var lerp = function (a, b, k) { return a + (b - a) * k; };
+  var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
 
-  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  // ---------- noise ----------
+  var perm = new Uint8Array(512);
+  (function () {
+    var p = [], s = 1337;
+    for (var i = 0; i < 256; i++) p[i] = i;
+    for (i = 255; i > 0; i--) { s = (s * 16807) % 2147483647; var j = s % (i + 1), t = p[i]; p[i] = p[j]; p[j] = t; }
+    for (i = 0; i < 512; i++) perm[i] = p[i & 255];
+  })();
+  var grads = [];
+  for (var gi = 0; gi < 256; gi++) { var a = gi / 256 * Math.PI * 2; grads.push([Math.cos(a), Math.sin(a)]); }
+  function fade(t) { return t * t * t * (t * (t * 6 - 15) + 10); }
+  // 2D gradient noise, roughly -0.7..0.7
+  function noise(x, y) {
+    var X = Math.floor(x), Y = Math.floor(y), xf = x - X, yf = y - Y;
+    X &= 255; Y &= 255;
+    var g00 = grads[perm[X + perm[Y]]], g10 = grads[perm[X + 1 + perm[Y]]];
+    var g01 = grads[perm[X + perm[Y + 1]]], g11 = grads[perm[X + 1 + perm[Y + 1]]];
+    var n00 = g00[0] * xf + g00[1] * yf, n10 = g10[0] * (xf - 1) + g10[1] * yf;
+    var n01 = g01[0] * xf + g01[1] * (yf - 1), n11 = g11[0] * (xf - 1) + g11[1] * (yf - 1);
+    var u = fade(xf), v = fade(yf);
+    return lerp(lerp(n00, n10, u), lerp(n01, n11, u), v);
+  }
 
-  var SVG_NS = "http://www.w3.org/2000/svg";
+  // ---------- canvas helpers ----------
+  function fit(canvas, maxD, w, h) {
+    var r = w ? null : canvas.getBoundingClientRect();
+    var W = w || r.width, Hh = h || r.height;
+    var d = Math.min(window.devicePixelRatio || 1, maxD || 2);
+    var cw = Math.max(1, Math.round(W * d)), ch = Math.max(1, Math.round(Hh * d));
+    if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+    var ctx = canvas.getContext("2d");
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    return { ctx: ctx, w: W, h: Hh };
+  }
 
-  // One island per project, in the order the route visits them.
-  var ISLANDS = [
-    { id: "p-recall", name: "Recall", note: "1st, Agent-A-Thon" },
-    { id: "p-pqwm", name: "PQWM", note: "Smart India Hackathon" },
-    { id: "p-resumematch", name: "ResumeMatch", note: "Java course project" },
-    { id: "p-budget", name: "Budget Tracker", note: "SE course project" },
-    { id: "p-brainstorm", name: "Project Brainstorm", note: "Open-source skill" },
-    { id: "p-sentri", name: "Sentri", note: "Attack agent" },
-    { id: "p-crownzero", name: "CrownZero", note: "1st, AI/ML track" }
-  ];
-
-  // Two hand-placed layouts: wide for desktop, tall for phones.
-  var LAYOUTS = {
-    wide: {
-      w: 1200, h: 460,
-      start: [24, 200],
-      pts: [[130, 290], [300, 150], [470, 315], [645, 165], [800, 330], [955, 160], [1100, 300]],
-      sizes: [34, 42, 30, 38, 30, 34, 46],
-      compass: [1110, 80],
-      gridStep: 100
-    },
-    tall: {
-      w: 400, h: 1000,
-      start: [215, 52],
-      pts: [[110, 105], [290, 235], [110, 370], [290, 505], [110, 640], [290, 775], [160, 890]],
-      sizes: [30, 36, 27, 33, 27, 30, 38],
-      compass: [335, 60],
-      gridStep: 100
+  // Draw contour lines of a scalar field with marching squares.
+  // value(x, y, i, j) gives the height at a grid node.
+  // kind(x, y) sorts a segment: 0 plain, 1 under the pointer (orange).
+  // style(L, kind) returns [r, g, b, alpha, width] for that level and kind.
+  function contours(ctx, W, H, cell, levels, value, opt) {
+    var cols = Math.ceil(W / cell) + 1, rows = Math.ceil(H / cell) + 1;
+    var v = opt.buf && opt.buf.length >= cols * rows ? opt.buf : new Float32Array(cols * rows);
+    opt.buf = v;
+    for (var j = 0; j < rows; j++) for (var i = 0; i < cols; i++) v[j * cols + i] = value(i * cell, j * cell, i, j, cols);
+    var shown = opt.shown == null ? levels.length : opt.shown;
+    for (var L = 0; L < levels.length; L++) {
+      var lv = levels[L];
+      var vis = clamp(shown - L, 0, 1);
+      if (vis <= 0) continue;
+      var paths = [new Path2D(), new Path2D(), new Path2D()], used = [false, false, false];
+      for (j = 0; j < rows - 1; j++) {
+        for (i = 0; i < cols - 1; i++) {
+          var k = j * cols + i;
+          var a0 = v[k], a1 = v[k + 1], a2 = v[k + cols + 1], a3 = v[k + cols];
+          var c = (a0 > lv ? 8 : 0) | (a1 > lv ? 4 : 0) | (a2 > lv ? 2 : 0) | (a3 > lv ? 1 : 0);
+          if (c === 0 || c === 15) continue;
+          var x = i * cell, y = j * cell;
+          var tx = x + cell * (lv - a0) / (a1 - a0), ry = y + cell * (lv - a1) / (a2 - a1);
+          var bx = x + cell * (lv - a3) / (a2 - a3), ly = y + cell * (lv - a0) / (a3 - a0);
+          var segs;
+          switch (c) {
+            case 1: case 14: segs = [x, ly, bx, y + cell]; break;
+            case 2: case 13: segs = [bx, y + cell, x + cell, ry]; break;
+            case 3: case 12: segs = [x, ly, x + cell, ry]; break;
+            case 4: case 11: segs = [tx, y, x + cell, ry]; break;
+            case 5: segs = [x, ly, tx, y, bx, y + cell, x + cell, ry]; break;
+            case 6: case 9: segs = [tx, y, bx, y + cell]; break;
+            case 7: case 8: segs = [x, ly, tx, y]; break;
+            case 10: segs = [x, ly, bx, y + cell, tx, y, x + cell, ry]; break;
+          }
+          for (var s = 0; s < segs.length; s += 4) {
+            var kd = opt.kind ? opt.kind((segs[s] + segs[s + 2]) / 2, (segs[s + 1] + segs[s + 3]) / 2, i, j, cols) : 0;
+            paths[kd].moveTo(segs[s], segs[s + 1]); paths[kd].lineTo(segs[s + 2], segs[s + 3]); used[kd] = true;
+          }
+        }
+      }
+      for (var q = 0; q < 3; q++) {
+        if (!used[q]) continue;
+        var st = opt.style(L, q);
+        if (!st || st[3] <= 0) continue;
+        ctx.lineWidth = st[4];
+        ctx.strokeStyle = "rgba(" + st[0] + "," + st[1] + "," + st[2] + "," + Math.min(1, st[3] * vis).toFixed(3) + ")";
+        ctx.stroke(paths[q]);
+      }
     }
+  }
+  var WARM = [236, 232, 223], ORANGE = [255, 106, 61];
+  function smooth(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+
+  // A drawing loop capped at a frame rate. When motion stops it draws one still frame.
+  var loops = [];
+  function Loop(fps, draw) { this.fps = fps; this.draw = draw; this.raf = 0; this.last = 0; this.want = true; loops.push(this); }
+  Loop.prototype.start = function () {
+    if (this.raf || !this.want) return;
+    var self = this;
+    function step(now) {
+      self.raf = requestAnimationFrame(step);
+      if (now - self.last < 1000 / self.fps - 2) return;
+      self.last = now; self.draw(now / 1000, false);
+    }
+    this.raf = requestAnimationFrame(step);
   };
-
-  // Small seeded random so the islands keep their shapes between visits.
-  function rng(seed) {
-    var s = seed % 2147483647;
-    if (s <= 0) s += 2147483646;
-    return function () {
-      s = (s * 16807) % 2147483647;
-      return (s - 1) / 2147483646;
-    };
+  Loop.prototype.stop = function () { if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0; };
+  Loop.prototype.still = function () { this.stop(); this.draw(0, true); };
+  Loop.prototype.set = function (want) { this.want = want; if (!want) this.stop(); else if (moving()) this.start(); };
+  var hooks = {};
+  function refresh() {
+    loops.forEach(function (l) { if (moving() && l.want) l.start(); else if (!moving()) l.still(); });
+    if (hooks.motion) hooks.motion(moving());
   }
 
-  function el(name, attrs, parent) {
-    var node = document.createElementNS(SVG_NS, name);
-    for (var k in attrs) node.setAttribute(k, attrs[k]);
-    if (parent) parent.appendChild(node);
-    return node;
-  }
-
-  // A closed, slightly lumpy outline around (cx, cy).
-  function blob(cx, cy, r, rand, spread) {
-    var n = 13, pts = [];
-    for (var i = 0; i < n; i++) {
-      var a = (i / n) * Math.PI * 2;
-      var k = 1 + (rand() - 0.5) * spread;
-      pts.push([cx + Math.cos(a) * r * k * 1.25, cy + Math.sin(a) * r * k * 0.85]);
-    }
-    var d = "";
-    for (var j = 0; j < n; j++) {
-      var p = pts[j], q = pts[(j + 1) % n];
-      var mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
-      if (j === 0) {
-        var last = pts[n - 1];
-        d += "M" + ((last[0] + p[0]) / 2).toFixed(1) + " " + ((last[1] + p[1]) / 2).toFixed(1);
-      }
-      d += "Q" + p[0].toFixed(1) + " " + p[1].toFixed(1) + " " + mx.toFixed(1) + " " + my.toFixed(1);
-    }
-    return d + "Z";
-  }
-
-  // Smooth curve through points (Catmull-Rom turned into cubic Beziers).
-  function curve(points) {
-    var d = "M" + points[0][0] + " " + points[0][1];
-    for (var i = 0; i < points.length - 1; i++) {
-      var p0 = points[i - 1] || points[i];
-      var p1 = points[i];
-      var p2 = points[i + 1];
-      var p3 = points[i + 2] || p2;
-      var c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
-      var c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
-      d += "C" + c1x.toFixed(1) + " " + c1y.toFixed(1) + " " + c2x.toFixed(1) + " " + c2y.toFixed(1) + " " + p2[0] + " " + p2[1];
-    }
-    return d;
-  }
-
-  function wave(x, y) {
-    return "M" + x + " " + y + "q5 -5 10 0t10 0";
-  }
-
-  function drawChart(svg, L, k) {
-    // k = viewBox units per screen pixel, so labels never render below 14px and 12px
-    var nameSize = Math.max(L.h > L.w ? 22 : 17, 14 * k);
-    var noteSize = Math.max(L.h > L.w ? 18 : 14, 12 * k);
-    while (svg.firstChild) svg.removeChild(svg.firstChild);
-    svg.setAttribute("viewBox", "0 0 " + L.w + " " + L.h);
-    svg.classList.toggle("is-tall", L.h > L.w);
-
-    var defs = el("defs", {}, svg);
-    var hatch = el("pattern", { id: "hatch", width: 7, height: 7, patternUnits: "userSpaceOnUse", patternTransform: "rotate(35)" }, defs);
-    el("line", { x1: 0, y1: 0, x2: 0, y2: 7, stroke: "#1c2733", "stroke-opacity": 0.22, "stroke-width": 1.2 }, hatch);
-    var mask = el("mask", { id: "route-mask", maskUnits: "userSpaceOnUse", x: 0, y: 0, width: L.w, height: L.h }, defs);
-
-    // faint latitude and longitude lines
-    var grid = el("g", { "class": "grid", "aria-hidden": "true" }, svg);
-    for (var gx = L.gridStep; gx < L.w; gx += L.gridStep) el("line", { x1: gx, y1: 0, x2: gx, y2: L.h }, grid);
-    for (var gy = L.gridStep; gy < L.h; gy += L.gridStep) el("line", { x1: 0, y1: gy, x2: L.w, y2: gy }, grid);
-
-    // little wave marks, in two layers that drift against each other
-    var rand = rng(L.w * 7 + L.h);
-    var layers = [el("g", { "class": "waves", "aria-hidden": "true" }, svg), el("g", { "class": "waves waves--b", "aria-hidden": "true" }, svg)];
-    var count = Math.round((L.w * L.h) / 9000);
-    for (var w = 0; w < count; w++) {
-      var x = 10 + rand() * (L.w - 40), y = 14 + rand() * (L.h - 28);
-      var clear = true;
-      for (var c = 0; c < L.pts.length; c++) {
-        var dx = x - L.pts[c][0], dy = y - L.pts[c][1];
-        if (dx * dx + dy * dy < Math.pow(L.sizes[c] * 2.6, 2)) { clear = false; break; }
-      }
-      if (clear) el("path", { d: wave(x.toFixed(0), y.toFixed(0)) }, layers[w % 2]);
-    }
-
-    // the route: dotted line, revealed by a mask that draws itself once
-    var routePts = [L.start].concat(L.pts);
-    var d = curve(routePts);
-    var reveal = el("path", { d: d, fill: "none", stroke: "#fff", "stroke-width": 14, "class": "route-reveal" }, mask);
-    var route = el("path", { d: d, "class": "route", mask: "url(#route-mask)", "aria-hidden": "true" }, svg);
-
-    // compass
-    var cp = L.compass;
-    var compass = el("g", { "class": "compass", transform: "translate(" + cp[0] + " " + cp[1] + ")", "aria-hidden": "true" }, svg);
-    el("circle", { r: 26 }, compass);
-    el("path", { d: "M0 -38L6 0L0 38L-6 0Z" }, compass);
-    el("path", { d: "M-38 0L0 -6L38 0L0 6Z", "class": "compass__light" }, compass);
-    el("path", { d: "M0 -38L6 0L-6 0Z", style: "fill:#a93419" }, compass);
-    var nText = el("text", { x: 0, y: -46, "text-anchor": "middle" }, compass);
-    nText.textContent = "N";
-
-    // the ship, drawn before the islands so land covers it as it passes
-    var ship = el("g", { "class": "ship", "aria-hidden": "true" }, svg);
-    var inner = el("g", {}, ship);
-    el("path", { d: "M-15 0H15L10 7H-10Z", "class": "ship__hull" }, inner);
-    el("path", { d: "M-1 -2V-27L-13 -3Z", "class": "ship__sail" }, inner);
-    el("path", { d: "M1 -2V-22L11 -3Z", "class": "ship__sail" }, inner);
-    el("path", { d: "M-1 -27V-34L6 -31Z", "class": "ship__flag" }, inner);
-
-    // islands, each a link to its project
-    var islandRand = rng(42);
-    ISLANDS.forEach(function (isl, i) {
-      var p = L.pts[i], r = L.sizes[i];
-      var a = el("a", { href: "#" + isl.id, "class": "island" }, svg);
-      a.setAttributeNS("http://www.w3.org/1999/xlink", "href", "#" + isl.id);
-      var title = el("title", {}, a);
-      title.textContent = isl.name + ": " + isl.note;
-      el("path", { d: blob(p[0], p[1], r * 1.55, islandRand, 0.35), "class": "island__depth" }, a);
-      var land = blob(p[0], p[1], r, islandRand, 0.5);
-      el("path", { d: land, "class": "island__land" }, a);
-      el("path", { d: land, "class": "island__hatch" }, a);
-      var labelY = p[1] + r * 0.85 + nameSize * 1.45;
-      var name = el("text", { x: p[0], y: labelY, "text-anchor": "middle", "class": "island__name", "font-size": nameSize.toFixed(1) }, a);
-      name.textContent = isl.name;
-      var note = el("text", { x: p[0], y: (labelY + noteSize * 1.35).toFixed(1), "text-anchor": "middle", "class": "island__note", "font-size": noteSize.toFixed(1) }, a);
-      note.textContent = isl.note;
-      // keep both lines inside the chart when the labels grow on mid-size screens
-      var half = Math.max(name.getComputedTextLength(), note.getComputedTextLength()) / 2 + 8;
-      var lx = Math.min(L.w - half, Math.max(half, p[0]));
-      if (lx !== p[0]) { name.setAttribute("x", lx.toFixed(1)); note.setAttribute("x", lx.toFixed(1)); }
-    });
-
-    return { route: route, reveal: reveal, ship: ship, shipInner: inner };
-  }
-
-  function setupChart() {
-    var svg = document.getElementById("chart");
-    if (!svg) return;
-
-    var mq = window.matchMedia("(max-width: 640px)");
-    var parts, length = 0, progress = 0, last = 0, rafId = 0, visible = false, revealed = false, builtK = 0;
-    var LAP_MS = 42000, paused = false;
-
-    function place(t) {
-      var at = parts.route.getPointAtLength(t * length);
-      var ahead = parts.route.getPointAtLength(Math.min(length, t * length + 4));
-      var facing = ahead.x < at.x - 0.2 ? -1 : 1;
-      parts.ship.setAttribute("transform", "translate(" + at.x.toFixed(1) + " " + (at.y - 2).toFixed(1) + ")");
-      parts.shipInner.setAttribute("transform", "scale(" + facing + " 1)");
-    }
-
-    function frame(now) {
-      if (!last) last = now;
-      progress = (progress + (now - last) / LAP_MS) % 1;
-      last = now;
-      place(progress);
-      rafId = visible ? requestAnimationFrame(frame) : 0;
-    }
-
-    function start() {
-      if (reduceMotion.matches || paused || rafId || !visible) return;
-      last = 0;
-      rafId = requestAnimationFrame(frame);
-    }
-
-    function stop() {
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = 0;
-    }
-
-    function showRoute(animate) {
-      var len = parts.reveal.getTotalLength();
-      parts.reveal.style.strokeDasharray = len + " " + len;
-      if (!animate) {
-        parts.reveal.style.strokeDashoffset = "0";
-        return;
-      }
-      parts.reveal.style.strokeDashoffset = "0";
-      if (parts.reveal.animate) {
-        parts.reveal.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 2600, easing: "cubic-bezier(0.45, 0, 0.25, 1)" });
-      }
-    }
-
-    function build() {
-      stop();
-      var layout = mq.matches ? LAYOUTS.tall : LAYOUTS.wide;
-      builtK = layout.w / Math.max(1, svg.clientWidth || layout.w);
-      parts = drawChart(svg, layout, builtK);
-      length = parts.route.getTotalLength();
-      if (reduceMotion.matches) {
-        place(0);
-        showRoute(false);
-      } else {
-        place(progress);
-        if (revealed) showRoute(false);
-        else {
-          var len = parts.reveal.getTotalLength();
-          parts.reveal.style.strokeDasharray = len + " " + len;
-          parts.reveal.style.strokeDashoffset = String(len);
+  // ---------- one contour map behind the whole page ----------
+  // It is fixed to the window and slides at half the scroll speed, so it reads as one
+  // large map under everything. The pointer raises a hill in it and a tap sends a ripple.
+  var hero = doc.querySelector(".hero"), fieldCanvas = doc.querySelector(".field");
+  var F = { mx: -1e4, my: -1e4, tx: -1e4, ty: -1e4, lift: 0, liftT: 0, ripples: [], t0: performance.now() / 1000, buf: null };
+  var bgLevels = []; for (var hl = 0; hl < 14; hl++) bgLevels.push(-0.52 + hl * 0.08);
+  function drawField(t, still) {
+    if (!fieldCanvas) return;
+    var W = window.innerWidth, H = window.innerHeight;
+    var f = fit(fieldCanvas, 1.5, W, H), ctx = f.ctx;
+    ctx.clearRect(0, 0, W, H);
+    var tt = still ? 0 : t;
+    F.mx = lerp(F.mx, F.tx, 0.16); F.my = lerp(F.my, F.ty, 0.16);
+    F.lift = lerp(F.lift, F.liftT, 0.08);
+    var sy = still ? 0 : window.scrollY * 0.5;              // the map slides at half the scroll speed
+    var heroH = hero ? hero.offsetHeight : H;
+    var dim = still ? 1 : lerp(1, 0.62, smooth(window.scrollY / heroH));   // quieter under the text below the hero
+    var now = performance.now() / 1000;
+    F.ripples = F.ripples.filter(function (r) { return now - r.at < 2.4; });
+    var sig = Math.max(110, Math.min(W, H) * 0.17), s2 = 2 * sig * sig;
+    var reveal = still ? 99 : (now - F.t0) * 9;
+    var opt = {
+      buf: F.buf, shown: reveal,
+      style: function (L, kd) {
+        var major = L % 4 === 1;
+        if (kd === 1) return [ORANGE[0], ORANGE[1], ORANGE[2], (major ? 0.7 : 0.32), major ? 1.2 : 1];
+        return [WARM[0], WARM[1], WARM[2], (major ? 0.2 : 0.085) * dim, major ? 1.2 : 1];
+      },
+      kind: fine || F.ripples.length ? function (x, y) {
+        var dx = x - F.mx, dy = y - F.my;
+        if (F.lift > 0.05 && dx * dx + dy * dy < sig * sig * 1.1) return 1;
+        for (var r = 0; r < F.ripples.length; r++) {
+          var R = F.ripples[r], age = now - R.at, d = Math.hypot(x - R.x, y - R.y);
+          if (Math.abs(d - age * 260) < 26) return 1;
         }
-      }
-      start();
-    }
-
-    var pauseBtn = document.querySelector(".chart__pause");
-    if (pauseBtn) pauseBtn.addEventListener("click", function () {
-      paused = !paused;
-      pauseBtn.setAttribute("aria-pressed", String(paused));
-      svg.classList.toggle("is-paused", paused);
-      if (paused) stop(); else start();
-    });
-
-    build();
-    // label widths change once the web fonts arrive, so measure again then
-    var fontsReady = (document.fonts && document.fonts.status !== "loaded") ? document.fonts.ready.then(build) : Promise.resolve();
-    if (mq.addEventListener) mq.addEventListener("change", build);
-    if (reduceMotion.addEventListener) reduceMotion.addEventListener("change", build);
-
-    // redraw the labels when the chart's width changes enough to matter
-    if ("ResizeObserver" in window) {
-      var pending = 0;
-      new ResizeObserver(function () {
-        clearTimeout(pending);
-        pending = setTimeout(function () {
-          var layout = mq.matches ? LAYOUTS.tall : LAYOUTS.wide;
-          var k = layout.w / Math.max(1, svg.clientWidth || layout.w);
-          if (Math.abs(k - builtK) / builtK > 0.08) build();
-        }, 150);
-      }).observe(svg);
-    }
-
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (entries) {
-        visible = entries[0].isIntersecting;
-        if (visible && !revealed) {
-          revealed = true;
-          fontsReady.then(function () { showRoute(!reduceMotion.matches); });
-        }
-        if (visible) start(); else stop();
-      }, { threshold: 0.2 }).observe(svg);
-    } else {
-      visible = true;
-      revealed = true;
-      showRoute(false);
-      start();
-    }
-  }
-
-  setupChart();
-
-  var toggle = document.querySelector(".nav__toggle");
-  var list = document.getElementById("nav-list");
-  if (toggle && list) {
-    var setOpen = function (open) {
-      list.classList.toggle("is-open", open);
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.textContent = open ? "Close" : "Menu";
+        return 0;
+      } : null
     };
-    toggle.addEventListener("click", function () {
-      setOpen(toggle.getAttribute("aria-expanded") !== "true");
-    });
-    list.addEventListener("click", function (e) {
-      if (e.target.closest("a")) setOpen(false);
-    });
-    // close when a tap lands outside the menu, when focus leaves it, or when the screen gets wide
-    document.addEventListener("click", function (e) {
-      if (toggle.getAttribute("aria-expanded") === "true" && !e.target.closest(".nav")) setOpen(false);
-    });
-    document.querySelector(".nav").addEventListener("focusout", function (e) {
-      if (e.relatedTarget && !e.relatedTarget.closest(".nav")) setOpen(false);
-    });
-    window.matchMedia("(min-width: 761px)").addEventListener("change", function (e) {
-      if (e.matches) setOpen(false);
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
-        setOpen(false);
-        toggle.focus();
+    contours(ctx, W, H, W < 600 ? 12 : 14, bgLevels, function (x, y) {
+      var Y = y + sy;
+      var h = noise(x * 0.0021 + tt * 0.018, Y * 0.0021) * 0.78 + noise(x * 0.0052 - tt * 0.024 + 40, Y * 0.0052 + tt * 0.012) * 0.32;
+      var dx = x - F.mx, dy = y - F.my;
+      h += 0.42 * F.lift * Math.exp(-(dx * dx + dy * dy) / s2);
+      for (var r = 0; r < F.ripples.length; r++) {
+        var R = F.ripples[r], age = now - R.at, d = Math.hypot(x - R.x, y - R.y);
+        h += 0.16 * Math.sin(d * 0.045 - age * 11) * Math.exp(-age * 1.6) * Math.exp(-Math.pow((d - age * 260) / 120, 2));
       }
-    });
+      return h;
+    }, opt);
+    F.buf = opt.buf;
   }
-
-  // Underline the nav link for the section that has reached the top of the screen.
-  var links = Array.prototype.slice.call(document.querySelectorAll(".nav__list a"));
-  var sections = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
-  if (links.length) {
-    var ticking = false;
-    var mark = function () {
-      ticking = false;
-      var line = 64 + 24 + 1; // header height plus the scroll offset
-      var current = -1;
-      sections.forEach(function (sec, i) {
-        if (sec && sec.getBoundingClientRect().top <= line) current = i;
-      });
-      // at the very bottom, the last section counts even if its top never reaches the line
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = sections.length - 1;
-      links.forEach(function (a, i) {
-        if (i === current) a.setAttribute("aria-current", "true");
-        else a.removeAttribute("aria-current");
-      });
-    };
-    window.addEventListener("scroll", function () {
-      if (!ticking) { ticking = true; requestAnimationFrame(mark); }
+  var fieldLoop = fieldCanvas ? new Loop(30, drawField) : null;
+  if (fieldCanvas) {
+    window.addEventListener("pointermove", function (e) {
+      if (e.pointerType !== "mouse") return;
+      F.tx = e.clientX; F.ty = e.clientY;
+      if (F.mx < -1000) { F.mx = F.tx; F.my = F.ty; }
+      F.liftT = e.target.closest && e.target.closest(".card, .top") ? 0 : 1;   // the hill stays on the open map
     }, { passive: true });
-    window.addEventListener("resize", mark);
-    mark();
+    doc.addEventListener("pointerleave", function () { F.liftT = 0; });
+    window.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "mouse") return;                   // touch never reacts, so a finger only scrolls
+      if (e.target.closest && e.target.closest(".card, .top, a, button")) return;
+      F.ripples.push({ x: e.clientX, y: e.clientY, at: performance.now() / 1000 });
+      if (F.ripples.length > 4) F.ripples.shift();
+    }, { passive: true });
+    window.addEventListener("resize", function () { if (!fieldLoop.raf) drawField(0, true); });
   }
+
+  // ---------- the contact card's map ----------
+  // Project cards also hold a .glyph canvas, but panels.js draws a 3D model over it, so only the contact card's is drawn here.
+  doc.querySelectorAll(".glyph--end").forEach(function (cv) {
+    var seed = +cv.getAttribute("data-seed") || 1, card = cv.closest(".card");
+    var G = { mx: -1e4, my: -1e4, tx: -1e4, ty: -1e4, lift: 0, liftT: 0, buf: null };
+    var lv = []; for (var i = 0; i < 12; i++) lv.push(-0.5 + i * 0.085);
+    function draw(t, still) {
+      var f = fit(cv, 1.5), ctx = f.ctx, W = f.w, H = f.h;
+      ctx.clearRect(0, 0, W, H);
+      G.mx = lerp(G.mx, G.tx, 0.18); G.my = lerp(G.my, G.ty, 0.18); G.lift = lerp(G.lift, G.liftT, 0.1);
+      var tt = still ? 0 : t, sig = 160;
+      var opt = {
+        buf: G.buf,
+        style: function (L, kd) {
+          if (kd === 1) return [ORANGE[0], ORANGE[1], ORANGE[2], 0.55, 1];
+          return [WARM[0], WARM[1], WARM[2], L % 3 === 1 ? 0.2 : 0.09, 1];
+        },
+        kind: function (x, y) { var dx = x - G.mx, dy = y - G.my; return G.lift > 0.05 && dx * dx + dy * dy < sig * sig ? 1 : 0; }
+      };
+      contours(ctx, W, H, 12, lv, function (x, y) {
+        var h = noise(x * 0.003 + seed * 7.1 + tt * 0.05, y * 0.003 + seed * 3.3) * 0.8 + noise(x * 0.016 + seed, y * 0.016 - tt * 0.04) * 0.25;
+        var dx = x - G.mx, dy = y - G.my;
+        return h + 0.4 * G.lift * Math.exp(-(dx * dx + dy * dy) / (2 * sig * sig));
+      }, opt);
+      G.buf = opt.buf;
+    }
+    var loop = new Loop(24, draw);
+    card.addEventListener("pointermove", function (e) {
+      if (e.pointerType !== "mouse") return;
+      var r = cv.getBoundingClientRect();
+      G.tx = e.clientX - r.left; G.ty = e.clientY - r.top;
+      if (G.mx < -1000) { G.mx = G.tx; G.my = G.ty; }
+      G.liftT = 1; loop.set(true);
+      if (!moving()) draw(0, true);
+    });
+    card.addEventListener("pointerleave", function () { G.liftT = 0; if (!moving()) { G.lift = 0; draw(0, true); } });
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) {
+      var on = es[0].isIntersecting;
+      if (on) { if (moving()) loop.set(true); else draw(0, true); }
+      else loop.set(false);
+    }).observe(cv);
+    hooks.redraw = hooks.redraw || [];
+    hooks.redraw.push(function () { if (!loop.raf) draw(0, true); });
+    draw(0, true);
+  });
+  var rsT;
+  window.addEventListener("resize", function () { clearTimeout(rsT); rsT = setTimeout(function () { (hooks.redraw || []).forEach(function (fn) { fn(); }); }, 120); });
+  // ---------- header, menu, nav ----------
+  var bar = doc.getElementById("top-bar");
+  function stuck() { bar.classList.toggle("is-stuck", window.scrollY > 8); }
+  window.addEventListener("scroll", stuck, { passive: true }); stuck();
+  var menuBtn = doc.querySelector(".menu-btn"), nav = doc.getElementById("nav");
+  function setMenu(open) {
+    nav.classList.toggle("is-open", open);
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.textContent = open ? "Close" : "Menu";
+  }
+  menuBtn.addEventListener("click", function () { setMenu(!nav.classList.contains("is-open")); });
+  nav.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
+  doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && nav.classList.contains("is-open")) { setMenu(false); menuBtn.focus(); } });
+  var navLinks = nav.querySelectorAll("a");
+  if ("IntersectionObserver" in window) {
+    var spy = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        navLinks.forEach(function (a) { if (a.getAttribute("href") === "#" + e.target.id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    doc.querySelectorAll(".sec").forEach(function (s) { spy.observe(s); });
+  }
+
+  // ---------- ticker ----------
+  var tools = ["Python", "Java", "C++", "TypeScript", "Dart", "FastAPI", "React", "Flutter", "PyTorch", "Streamlit", "Playwright", "SQLite", "MySQL", "Docker", "liboqs", "Git"];
+  var track = doc.querySelector(".ticker__track");
+  if (track) {
+    var html = "";
+    for (var c = 0; c < 2; c++) tools.forEach(function (t) { var x = c ? " data-copy" : ""; html += "<span" + x + ">" + t + "</span><i" + x + "></i>"; });
+    track.innerHTML = html;
+  }
+
+  // ---------- reveal and count-up ----------
+  doc.querySelectorAll(".wins, .grid").forEach(function (g) { Array.prototype.forEach.call(g.children, function (el, i) { el.style.setProperty("--i", i % 3); }); });
+  function countUp(el) {
+    var to = +el.getAttribute("data-to"), t0 = performance.now(), dur = 1400;
+    (function step(now) {
+      var p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 4);
+      el.textContent = Math.round(to * e).toLocaleString("en-US");
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  if (moving() && "IntersectionObserver" in window) {
+    root.classList.add("reveal");
+    var seen = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("is-in");
+        if (moving()) e.target.querySelectorAll(".count").forEach(countUp);
+        seen.unobserve(e.target);
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.1 });
+    doc.querySelectorAll(".sec .rv, .sec__h").forEach(function (el) { seen.observe(el); });
+  }
+
+  // ---------- motion that follows the reader ----------
+  var M = { on: false, raf: 0, px: 0, py: 0, tx: 0, ty: 0, cx: -100, cy: -100, ccx: -100, ccy: -100, lastY: window.scrollY, vel: 0, tick: 0, s: {} };
+  var prog = doc.createElement("div"); prog.className = "progress"; prog.setAttribute("aria-hidden", "true"); doc.body.appendChild(prog);
+  var cur = null;
+  if (fine) { cur = doc.createElement("div"); cur.className = "cur"; cur.setAttribute("aria-hidden", "true"); doc.body.appendChild(cur); }
+  function put(key, val, fn) { if (M.s[key] !== val) { M.s[key] = val; fn(val); } }
+  function paintBar() {
+    var max = Math.max(1, root.scrollHeight - window.innerHeight);
+    put("bar", (window.scrollY / max).toFixed(4), function (v) { prog.style.transform = "scaleX(" + v + ")"; });
+  }
+  function frame() {
+    M.raf = requestAnimationFrame(frame);
+    paintBar();
+    var y = window.scrollY, v = y - M.lastY; M.lastY = y;
+    M.vel = lerp(M.vel, v, 0.18);
+    if (!fine && hero) { M.tx = 0; M.ty = clamp(y / Math.max(1, hero.offsetHeight), 0, 1) * 2; }
+    M.px = lerp(M.px, M.tx, 0.08); M.py = lerp(M.py, M.ty, 0.08);
+    if (hero) put("p", M.px.toFixed(3) + "," + M.py.toFixed(3), function () { hero.style.setProperty("--px", M.px.toFixed(3)); hero.style.setProperty("--py", M.py.toFixed(3)); });
+    if (cur) {
+      M.ccx = lerp(M.ccx, M.cx, 0.24); M.ccy = lerp(M.ccy, M.cy, 0.24);
+      put("c", M.ccx.toFixed(1) + "," + M.ccy.toFixed(1), function () { cur.style.transform = "translate3d(" + M.ccx.toFixed(1) + "px," + M.ccy.toFixed(1) + "px,0)"; });
+    }
+    if (track) {
+      M.tick -= 0.5 + Math.min(14, Math.abs(M.vel) * 0.3);
+      var half = track.scrollWidth / 2;
+      if (half > 0 && -M.tick > half) M.tick += half;
+      track.style.transform = "translate3d(" + M.tick.toFixed(1) + "px,0,0)";
+    }
+  }
+  function motionOn() { if (M.on) return; M.on = true; root.classList.add("moving"); M.lastY = window.scrollY; M.raf = requestAnimationFrame(frame); }
+  function motionOff() {
+    if (!M.on) return; M.on = false; root.classList.remove("moving");
+    cancelAnimationFrame(M.raf); M.raf = 0; M.s = {};
+    if (hero) { hero.style.removeProperty("--px"); hero.style.removeProperty("--py"); }
+    if (track) track.style.transform = "";
+    doc.querySelectorAll(".mag").forEach(function (el) { ["--mx", "--my"].forEach(function (p) { el.style.removeProperty(p); }); });
+    paintBar();
+  }
+  window.addEventListener("scroll", function () { if (!M.on) paintBar(); }, { passive: true });
+  hooks.motion = function (on) { if (on) motionOn(); else motionOff(); };
+  window.addEventListener("pointermove", function (e) {
+    if (!M.on || e.pointerType !== "mouse") return;
+    M.cx = e.clientX; M.cy = e.clientY;
+    if (cur) cur.classList.add("is-on");
+    if (hero) {
+      var r = hero.getBoundingClientRect();
+      if (e.clientY < r.bottom) { M.tx = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1); M.ty = clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1); }
+    }
+  }, { passive: true });
+  doc.addEventListener("pointerleave", function () { if (cur) cur.classList.remove("is-on"); M.tx = M.ty = 0; });
+  if (cur) doc.addEventListener("pointerover", function (e) {
+    var t = e.target.closest ? e.target : null;
+    cur.classList.toggle("is-top", !!(t && t.closest(".top")));        // the top bar keeps the plain pointer
+    cur.classList.toggle("is-link", !!(t && t.closest("a, button")));
+  });
+  doc.querySelectorAll(".card").forEach(function (el) {     // the soft glow on a card follows the mouse
+    el.addEventListener("pointermove", function (e) {
+      if (e.pointerType !== "mouse") return;
+      var r = el.getBoundingClientRect();
+      el.style.setProperty("--gx", (e.clientX - r.left).toFixed(0) + "px");
+      el.style.setProperty("--gy", (e.clientY - r.top).toFixed(0) + "px");
+    });
+  });
+  doc.querySelectorAll(".btn, .nav a").forEach(function (el) {
+    el.classList.add("mag");
+    el.addEventListener("pointermove", function (e) {
+      if (!M.on || e.pointerType !== "mouse") return;
+      var r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", (((e.clientX - r.left) / r.width - 0.5) * 10).toFixed(1) + "px");
+      el.style.setProperty("--my", (((e.clientY - r.top) / r.height - 0.5) * 8).toFixed(1) + "px");
+    });
+    el.addEventListener("pointerleave", function () { el.style.removeProperty("--mx"); el.style.removeProperty("--my"); });
+  });
+
+  // ---------- pause button ----------
+  var btn = doc.querySelector(".motion"), btnText = btn.querySelector(".motion__text");
+  function label() {
+    btn.classList.toggle("is-off", state.paused);
+    btnText.textContent = state.paused ? "Play motion" : "Pause motion";
+  }
+  btn.addEventListener("click", function () {
+    state.paused = !state.paused; save("bk-motion", state.paused ? "off" : "on");
+    root.classList.toggle("still", state.paused); label(); refresh();
+  });
+  doc.addEventListener("visibilitychange", function () { state.hidden = doc.hidden; refresh(); });
+  if (reduceMQ.addEventListener) reduceMQ.addEventListener("change", function (e) { state.reduced = e.matches; if (e.matches) { state.paused = true; root.classList.add("still"); } label(); refresh(); });
+  root.classList.toggle("still", state.paused);
+  label();
+
+  // ---------- start ----------
+  F.t0 = performance.now() / 1000;
+  if (!moving()) F.t0 -= 100;
+  requestAnimationFrame(function () { setTimeout(function () { root.classList.add("play"); }, moving() ? 220 : 0); });
+  refresh();
 })();
