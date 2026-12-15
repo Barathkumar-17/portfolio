@@ -292,13 +292,30 @@
         put(p, p.z, x, hh);
       }
     }
-    var first = 0; while (first < rowsN - 1 && pts[first][0].z < zEdge) first++;   // rows nearer than the edge are folded onto it
-    if (first > 0) {
-      var A = pts[first - 1], B = pts[first], t = (zEdge - A[0].z) / (B[0].z - A[0].z);
-      for (gx = 0; gx <= cols + 1; gx++) {
-        var hhE = A[gx].hh + (B[gx].hh - A[gx].hh) * t;
-        for (var r0 = 0; r0 < first; r0++) put(pts[r0][gx], zEdge, A[gx].xw, hhE);
+    var cr = Math.cos(S.roll), sr = Math.sin(S.roll), gapPx = Math.max(10, h * 0.04);
+    function fold(zE) {                                        // rows nearer than zE are folded onto one front line at depth zE
+      var first = 0; while (first < rowsN - 1 && pts[first][0].z < zE) first++;
+      if (!first) return;
+      var A = pts[first - 1], B = pts[first], t = (zE - A[0].z) / (B[0].z - A[0].z);
+      for (var gx2 = 0; gx2 <= cols + 1; gx2++) {
+        var hhE = A[gx2].hh + (B[gx2].hh - A[gx2].hh) * t, xE = A[gx2].xw + (B[gx2].xw - A[gx2].xw) * t;
+        for (var r0 = 0; r0 < first; r0++) put(pts[r0][gx2], zE, xE, hhE);
       }
+    }
+    function lowest() {                                        // the lowest on-screen point of the front line, after the bank and zoom
+      var m = -1e9;
+      for (var gx2 = 0; gx2 <= cols + 1; gx2++) {
+        var q = pts[0][gx2], dx = q.x - vx, dy = q.y - h * 0.55;
+        var X = vx + 1.1 * (dx * cr - dy * sr), Y = h * 0.55 + 1.1 * (dx * sr + dy * cr);
+        if (Math.abs(X - w / 2) < Math.min(w / 2, h * 0.75) && Y > m) m = Y;   // the faded sides of a wide panel do not count
+      }
+      return m;
+    }
+    for (var tries = 0; tries < 12; tries++) {                 // move the front line back until even its lowest point clears the border
+      fold(zEdge);
+      if (lowest() <= h - gapPx) break;
+      zEdge += 0.12;
+      for (gz = 0; gz < rowsN; gz++) for (gx = 0; gx <= cols + 1; gx++) { var q0 = pts[gz][gx]; put(q0, q0.z, q0.xw, q0.hh); }
     }
     c.save();
     c.translate(vx, h * 0.55); c.rotate(S.roll); c.scale(1.1, 1.1); c.translate(-vx, -h * 0.55);
