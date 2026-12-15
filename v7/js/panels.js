@@ -313,6 +313,9 @@
       }
     }
     c.restore();
+    var bf = c.createLinearGradient(0, h * 0.74, 0, h);                 // fade the nearest rows out before the bottom edge, so no line runs into the border
+    bf.addColorStop(0, "rgba(25,26,23,0)"); bf.addColorStop(0.7, "rgba(25,26,23,.9)"); bf.addColorStop(1, "rgba(25,26,23,1)");
+    c.fillStyle = bf; c.fillRect(0, h * 0.74, w, h * 0.26 + 1);
     var core = h * 0.75, edge = w / 2 - core, sh = 0;                 // a wide panel: fade its sides so the ridge stays the centre of it, as on a square panel
     if (edge > 20) {
       [[sh, sh + edge], [w + sh, w + sh - edge]].forEach(function (e) {
