@@ -101,6 +101,26 @@ v6/assets/          favicon
 - Every animation stops with Pause motion, and the page shows still frames when the system asks for reduced motion.
 - Serve the folder and open `/v6/` to see it.
 
+## v7
+
+`v7/` is the seventh version, built from v3.
+
+```
+v7/index.html        the page
+v7/css/v7.css        tokens, layout, reveals and the motion states
+v7/css/panels.css    the layer that holds each card's 3D model
+v7/js/v7.js          the contour map background, header, menu, cursor ring and pause button
+v7/js/panels.js      one wireframe model per project card
+v7/assets/           favicon
+```
+
+- Graphite with a soft violet and an orange accent, over v3's moving contour map, which slides at half the scroll speed.
+- Each project card has its own wireframe model tied to the project, turning slowly on its own: a mountain ridge for CrownZero, a phone with a quiz for Recall, a coin for PayGate, a 4D tesseract for Tesseract, an envelope with a padlock for PQWM, a browser window with a target for Sentri and a scored resume page for ResumeMatch.
+- The CrownZero ridge sits as a wide strip on top of its card, and the mouse steers its flight left or right.
+- Project text describes each project, with no team names.
+- Every animation stops with Pause motion, and the page shows still frames when the system asks for reduced motion.
+- Serve the folder and open `/v7/` to see it.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
