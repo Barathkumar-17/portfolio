@@ -4,15 +4,6 @@ My personal site: my hackathon wins, the projects I've built, the tools I use an
 
 It is one static page with no framework and no build step: plain HTML, two stylesheets and two small scripts.
 
-## Run it locally
-
-Open `index.html` in a browser, or serve the folder so the links behave like they will online:
-
-```bash
-python3 -m http.server 8000
-# then open http://localhost:8000
-```
-
 ## What's in here
 
 ```
