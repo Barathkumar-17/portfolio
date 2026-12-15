@@ -300,7 +300,7 @@
   }
 
   // ---------- motion that follows the reader ----------
-  var M = { on: false, raf: 0, px: 0, py: 0, tx: 0, ty: 0, cx: -100, cy: -100, ccx: -100, ccy: -100, lastY: window.scrollY, vel: 0, tick: 0, s: {} };
+  var M = { on: false, raf: 0, px: 0, py: 0, tx: 0, ty: 0, cx: -100, cy: -100, lastY: window.scrollY, vel: 0, tick: 0, s: {} };
   var prog = doc.createElement("div"); prog.className = "progress"; prog.setAttribute("aria-hidden", "true"); doc.body.appendChild(prog);
   var cur = null;
   if (fine) { cur = doc.createElement("div"); cur.className = "cur"; cur.setAttribute("aria-hidden", "true"); doc.body.appendChild(cur); }
@@ -318,8 +318,8 @@
     M.px = lerp(M.px, M.tx, 0.08); M.py = lerp(M.py, M.ty, 0.08);
     if (hero) put("p", M.px.toFixed(3) + "," + M.py.toFixed(3), function () { hero.style.setProperty("--px", M.px.toFixed(3)); hero.style.setProperty("--py", M.py.toFixed(3)); });
     if (cur) {
-      M.ccx = lerp(M.ccx, M.cx, 0.24); M.ccy = lerp(M.ccy, M.cy, 0.24);
-      put("c", M.ccx.toFixed(1) + "," + M.ccy.toFixed(1), function () { cur.style.transform = "translate3d(" + M.ccx.toFixed(1) + "px," + M.ccy.toFixed(1) + "px,0)"; });
+      // sits exactly on the pointer; "translate" (not "transform") so the hover scale never moves it
+      put("c", M.cx + "," + M.cy, function () { cur.style.translate = M.cx + "px " + M.cy + "px"; });
     }
     if (track) {
       M.tick -= 0.5 + Math.min(14, Math.abs(M.vel) * 0.3);
