@@ -1,6 +1,6 @@
 /* Card panels: a different 3D model on each project card, tied to the project, turning slowly on its own.
-   A ridge (CrownZero), a phone with a quiz (Recall), a coin (PayGate), a 4D tesseract (Tesseract),
-   a sealed envelope with a padlock (PQWM), a browser window with a target (Sentri) and a resume page with its score (ResumeMatch).
+   A ridge (CrownZero), a phone with a quiz (Recall), a coin (PayGate), a sealed envelope with a padlock (PQWM),
+   a browser window with a target (Sentri), a resume page with its score (ResumeMatch) and a budget bar chart (Budget Tracker).
    The models turn on their own and ignore the mouse; the mouse steers the ridge's flight and banks it.
    Under reduced motion each shows a still frame (the ridge still follows the mouse, without gliding).
    Plain JavaScript, no libraries. */
@@ -63,26 +63,6 @@
     }
     return { V: V, E: E, rad: 1.05, dots: 0 };
   }
-  function hypercube() {                                     // Tesseract: a 4D cube turning through the fourth dimension
-    var V4 = [], E = [];
-    for (var i = 0; i < 16; i++) V4.push([i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1, i & 8 ? 1 : -1]);
-    for (i = 0; i < 16; i++) for (var b = 0; b < 4; b++) { var j = i ^ (1 << b); if (j > i) E.push([i, j, b === 3 ? 1 : 0]); }
-    var V = V4.map(function () { return [0, 0, 0]; });
-    return {
-      V: V, E: E, rad: 0.62, dots: 16,
-      update: function (S) {
-        var a = S.w4 || 0, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(a * 0.6), sb = Math.sin(a * 0.6);
-        for (var k = 0; k < 16; k++) {
-          var x = V4[k][0], y = V4[k][1], z = V4[k][2], w = V4[k][3];
-          var x1 = x * ca - w * sa, w1 = x * sa + w * ca;         // turn in the x-w plane
-          var y1 = y * cb - w1 * sb, w2 = y * sb + w1 * cb;       // and a little in the y-w plane
-          var q = 0.62 / (2.6 - w2);
-          V[k][0] = x1 * q; V[k][1] = y1 * q; V[k][2] = z * q;
-        }
-        return V;
-      }
-    };
-  }
   function resume() {                                        // ResumeMatch: a resume page with its score ring, 78 of 100 in orange
     var V = [], E = [], hw = 0.7, hh = 0.95, t = 0.03, fold = 0.26, fz = t + 0.002;
     var out = [[-hw, -hh], [hw, -hh], [hw, hh - fold], [hw - fold, hh], [-hw, hh]];   // page outline with a folded corner
@@ -103,6 +83,24 @@
       E.push(i < N * 0.78 ? [k, k + 1, 1] : [k, k + 1]);
     }
     return { V: V, E: E, rad: 1.2, dots: 0 };
+  }
+  function budget() {                                        // Budget Tracker: monthly budget bars; one has crossed its cap, and the part above it is orange
+    var V = [], E = [], w = 0.17, y0 = -0.62, t = 0.004;
+    function hot(from) { for (var i = from; i < E.length; i++) E[i].push(1); }
+    function seg(x0, y, z0, x1, z1, h) { var k = V.length; V.push([x0, y, z0], [x1, y, z1]); E.push(h ? [k, k + 1, 1] : [k, k + 1]); }
+    box(V, E, 0, y0 - 0.02, 0, 0.92, 0.02, 0.34, 0);                               // the base
+    [[-0.55, 1.05, 0.8], [0, 0.62, 0.95], [0.55, 0.42, 0.7]].forEach(function (b) {  // x, spent, cap
+      var x = b[0], top = y0 + b[1], cap = y0 + b[2];
+      if (top > cap) {                                                             // over budget: the part above the cap is orange
+        box(V, E, x, (y0 + cap) / 2, 0, w, (cap - y0) / 2, w, 0);
+        var e = E.length; box(V, E, x, (cap + top) / 2, 0, w, (top - cap) / 2, w, 0); hot(e);
+      } else box(V, E, x, (y0 + top) / 2, 0, w, (top - y0) / 2, w, 0);
+      if (top <= cap) return;
+      var c = w + 0.07;                                                            // the cap it crossed, a frame around the bar
+      seg(x - c, cap + t, -c, x + c, -c, 1); seg(x + c, cap + t, -c, x + c, c, 1);
+      seg(x + c, cap + t, c, x - c, c, 1); seg(x - c, cap + t, c, x - c, -c, 1);
+    });
+    return { V: V, E: E, rad: 1.0, dots: 0 };
   }
   function ring(V, E, cx, cy, z, R, n, hot, a0, a1) {        // a circle or an arc, flat on the face
     a0 = a0 || 0; a1 = a1 === undefined ? Math.PI * 2 : a1;
@@ -145,7 +143,7 @@
     seg(cx, cy - 0.34, cx, cy - 0.14, z, 1); seg(cx, cy + 0.14, cx, cy + 0.34, z, 1);
     return { V: V, E: E, rad: 1.12, dots: 0 };
   }
-  var WIRES = { phone: phone(), coin: coin(), hyper: hypercube(), resume: resume(), envelope: envelope(), browser: browser() };
+  var WIRES = { phone: phone(), coin: coin(), resume: resume(), envelope: envelope(), browser: browser(), budget: budget() };
   function drawWire(c, w, h, S) {
     var M = WIRES[S.v], V = M.update ? M.update(S) : M.V, D = 4.2, f = 0.4 * Math.min(w, h) * D / M.rad;
     var cy = Math.cos(S.yaw), sy = Math.sin(S.yaw), cp = Math.cos(S.pitch), sp = Math.sin(S.pitch);
@@ -170,8 +168,8 @@
   }
 
   function stepWire(S, dt, auto) {                          // turns steadily on its own, with a gentle nod; still under reduced motion
-    var spin = { phone: 0.5, coin: 0.7, hyper: 0.3, resume: 0.5, envelope: 0.5, browser: 0.45 }[S.v] || 0.5;
-    if (auto) { S.yaw += spin * dt; S.w4 = (S.w4 || 0) + dt * 0.5; }
+    var spin = { phone: 0.5, coin: 0.7, resume: 0.5, envelope: 0.5, browser: 0.45, budget: 0.45 }[S.v] || 0.5;
+    if (auto) S.yaw += spin * dt;
     S.pitch = S.base + Math.sin(S.now * 0.4) * 0.15;
   }
 
@@ -292,10 +290,10 @@
     crownzero: ["terrain", "ridge"],    // a mountain ridge to fly over
     recall: ["wire", "phone"],          // a phone showing a quiz
     paygate: ["wire", "coin"],          // a coin: it guards payments
-    tesseract: ["wire", "hyper"],       // a real tesseract, the 4D cube it is named after
     pqwm: ["wire", "envelope"],         // a sealed envelope with a padlock: a locked copy per recipient
     sentri: ["wire", "browser"],        // a browser window with a target on it: it attacks web apps
-    resumematch: ["wire", "resume"]     // a resume page with its score ring
+    resumematch: ["wire", "resume"],    // a resume page with its score ring
+    budget: ["wire", "budget"]          // budget bars with their caps, one over
   };
 
   var panels = [];
@@ -303,7 +301,7 @@
     var card = g.closest(".card"), kind = KIND[card.id]; if (!kind) return;
     var cv = doc.createElement("canvas"); cv.className = "fill"; cv.setAttribute("aria-hidden", "true");
     card.appendChild(cv);
-    var base0 = { phone: 0.12, coin: 0.25, hyper: 0.35, resume: 0.15, envelope: 0.18, browser: 0.15 }[kind[1]] || 0.45;
+    var base0 = { phone: 0.12, coin: 0.25, resume: 0.15, envelope: 0.18, browser: 0.15, budget: 0.3 }[kind[1]] || 0.45;
     var S = { base: base0, type: kind[0], v: kind[1], yaw: 0.6, pitch: base0, now: 0, hoverK: 0,
       look: 0, roll: 0, lift: 0, speed: 1.5, camX: 0, camZ: 0, time: 4.2, hover: false, nx: 0, ny: 0 };
     var p = { g: g, card: card, cv: cv, S: S, raf: 0, vis: false, last: 0, ctx: cv.getContext("2d"), w: 0, h: 0 };

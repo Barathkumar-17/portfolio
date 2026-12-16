@@ -171,8 +171,8 @@ main { position: relative; overflow-x: clip; }
   .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .job--wide { grid-column: 1 / -1; }
   .job--wide .glyph { height: clamp(260px, 24vw, 340px); }   /* the ridge stays a wide strip on top, as when the card is stacked */
-  #recall, #paygate, #tesseract { grid-column: span 2; }
-  #pqwm, #sentri, #resumematch { grid-column: span 2; }
+  #recall, #paygate, #pqwm { grid-column: span 2; }
+  #sentri, #resumematch, #budget { grid-column: span 2; }
 }
 
 /* toolkit */
