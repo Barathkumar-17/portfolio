@@ -188,7 +188,7 @@
     var r = auto ? 7 : 1e4;                                    // under reduced motion it follows at once, nothing glides
     S.look = 0;
     S.steer = ease(S.steer || 0, nx, dt, auto ? 7 : 1e4);    // the mouse steers the flight left or right and banks it
-    S.roll = ease(S.roll, (S.tilting ? 1 : -1) * S.steer * 0.16, dt, r);   // the mouse banks it like a plane; a tilted phone tips it the same way the phone tips
+    S.roll = ease(S.roll, -S.steer * 0.16, dt, r);
     if (auto) S.camX += (S.steer * 5 + Math.sin(S.time * 0.2) * 0.3) * dt;   // with no mouse it drifts gently from side to side
     S.lift = 0;                                              // up and down does nothing: the ridge never grows or shrinks with the mouse
     S.speed = ease(S.speed, S.hover ? 1.7 : 1.5, dt, auto ? 3 : 1e4);
