@@ -1,3 +1,4 @@
 /* Card panels: one 3D model per project card, drawn over the card's left panel; it turns on its own and ignores the mouse */
 .fill { position: absolute; z-index: 1; display: none; pointer-events: none; }
-@media print { .fill { display: none !important; } }
+@media print { .fill, .tilt { display: none !important; } }
+.tilt { position: absolute; z-index: 2; top: 12px; right: 12px; padding: 10px 14px; font: inherit; font-size: .8rem; color: var(--text); background: rgba(18, 19, 17, .75); border: 1.5px solid var(--hot); border-radius: 999px; cursor: pointer; }
