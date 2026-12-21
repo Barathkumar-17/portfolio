@@ -1,7 +1,8 @@
 /* Card panels: a different 3D model on each project card, tied to the project, turning slowly on its own.
    A ridge (CrownZero), a phone with a quiz (Recall), a coin (PayGate), a sealed envelope with a padlock (PQWM),
    a browser window with a target (Sentri), a resume page with its score (ResumeMatch) and a budget bar chart (Budget Tracker).
-   The models turn on their own and ignore the mouse; the mouse steers the ridge's flight and banks it.
+   The models turn on their own and ignore the mouse; the mouse steers the ridge's flight and banks it,
+   and on a phone, tilting the phone left or right does the same.
    Under reduced motion each shows a still frame (the ridge still follows the mouse, without gliding).
    Plain JavaScript, no libraries. */
 (function () {
@@ -183,7 +184,7 @@
   function stepTerrain(S, dt, auto) {
     // left alone it flies straight ahead, so the view stays centred on the ridge;
     // the mouse over the card pans the view over the ground, and banks it, quickly; it never changes size
-    var nx = S.hover ? S.nx : 0;
+    var nx = S.hover || S.tilting ? S.nx : 0;
     var r = auto ? 7 : 1e4;                                    // under reduced motion it follows at once, nothing glides
     S.look = 0;
     S.steer = ease(S.steer || 0, nx, dt, auto ? 7 : 1e4);    // the mouse steers the flight left or right and banks it
@@ -317,6 +318,28 @@
       card.addEventListener("pointerleave", function () { S.hover = false; if (!moving()) frame(p, 1 / 30); });
       card.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") { S.hover = false; if (!moving()) frame(p, 1 / 30); } });
       card.addEventListener("pointercancel", function () { S.hover = false; });
+      if (window.DeviceOrientationEvent && window.matchMedia && matchMedia("(pointer: coarse)").matches) {
+        // a phone steers it by tilting left or right, like the mouse; in portrait only
+        var zero = null;                                           // the angle the phone is held at when it starts counts as straight
+        var tilt = function (e) {
+          var ang = (((screen.orientation && screen.orientation.angle) || window.orientation || 0) + 360) % 360;
+          if (e.gamma == null || (ang !== 0 && ang !== 180)) { zero = null; S.tilting = false; return; }
+          var v = ang === 180 ? -e.gamma : e.gamma;
+          if (zero === null) zero = v;
+          S.nx = clamp((v - zero) / 25, -1, 1); S.tilting = true;      // about 25 degrees of tilt is full steering
+          if (!moving() && p.vis) frame(p, 1 / 30);
+        };
+        var listen = function () { window.addEventListener("deviceorientation", tilt); };
+        if (typeof DeviceOrientationEvent.requestPermission === "function") {   // iPhone: the sensor needs a tap to allow it
+          var b = doc.createElement("button"); b.type = "button"; b.className = "tilt"; b.textContent = "Tap to steer by tilting";
+          b.addEventListener("click", function () {
+            DeviceOrientationEvent.requestPermission().then(function (r) {
+              if (r === "granted") { listen(); b.remove(); } else b.textContent = "Tilt is blocked in Settings";
+            }, function () { b.remove(); });
+          });
+          card.appendChild(b);
+        } else listen();
+      }
     }
     panels.push(p);
   });
