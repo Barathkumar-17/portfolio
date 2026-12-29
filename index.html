@@ -1,215 +1,276 @@
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Barathkumar M P · portfolio</title>
-<meta name="description" content="Barathkumar M P, computer science student and two-time hackathon winner. Projects, wins and code.">
-<meta property="og:title" content="Barathkumar M P">
-<meta property="og:description" content="Computer science student and two-time hackathon winner. Projects, wins and code.">
-<meta property="og:type" content="website">
-<meta name="theme-color" content="#121311">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/panels.css">
-<script>document.documentElement.classList.replace("no-js", "js"); try { if (matchMedia("(prefers-reduced-motion: reduce)").matches && localStorage.getItem("bk-motion") !== "on") document.documentElement.classList.add("still"); } catch (e) {} setTimeout(function () { document.documentElement.classList.add("play"); }, 2500);</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Barathkumar M P — Open source &amp; projects</title>
+  <meta name="description" content="Computer science student building full-stack products and AI agents. Two-time hackathon winner and open source contributor to OWASP, Apache Maven and Jenkins.">
+  <meta property="og:title" content="Barathkumar M P">
+  <meta property="og:description" content="Open source contributions, full-stack projects and AI agents.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#101112">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+  <script src="js/activity.js" defer></script>
+  <script src="js/motion.js" defer></script>
 </head>
-<body>
-<canvas class="field" aria-hidden="true"></canvas>
-<a class="skip" href="#main">Skip to content</a>
-
-<header class="top" id="top-bar">
-  <div class="wrap top__bar">
-    <a class="mark" href="#top" aria-label="Barathkumar M P, back to top"><span class="mark__dot" aria-hidden="true"></span>Barathkumar M P</a>
-    <nav class="nav" id="nav" aria-label="Sections">
-      <ul>
-        <li><a href="#wins">Wins</a></li>
-        <li><a href="#work">Work</a></li>
-        <li><a href="#toolkit">Toolkit</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
-    </nav>
-    <button class="motion" type="button"><span class="motion__icon" aria-hidden="true"></span><span class="motion__text">Pause motion</span></button>
-    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-  </div>
-</header>
-
-<main id="main">
-  <section class="hero" id="top" aria-labelledby="name">
-    <div class="wrap hero__in">
-      <p class="hero__kicker rv">Computer science student, two-time hackathon winner, open source contributor</p>
-      <h1 class="hero__name" id="name" aria-label="Barathkumar M P"><span class="ln"><span>Barathkumar</span></span><span class="ln ln--ini"><span>M P</span></span></h1>
-      <p class="hero__lede rv">I work across frontend and backend, with agentic systems at the center of what I build. I build real projects, engineer them like products, and ship them.</p>
-      <ul class="hero__wins rv" aria-label="Wins">
-        <li><b>1st</b> Agent-A-Thon, CEG ASTRA, Anna University</li>
-        <li><b>1st</b> Clash of Commits &ldquo;The Raid&rdquo;, VIT Chennai</li>
-        <li><b>OSS</b> Open source contributor, 9 merged PRs</li>
-      </ul>
-      <p class="hero__acts rv"><a class="btn btn--solid" href="#work">See my work</a><a class="btn btn--line" href="https://github.com/Barathkumar-17" rel="noopener">GitHub</a></p>
+<body id="top">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24">
+      <path d="M5 19 19 5M5 5h14v14"/>
+    </symbol>
+    <symbol id="merge" viewBox="0 0 24 24">
+      <circle cx="6" cy="5" r="2.75"/><circle cx="6" cy="19" r="2.75"/><circle cx="18" cy="17" r="2.75"/>
+      <path d="M6 8v8M6 8c1 6 7 8.5 9 8.5"/>
+    </symbol>
+    <symbol id="trophy" viewBox="0 0 24 24">
+      <path d="M7 3h10v5c0 5-2.5 7-5 7s-5-2-5-7zM12 15v4m-4 2h8m-6 0 2-2 2 2M7 5H3c0 4 1.5 6 5 6m9-6h4c0 4-1.5 6-5 6"/>
+    </symbol>
+    <symbol id="moon" viewBox="0 0 24 24">
+      <path d="M21.2 14.8A9.5 9.5 0 0 1 9.2 2.8a9.5 9.5 0 1 0 12 12Z" fill="currentColor" stroke="none"/>
+      <path d="m16 2 .9 3.1L20 6l-3.1.9L16 10l-.9-3.1L12 6l3.1-.9z" fill="currentColor" stroke="none"/>
+    </symbol>
+  </svg>
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas class="world" aria-hidden="true"></canvas>
+  <header class="header">
+    <div class="wrap bar">
+      <a class="brand" href="#top" aria-label="BK. Back to top">BK<span>.</span></a>
+      <nav aria-label="Portfolio" id="nav">
+        <a href="#work">Work</a>
+        <a href="#opensource">Open source</a>
+        <a href="#toolkit">Toolkit</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <button class="motion" type="button" aria-label="Pause motion">
+        <span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="motion-label">Motion on</span>
+      </button>
+      <button class="menu" type="button" aria-expanded="false" aria-label="Menu" aria-controls="nav"><span></span><span></span></button>
     </div>
-    <p class="hero__hint" aria-hidden="true">Move the pointer over the map</p>
-  </section>
-
-  <section class="sec" id="wins" aria-labelledby="wins-h">
-    <div class="wrap">
-      <h2 class="sec__h" id="wins-h"><span class="ln"><span>Wins</span></span></h2>
-      <div class="wins">
-        <article class="win card rv">
-          <p class="win__place">1st place</p>
-          <h3>Agent-A-Thon</h3>
-          <p class="meta">CEG ASTRA, Anna University <span aria-hidden="true">·</span> <span class="nw">September 2026</span></p>
-          <p>Recall is a diagnostic quiz that remembers. It compares each student&rsquo;s mistakes with their own earlier attempts, and only says a mistake came back when it can point to the earlier answer.</p>
-          <a class="lnk" href="#recall">Read about Recall</a>
-        </article>
-        <article class="win card rv">
-          <p class="win__place">1st place</p>
-          <h3>Clash of Commits &ldquo;The&nbsp;Raid&rdquo;</h3>
-          <p class="meta">VIT Chennai <span aria-hidden="true">·</span> <span class="nw">AI/ML track</span> <span aria-hidden="true">·</span> <span class="nw">December 2026</span></p>
-          <p>CrownZero plays Clash Royale on a real Android phone over USB. It reads the screen, turns it into game state and picks a move, with no hand-coded strategy.</p>
-          <a class="lnk" href="#crownzero">Read about CrownZero</a>
-        </article>
+    <span class="progress"></span>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="name">
+      <div class="wrap cover">
+        <div class="intro">
+          <p class="kicker">Computer science student</p>
+          <h1 id="name" aria-label="Barathkumar M P"><span>Barathkumar</span> <em>M P</em></h1>
+          <p class="tagline">I build full-stack products and AI agents.</p>
+          <div class="achievements">
+            <a href="#crownzero"><svg class="icon" aria-hidden="true"><use href="#trophy"/></svg><strong>1st</strong> Clash of Commits <span>· CrownZero</span></a>
+            <a href="#recall"><svg class="icon" aria-hidden="true"><use href="#trophy"/></svg><strong>1st</strong> Agent-A-Thon <span>· Recall</span></a>
+            <a href="#opensource"><svg class="icon" aria-hidden="true"><use href="#merge"/></svg><strong>9 merged PRs</strong> <span>OWASP, Apache, Jenkins &amp; sleepytoken</span></a>
+          </div>
+          <div class="actions">
+            <a class="pill" href="#work">See my work <svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a class="github" href="https://github.com/Barathkumar-17"><img src="assets/github.svg" width="19" height="19" alt="">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
+        </div>
+        <div class="edge">
+          <a href="#work"><span></span>Scroll to explore</a>
+          <span class="hint"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 3l6 17 3-7 7-3zM14 5l2-3m2 5 4-1M7 2l1 3"/></svg>Move or click to explore the contours</span>
+        </div>
       </div>
-      <div class="log rv">
-        <h3 class="log__h">Also this year</h3>
-        <ul>
-          <li><b>NovaStark Hacks 2026</b><span>PayGate, shortlisted as a finalist for the Grand Finale on 20 December.</span></li>
-          <li><b>Smart India Hackathon 2026</b><span>PQWM, post-quantum document sharing that traces a leaked copy back to its recipient.</span></li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" id="work" aria-labelledby="work-h">
-    <div class="wrap">
-      <h2 class="sec__h" id="work-h"><span class="ln"><span>Work</span></span></h2>
-      <div class="grid">
-        <article class="job job--wide card rv" id="crownzero">
-          <canvas class="glyph" data-seed="3" aria-hidden="true"></canvas>
-          <div class="job__body">
-            <h3>CrownZero</h3>
-            <p class="job__what">Plays Clash Royale on a real Android phone over USB.</p>
-            <p>It reads the screen, turns it into game state and picks a move. The model was trained from blank weights, first by behaviour cloning, then with 7.93M reinforcement learning steps on a Rust simulator. There is no hand-coded strategy.</p>
-            <dl class="figs">
-              <div><dt>Model size</dt><dd><span class="count" data-to="1742593">1,742,593</span> parameters</dd></div>
-              <div><dt>Simulator games won against scripted bots</dt><dd>21 of 24 (20 on a CPU re-run)</dd></div>
-              <div><dt>Time to pick a move on a laptop CPU, p95</dt><dd>2.75 to 3.90 ms</dd></div>
-            </dl>
-            <p class="stack">Python, PyTorch, PPO, Rust simulator, ADB</p>
-            <p class="links"><a class="lnk" href="https://github.com/Hexraei/CrownZero" rel="noopener">GitHub<span class="sr"> for CrownZero</span></a></p>
+    </section>
+    <section class="wrap section" id="work" aria-labelledby="work-h">
+      <h2 id="work-h">Selected <em>work</em></h2>
+      <div class="gallery" id="wins">
+        <details class="project" id="crownzero">
+          <summary>
+            <span class="screen training">
+              <span class="event-caption"><svg class="icon" aria-hidden="true"><use href="#trophy"/></svg>1st place<small>Clash of Commits<br>The Raid · AI/ML</small></span>
+              <span class="dashboard"><img src="assets/crownzero.png" alt="CrownZero dashboard comparing training runs at 6.45 million steps."></span>
+            </span>
+            <span class="project-title">CrownZero</span>
+            <span class="summary">An AI agent that plays Clash Royale on an Android phone over USB.</span>
+            <span class="credit">I built the data contracts, validators and watchdogs, and labelled game actions.</span>
+            <span class="venue">VIT Chennai · Dec 2026</span>
+            <span class="view-detail">View project <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
+          </summary>
+          <div class="description">
+            <p>Team Olympus trained the 1.74M-parameter model from scratch with behaviour cloning and 7.93 million reinforcement learning steps. It won 21 of 24 games against scripted bots in a Rust simulator, and 20 of 24 in a CPU rerun.</p>
+            <p class="stack">Python, PyTorch, PPO, Rust, ADB</p>
+            <div class="links">
+              <a href="https://github.com/Hexraei/CrownZero">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+            </div>
           </div>
-        </article>
-        <article class="job card rv" id="recall">
-          <canvas class="glyph" data-seed="11" aria-hidden="true"></canvas>
-          <div class="job__body">
-            <h3>Recall</h3>
-            <p class="job__what">A diagnostic quiz that remembers.</p>
-            <p>It compares a student&rsquo;s mistakes with their own earlier attempts, and only says a mistake came back when it can point to the earlier answer. Real students took its 20-question quiz at the event.</p>
-            <p class="stack">Python, FastAPI, Pydantic, SQLite with sqlite-vec, fastembed</p>
-            <p class="links"><a class="lnk" href="https://github.com/Hexraei/recall-agentathon" rel="noopener">GitHub<span class="sr"> for Recall</span></a></p>
+        </details>
+        <details class="project" id="recall">
+          <summary>
+            <span class="screen event-screen">
+              <span class="event-caption"><svg class="icon" aria-hidden="true"><use href="#trophy"/></svg>1st place<small>Agent-A-Thon<br>CEG ASTRA</small></span>
+              <span class="handset secondary"><img src="assets/analytics.png" alt="Recall class analytics and quiz trends."></span>
+              <span class="handset"><img src="assets/recall.png" alt="Recall teacher dashboard with quiz hosting and review tools."></span>
+            </span>
+            <span class="project-title">Recall</span>
+            <span class="summary">A diagnostic quiz that spots repeated mistakes across attempts.</span>
+            <span class="credit">I built the Flutter app’s teacher and student dashboards, quiz screens and analytics.</span>
+            <span class="venue">Anna University · Sep 2026</span>
+            <span class="view-detail">View project <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
+          </summary>
+          <div class="description">
+            <p>Recall compares each student’s answers with their earlier attempts. When a mistake comes back, it shows the original answer. Our team, Mavericks, ran the 20-question quiz with 31 students at Agent-A-Thon.</p>
+            <p class="stack">Flutter, Python, FastAPI, Pydantic, SQLite, sqlite-vec, fastembed</p>
+            <div class="links">
+              <a href="https://github.com/Hexraei/recall-agentathon">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+            </div>
           </div>
-        </article>
-        <article class="job card rv" id="paygate">
-          <canvas class="glyph" data-seed="23" aria-hidden="true"></canvas>
-          <div class="job__body">
-            <h3>PayGate</h3>
-            <p class="job__what">Sits between AI agents and APIs that move money.</p>
-            <p>It checks policy before every call, asks a person when the amount needs it, runs each request at most once and signs a receipt for it. The agent only ever holds a scoped key. <span class="count" data-to="191">191</span> tests pass.</p>
-            <p class="stack">Python 3.12, FastAPI, SQLite, Docker</p>
-            <p class="links"><a class="lnk" href="https://paygate-vo6w.onrender.com/ui" rel="noopener">Live demo<span class="sr"> of PayGate</span></a><a class="lnk" href="https://github.com/Barathkumar-17/PayGate" rel="noopener">GitHub<span class="sr"> for PayGate</span></a></p>
-          </div>
-        </article>
-        <article class="job card rv" id="pqwm">
-          <canvas class="glyph" data-seed="41" aria-hidden="true"></canvas>
-          <div class="job__body">
-            <h3>PQWM</h3>
-            <p class="job__what">Post-quantum document sharing that traces a leaked copy to its recipient.</p>
-            <p>One AES-256-GCM ciphertext, an ML-KEM-768 envelope for each recipient, records signed with ML-DSA-65, and a three-node ledger where 2 of 3 must agree. Every copy carries an invisible mark; the lowest SSIM in the committed run was 0.9826.</p>
+        </details>
+        <details class="project" id="pqwm">
+          <summary>
+            <span class="project-title">PQWM</span>
+            <span class="summary">Post-quantum document sharing with leak tracing.</span>
+            <span class="venue">Smart India Hackathon 2026 · Submission</span>
+            <span class="view-detail">View project <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
+          </summary>
+          <div class="description">
+            <p>Each copy carries an invisible mark that traces a leak to its recipient. Each recipient gets a separate key envelope, and two of the three ledger nodes must agree on each record.</p>
             <p class="stack">Python, liboqs, Streamlit, Docker</p>
-            <p class="links"><a class="lnk" href="https://github.com/Barathkumar-17/pqwm" rel="noopener">GitHub<span class="sr"> for PQWM</span></a></p>
+            <div class="links">
+              <a href="https://github.com/Barathkumar-17/pqwm">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+            </div>
           </div>
-        </article>
-        <article class="job card rv" id="sentri">
-          <canvas class="glyph" data-seed="53" aria-hidden="true"></canvas>
-          <div class="job__body">
-            <h3>Sentri</h3>
-            <p class="job__what">Attacks a running web app like a hostile user would.</p>
-            <p>The model plans the attacks and code judges each result from measured evidence. Confirmed bugs go into a ledger that is checked again on later runs, so regressions show up.</p>
+        </details>
+        <details class="project" id="paygate">
+          <summary>
+            <span class="project-title">PayGate</span>
+            <span class="summary">Checks payments before an AI agent can spend money.</span>
+            <span class="venue">NovaStark Hacks 2026 · Grand Finale finalist</span>
+            <span class="view-detail">View project <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
+          </summary>
+          <div class="description">
+            <p>PayGate checks policy before each call and asks a person to approve larger amounts. Each request runs at most once and gets a signed receipt. The agent only holds a scoped key. All 191 tests pass.</p>
+            <span class="demo-preview"><img loading="lazy" src="assets/paygate.png" alt="PayGate console"></span>
+            <p class="stack">Python, FastAPI, SQLite, Docker</p>
+            <div class="links">
+              <a href="https://github.com/Barathkumar-17/PayGate">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+              <a href="https://paygate-vo6w.onrender.com/ui">Live demo <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+            </div>
+          </div>
+        </details>
+        <details class="project" id="sentri">
+          <summary>
+            <span class="project-title">Sentri</span>
+            <span class="summary">Tests web apps and tracks recurring bugs.</span>
+            <span class="view-detail">View project <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
+          </summary>
+          <div class="description">
+            <p>The model plans the tests and code checks each result against measured evidence. Later runs revisit confirmed bugs to catch regressions.</p>
             <p class="stack">Python, FastAPI, React, TypeScript, Playwright</p>
-            <p class="links"><a class="lnk" href="https://github.com/Barathkumar-17/SENTRI" rel="noopener">GitHub<span class="sr"> for Sentri</span></a></p>
+            <div class="links">
+              <a href="https://github.com/Barathkumar-17/SENTRI">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+            </div>
           </div>
-        </article>
-        <article class="job card rv" id="resumematch">
-          <canvas class="glyph" data-seed="61" aria-hidden="true"></canvas>
-          <div class="job__body">
-            <h3>ResumeMatch</h3>
-            <p class="job__what">Reads a resume, scores it out of 100 and finds the jobs it already fits.</p>
-            <p>It is rule-based, with no AI. Skills come from a fixed dictionary, and every point of the score comes with the rule behind it. A job match is the share of the job&rsquo;s required skills the resume already has, and the skill gap names what to learn next.</p>
-            <p class="stack">Java 17, Servlets and JSP, JDBC, MySQL 8, Tomcat 9</p>
-            <p class="links"><a class="lnk" href="https://github.com/Barathkumar-17/ResumeMatch" rel="noopener">GitHub<span class="sr"> for ResumeMatch</span></a></p>
+        </details>
+        <details class="project" id="resumematch">
+          <summary>
+            <span class="project-title">ResumeMatch</span>
+            <span class="summary">Scores a résumé and finds the jobs it already fits.</span>
+            <span class="view-detail">View project <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
+          </summary>
+          <div class="description">
+            <p>Every point in the score comes with the rule behind it. A match shows the share of required skills already on the résumé and what to learn next.</p>
+            <p class="stack">Java 17, Servlets, JSP, JDBC, MySQL, Tomcat</p>
+            <div class="links">
+              <a href="https://github.com/Barathkumar-17/ResumeMatch">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+            </div>
           </div>
-        </article>
-        <article class="job card rv" id="budget">
-          <canvas class="glyph" data-seed="67" aria-hidden="true"></canvas>
-          <div class="job__body">
-            <h3>Budget Tracker</h3>
-            <p class="job__what">A personal budget and expense tracker, with an account for each person.</p>
-            <p>It sets a monthly cap per category and says at once when an expense crosses it or the balance drops under a safety line. Recurring bills are applied once a month, never twice, and savings goals sit beside the budgets. Money is kept in whole paise, so totals never drift.</p>
+        </details>
+        <details class="project" id="budget">
+          <summary>
+            <span class="project-title">Budget Tracker</span>
+            <span class="summary">Personal budgeting with category limits and savings goals.</span>
+            <span class="view-detail">View project <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
+          </summary>
+          <div class="description">
+            <p>Budget Tracker flags expenses that cross a monthly cap or push the balance below a safety line. It applies recurring bills once a month and keeps amounts in whole paise.</p>
             <p class="stack">Flutter, FastAPI, SQLite, Docker</p>
-            <p class="links"><a class="lnk" href="https://budget-tracker-8n5q.onrender.com" rel="noopener">Live demo<span class="sr"> of Budget Tracker</span></a><a class="lnk" href="https://github.com/Barathkumar-17/Budget-Tracker" rel="noopener">GitHub<span class="sr"> for Budget Tracker</span></a></p>
+            <div class="links">
+              <a href="https://github.com/Barathkumar-17/Budget-Tracker">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+            </div>
           </div>
-        </article>
+        </details>
       </div>
-    </div>
-  </section>
-
-  <section class="sec" id="opensource" aria-labelledby="opensource-h">
-    <div class="wrap">
-      <h2 class="sec__h" id="opensource-h"><span class="ln"><span>Open Source</span></span></h2>
-      <div class="log rv">
-        <ul>
-          <li><b><a class="lnk" href="https://github.com/OWASP/legacy2mcp" rel="noopener">OWASP legacy2mcp</a></b><span>Teradata SQL dialect support, including partitioned primary-index handling, and a read-only HL7 v2 adapter. 6 PRs merged.</span></li>
-          <li><b><a class="lnk" href="https://github.com/apache/maven-surefire/pull/3684" rel="noopener">Apache Maven Surefire</a></b><span>Fixed the run order statistics reader to skip malformed lines. Merged.</span></li>
-          <li><b><a class="lnk" href="https://github.com/jenkinsci/label-linked-jobs-plugin/pull/98" rel="noopener">Jenkins label-linked-jobs plugin</a></b><span>Fixed a crash on the Linked Jobs page of a deleted agent. Merged.</span></li>
-          <li><b><a class="lnk" href="https://github.com/erkamyaman/sleepytoken/pull/412" rel="noopener">sleepytoken</a></b><span>Fixed aider&rsquo;s chat history-date handling. Merged.</span></li>
-        </ul>
+    </section>
+    <section class="wrap split section" id="opensource" aria-labelledby="opensource-h">
+      <div class="heading">
+        <h2 id="opensource-h">Open <em>source</em></h2>
+        <a class="all-prs" href="https://github.com/search?type=pullrequests&amp;q=author%3ABarathkumar-17+is%3Apr+is%3Amerged+repo%3AOWASP%2Flegacy2mcp+repo%3Aapache%2Fmaven-surefire+repo%3Ajenkinsci%2Flabel-linked-jobs-plugin+repo%3Aerkamyaman%2Fsleepytoken">View all on GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <figure class="activity" hidden>
+          <figcaption>
+            <a href="https://github.com/Barathkumar-17?tab=overview&amp;from=2026-07-01&amp;to=2026-12-29">
+              <img src="assets/github.svg" width="18" height="18" alt="GitHub"><span id="total"></span>
+            </a>
+            <span class="period">Jul – Dec 2026</span>
+          </figcaption>
+          <div class="calendar" role="slider" aria-label="Daily GitHub contributions" aria-valuemin="0" tabindex="0"></div>
+          <div class="months" aria-hidden="true"></div>
+          <div class="tooltip" aria-hidden="true" hidden></div>
+        </figure>
       </div>
-    </div>
-  </section>
-
-  <section class="sec" id="toolkit" aria-labelledby="toolkit-h">
-    <div class="wrap">
-      <h2 class="sec__h" id="toolkit-h"><span class="ln"><span>Toolkit</span></span></h2>
-      <dl class="kit rv">
+      <div class="contributions">
+        <details>
+          <summary class="repo">
+            <img alt="" src="assets/owasp.svg" width="38" height="38">
+            <span><strong>OWASP legacy2mcp</strong><span>Added Teradata SQL support and a read‑only HL7 v2 adapter.</span></span>
+            <span class="count">6 PRs</span><span class="plus" aria-hidden="true"></span>
+          </summary>
+          <ul class="pulls">
+            <li><a href="https://github.com/OWASP/legacy2mcp/pull/291"><span>#291</span>Read-only HL7 v2 adapter over MLLP</a></li>
+            <li><a href="https://github.com/OWASP/legacy2mcp/pull/229"><span>#229</span>Teradata SQL dialect</a></li>
+            <li><a href="https://github.com/OWASP/legacy2mcp/pull/249"><span>#249</span>Teradata partitioned primary indexes</a></li>
+            <li><a href="https://github.com/OWASP/legacy2mcp/pull/250"><span>#250</span>Row limits for each SQL dialect</a></li>
+            <li><a href="https://github.com/OWASP/legacy2mcp/pull/320"><span>#320</span>Guard against a filter named “limit”</a></li>
+            <li><a href="https://github.com/OWASP/legacy2mcp/pull/321"><span>#321</span>Handle TLS greetings in the HL7 test endpoint</a></li>
+          </ul>
+        </details>
+        <a class="repo" href="https://github.com/apache/maven-surefire/pull/3684">
+          <img alt="" src="assets/apache.svg" width="38" height="38">
+          <span><strong>Apache Maven Surefire</strong><span>Fixed the run order reader to skip malformed lines.</span></span>
+          <span class="count">#3684</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+        </a>
+        <a class="repo" href="https://github.com/jenkinsci/label-linked-jobs-plugin/pull/98">
+          <img alt="" src="assets/jenkins.svg" width="38" height="38">
+          <span><strong>Jenkins</strong><span>Fixed a crash on the Linked Jobs page after an agent was deleted.</span></span>
+          <span class="count">#98</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+        </a>
+        <a class="repo" href="https://github.com/erkamyaman/sleepytoken/pull/412">
+          <svg class="icon repo-symbol" aria-hidden="true"><use href="#moon"/></svg>
+          <span><strong>sleepytoken</strong><span>Fixed how aider chat history dates are read from session headers.</span></span>
+          <span class="count">#412</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+        </a>
+      </div>
+    </section>
+    <section class="wrap section split" id="toolkit" aria-labelledby="toolkit-h">
+      <h2 id="toolkit-h">Toolkit</h2>
+      <dl>
         <div><dt>Languages</dt><dd>Python, Java, C++, C, TypeScript, Dart, SQL</dd></div>
         <div><dt>Frameworks</dt><dd>FastAPI, React, Flutter, Java servlets and JSP, Streamlit, Playwright</dd></div>
         <div><dt>Machine learning</dt><dd>PyTorch, PPO, behaviour cloning</dd></div>
-        <div><dt>Security</dt><dd>liboqs (ML-KEM-768, ML-DSA-65), AES-256-GCM</dd></div>
+        <div><dt>Security</dt><dd>liboqs, ML-KEM-768, ML-DSA-65, AES-256-GCM</dd></div>
         <div><dt>Data</dt><dd>SQLite, MySQL</dd></div>
         <div><dt>Tools</dt><dd>Docker, Git, Linux, Claude Code</dd></div>
       </dl>
+    </section>
+  </main>
+  <dialog id="project-info" aria-labelledby="project-title">
+    <div class="dialog-shell">
+      <button class="close" type="button" aria-label="Close project"><span class="plus" aria-hidden="true"></span></button>
+      <h2 id="project-title"></h2>
+      <p class="lead"></p>
+      <div class="project-info"></div>
     </div>
-    <div class="ticker" aria-hidden="true"><div class="ticker__track"></div></div>
-  </section>
-
-  <section class="sec sec--end" id="contact" aria-labelledby="contact-h">
+  </dialog>
+  <footer id="contact">
     <div class="wrap">
-      <div class="end card rv">
-        <canvas class="glyph glyph--end" data-seed="71" aria-hidden="true"></canvas>
-        <div class="end__body">
-          <h2 class="end__h" id="contact-h"><span class="ln"><span>Find me on GitHub</span></span></h2>
-          <p>My code and my newest projects are there.</p>
-          <p class="end__acts"><a class="btn btn--solid" href="https://github.com/Barathkumar-17" rel="noopener">My GitHub profile</a><a class="lnk" href="#top">Back to top</a></p>
-        </div>
+      <a class="signoff" href="https://github.com/Barathkumar-17">Find me on <em>GitHub</em> <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+      <div class="colophon">
+        <span>© 2026 Barathkumar M P</span>
+        <a href="#top">Back to top <svg class="icon up" aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
     </div>
-  </section>
-</main>
-
-<footer class="foot"><div class="wrap">Barathkumar M P, 2026</div></footer>
-<script src="js/main.js" defer></script>
-<script src="js/panels.js" defer></script>
+  </footer>
 </body>
 </html>

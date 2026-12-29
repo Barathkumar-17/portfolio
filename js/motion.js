@@ -1,0 +1,222 @@
+// Portfolio. Plain JavaScript, no libraries.
+// One contour map, drawn live from layered noise, runs behind the whole page; the pointer
+// raises a hill in it, a tap sends a ripple through it, and scrolling slides it along.
+(function () {
+  "use strict";
+  var doc = document, root = doc.documentElement;
+  var reduceMQ = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  var fine = window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches;
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  // With reduced motion asked for, the page starts still and "Play motion" can start it.
+  var saved = load("bk-motion");
+  var state = { paused: saved === "off" || (reduceMQ.matches && saved !== "on"), reduced: reduceMQ.matches, hidden: doc.hidden };
+  function moving() { return !state.paused && !state.hidden; }
+  var lerp = function (a, b, k) { return a + (b - a) * k; };
+  var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
+
+  // ---------- noise ----------
+  var perm = new Uint8Array(512);
+  (function () {
+    var p = [], s = 1337;
+    for (var i = 0; i < 256; i++) p[i] = i;
+    for (i = 255; i > 0; i--) { s = (s * 16807) % 2147483647; var j = s % (i + 1), t = p[i]; p[i] = p[j]; p[j] = t; }
+    for (i = 0; i < 512; i++) perm[i] = p[i & 255];
+  })();
+  var grads = [];
+  for (var gi = 0; gi < 256; gi++) { var a = gi / 256 * Math.PI * 2; grads.push([Math.cos(a), Math.sin(a)]); }
+  function fade(t) { return t * t * t * (t * (t * 6 - 15) + 10); }
+  // 2D gradient noise, roughly -0.7..0.7
+  function noise(x, y) {
+    var X = Math.floor(x), Y = Math.floor(y), xf = x - X, yf = y - Y;
+    X &= 255; Y &= 255;
+    var g00 = grads[perm[X + perm[Y]]], g10 = grads[perm[X + 1 + perm[Y]]];
+    var g01 = grads[perm[X + perm[Y + 1]]], g11 = grads[perm[X + 1 + perm[Y + 1]]];
+    var n00 = g00[0] * xf + g00[1] * yf, n10 = g10[0] * (xf - 1) + g10[1] * yf;
+    var n01 = g01[0] * xf + g01[1] * (yf - 1), n11 = g11[0] * (xf - 1) + g11[1] * (yf - 1);
+    var u = fade(xf), v = fade(yf);
+    return lerp(lerp(n00, n10, u), lerp(n01, n11, u), v);
+  }
+
+  // ---------- canvas helpers ----------
+  function fit(canvas, maxD, w, h) {
+    var r = w ? null : canvas.getBoundingClientRect();
+    var W = w || r.width, Hh = h || r.height;
+    var d = Math.min(window.devicePixelRatio || 1, maxD || 2);
+    var cw = Math.max(1, Math.round(W * d)), ch = Math.max(1, Math.round(Hh * d));
+    if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+    var ctx = canvas.getContext("2d");
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    return { ctx: ctx, w: W, h: Hh };
+  }
+
+  // Draw contour lines of a scalar field with marching squares.
+  // value(x, y, i, j) gives the height at a grid node.
+  // kind(x, y) sorts a segment: 0 plain, 1 under the pointer (orange).
+  // style(L, kind) returns [r, g, b, alpha, width] for that level and kind.
+  function contours(ctx, W, H, cell, levels, value, opt) {
+    var cols = Math.ceil(W / cell) + 1, rows = Math.ceil(H / cell) + 1;
+    var v = opt.buf && opt.buf.length >= cols * rows ? opt.buf : new Float32Array(cols * rows);
+    opt.buf = v;
+    for (var j = 0; j < rows; j++) for (var i = 0; i < cols; i++) v[j * cols + i] = value(i * cell, j * cell, i, j, cols);
+    var shown = opt.shown == null ? levels.length : opt.shown;
+    for (var L = 0; L < levels.length; L++) {
+      var lv = levels[L];
+      var vis = clamp(shown - L, 0, 1);
+      if (vis <= 0) continue;
+      var paths = [new Path2D(), new Path2D(), new Path2D()], used = [false, false, false];
+      for (j = 0; j < rows - 1; j++) {
+        for (i = 0; i < cols - 1; i++) {
+          var k = j * cols + i;
+          var a0 = v[k], a1 = v[k + 1], a2 = v[k + cols + 1], a3 = v[k + cols];
+          var c = (a0 > lv ? 8 : 0) | (a1 > lv ? 4 : 0) | (a2 > lv ? 2 : 0) | (a3 > lv ? 1 : 0);
+          if (c === 0 || c === 15) continue;
+          var x = i * cell, y = j * cell;
+          var tx = x + cell * (lv - a0) / (a1 - a0), ry = y + cell * (lv - a1) / (a2 - a1);
+          var bx = x + cell * (lv - a3) / (a2 - a3), ly = y + cell * (lv - a0) / (a3 - a0);
+          var segs;
+          switch (c) {
+            case 1: case 14: segs = [x, ly, bx, y + cell]; break;
+            case 2: case 13: segs = [bx, y + cell, x + cell, ry]; break;
+            case 3: case 12: segs = [x, ly, x + cell, ry]; break;
+            case 4: case 11: segs = [tx, y, x + cell, ry]; break;
+            case 5: segs = [x, ly, tx, y, bx, y + cell, x + cell, ry]; break;
+            case 6: case 9: segs = [tx, y, bx, y + cell]; break;
+            case 7: case 8: segs = [x, ly, tx, y]; break;
+            case 10: segs = [x, ly, bx, y + cell, tx, y, x + cell, ry]; break;
+          }
+          for (var s = 0; s < segs.length; s += 4) {
+            var kd = opt.kind ? opt.kind((segs[s] + segs[s + 2]) / 2, (segs[s + 1] + segs[s + 3]) / 2, i, j, cols) : 0;
+            paths[kd].moveTo(segs[s], segs[s + 1]); paths[kd].lineTo(segs[s + 2], segs[s + 3]); used[kd] = true;
+          }
+        }
+      }
+      for (var q = 0; q < 3; q++) {
+        if (!used[q]) continue;
+        var st = opt.style(L, q);
+        if (!st || st[3] <= 0) continue;
+        ctx.lineWidth = st[4];
+        ctx.strokeStyle = "rgba(" + st[0] + "," + st[1] + "," + st[2] + "," + Math.min(1, st[3] * vis).toFixed(3) + ")";
+        ctx.stroke(paths[q]);
+      }
+    }
+  }
+  var WARM = [236, 232, 223], ORANGE = [255, 106, 61];
+  function smooth(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+
+  // A drawing loop capped at a frame rate. When motion stops it draws one still frame.
+  var loops = [];
+  function Loop(fps, draw) { this.fps = fps; this.draw = draw; this.raf = 0; this.last = 0; this.want = true; loops.push(this); }
+  Loop.prototype.start = function () {
+    if (this.raf || !this.want) return;
+    var self = this;
+    function step(now) {
+      self.raf = requestAnimationFrame(step);
+      if (now - self.last < 1000 / self.fps - 2) return;
+      self.last = now; self.draw(now / 1000, false);
+    }
+    this.raf = requestAnimationFrame(step);
+  };
+  Loop.prototype.stop = function () { if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0; };
+  Loop.prototype.still = function () { this.stop(); this.draw(0, true); };
+  Loop.prototype.set = function (want) { this.want = want; if (!want) this.stop(); else if (moving()) this.start(); };
+  var hooks = {};
+  function refresh() {
+    loops.forEach(function (l) { if (moving() && l.want) l.start(); else if (!moving()) l.still(); });
+    if (hooks.motion) hooks.motion(moving());
+  }
+
+  // ---------- one contour map behind the whole page ----------
+  // It is fixed to the window and slides at half the scroll speed, so it reads as one
+  // large map under everything. The pointer raises a hill in it and a tap sends a ripple.
+  var hero = doc.querySelector(".hero"), fieldCanvas = doc.querySelector(".world");
+  var F = { mx: -1e4, my: -1e4, tx: -1e4, ty: -1e4, lift: 0, liftT: 0, ripples: [], t0: performance.now() / 1000, buf: null };
+  var bgLevels = []; for (var hl = 0; hl < 14; hl++) bgLevels.push(-0.52 + hl * 0.08);
+  function drawField(t, still) {
+    if (!fieldCanvas) return;
+    var W = window.innerWidth, H = window.innerHeight;
+    var f = fit(fieldCanvas, 1.5, W, H), ctx = f.ctx;
+    ctx.clearRect(0, 0, W, H);
+    var tt = still ? 0 : t-F.t0;
+    F.mx = lerp(F.mx, F.tx, 0.16); F.my = lerp(F.my, F.ty, 0.16);
+    F.lift = lerp(F.lift, F.liftT, 0.08);
+    var sy = still ? 0 : window.scrollY * 0.5;              // the map slides at half the scroll speed
+    var heroH = hero ? hero.offsetHeight : H;
+    var dim = still ? 1 : lerp(1, 0.62, smooth(window.scrollY / heroH));   // quieter under the text below the hero
+    var now = performance.now() / 1000;
+    F.ripples = F.ripples.filter(function (r) { return now - r.at < 2.4; });
+    var sig = Math.max(110, Math.min(W, H) * 0.17), s2 = 2 * sig * sig;
+    var reveal = still ? 99 : (now - F.t0) * 12;
+    var opt = {
+      buf: F.buf, shown: reveal,
+      style: function (L, kd) {
+        var major = L % 4 === 1;
+        if (kd === 1) return [ORANGE[0], ORANGE[1], ORANGE[2], (major ? 0.7 : 0.32), major ? 1.2 : 1];
+        return [WARM[0], WARM[1], WARM[2], (major ? 0.2 : 0.085) * dim, major ? 1.2 : 1];
+      },
+      kind: fine || F.ripples.length ? function (x, y) {
+        var dx = x - F.mx, dy = y - F.my;
+        if (F.lift > 0.05 && dx * dx + dy * dy < sig * sig * 1.1) return 1;
+        for (var r = 0; r < F.ripples.length; r++) {
+          var R = F.ripples[r], age = now - R.at, d = Math.hypot(x - R.x, y - R.y);
+          if (Math.abs(d - age * 260) < 26) return 1;
+        }
+        return 0;
+      } : null
+    };
+    contours(ctx, W, H, W < 600 ? 12 : 14, bgLevels, function (x, y) {
+      var Y = y + sy;
+      var h = noise(x * 0.0021 + tt * 0.018, Y * 0.0021) * 0.78 + noise(x * 0.0052 - tt * 0.024 + 40, Y * 0.0052 + tt * 0.012) * 0.32;
+      var dx = x - F.mx, dy = y - F.my;
+      h += 0.42 * F.lift * Math.exp(-(dx * dx + dy * dy) / s2);
+      for (var r = 0; r < F.ripples.length; r++) {
+        var R = F.ripples[r], age = now - R.at, d = Math.hypot(x - R.x, y - R.y);
+        h += 0.16 * Math.sin(d * 0.045 - age * 11) * Math.exp(-age * 1.6) * Math.exp(-Math.pow((d - age * 260) / 120, 2));
+      }
+      return h;
+    }, opt);
+    F.buf = opt.buf;
+  }
+  var fieldLoop = fieldCanvas ? new Loop(30, drawField) : null;
+  if (fieldCanvas) {
+    window.addEventListener("pointermove", function (e) {
+      if (e.pointerType !== "mouse") return;
+      F.tx = e.clientX; F.ty = e.clientY;
+      if (F.mx < -1000) { F.mx = F.tx; F.my = F.ty; }
+      F.liftT = e.target.closest && e.target.closest(".project, .header, dialog") ? 0 : 1;   // the hill stays on the open map
+    }, { passive: true });
+    doc.addEventListener("pointerleave", function () { F.liftT = 0; });
+    window.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0 || state.paused) return;
+      if (e.target.closest && e.target.closest(".project, .header, dialog, a, button")) return;
+      F.ripples.push({ x: e.clientX, y: e.clientY, at: performance.now() / 1000 });
+      if (F.ripples.length > 4) F.ripples.shift();
+    }, { passive: true });
+    window.addEventListener("resize", function () { if (!fieldLoop.raf) drawField(0, true); });
+  }
+
+  // ---------- pause button ----------
+  var btn = doc.querySelector(".motion"), btnText = btn.querySelector(".motion-label");
+  function label() {
+    btn.classList.toggle("is-off", state.paused);
+    btnText.textContent = state.paused ? "Motion off" : "Motion on";
+    btn.setAttribute("aria-label",state.paused?"Motion off. Play motion":"Motion on. Pause motion");
+  }
+  btn.addEventListener("click", function () {
+    root.classList.remove("opening"); state.paused = !state.paused; save("bk-motion", state.paused ? "off" : "on");
+    root.classList.toggle("still", state.paused); label(); refresh();
+  });
+  doc.addEventListener("visibilitychange", function () { state.hidden = doc.hidden; refresh(); });
+  if (reduceMQ.addEventListener) reduceMQ.addEventListener("change", function (e) { state.reduced = e.matches; if (e.matches) { state.paused = true; root.classList.add("still"); } label(); refresh(); });
+  root.classList.toggle("still", state.paused);
+  label();
+
+  // ---------- start ----------
+  F.t0 = performance.now() / 1000;
+  if (!moving()) F.t0 -= 100;
+  if (moving() && !location.hash && !scrollY) {
+    root.classList.add("opening");
+    setTimeout(function () {root.classList.remove("opening")}, 1580);
+  }
+  refresh();
+})();

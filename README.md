@@ -1,30 +1,30 @@
 # Portfolio
 
-My personal site: my hackathon wins, the projects I've built, the tools I use and where to find my code.
+My open source contributions, projects, hackathon wins and toolkit.
 
-It is one static page with no framework and no build step: plain HTML, two stylesheets and two small scripts.
+Open `index.html` in a browser to preview the site. All assets are local and there is no build step.
 
 **Live site:** https://barathkumar-17.github.io/portfolio/
 
 ## What's in here
 
 ```
-index.html          the page
-css/style.css       tokens, layout, reveals and the motion states
-css/panels.css      the layer that holds each project card's 3D model
-js/main.js          the contour map background, header, menu, cursor ring and pause button
-js/panels.js        one wireframe model per project card
-assets/             favicon
+index.html          portfolio content, project details and pull request links
+css/style.css       typography, responsive layout and motion
+js/main.js          navigation, project dialogs and deep links
+js/activity.js      GitHub contribution calendar and daily counts
+js/motion.js        interactive contour map and pointer interaction
+assets/             screenshots, fonts, licenses, brand icons and favicon
 ```
 
-## Design notes
+The original contour map shifts with the pointer, scrolls with the page and ripples on click or tap. The motion button pauses the animations and remembers the setting. The page respects the device’s reduced motion preference on first visit.
 
-- Warm near-black with off-white text and one orange accent, over a moving contour map that slides at half the scroll speed.
-- Each project card has its own wireframe model tied to the project, turning slowly on its own: a mountain ridge for CrownZero, a phone with a quiz for Recall, a coin for PayGate, an envelope with a padlock for PQWM, a browser window with a target for Sentri, a scored resume page for ResumeMatch and a budget bar chart for Budget Tracker.
-- The CrownZero ridge sits as a wide strip on top of its card, and the mouse steers its flight left or right.
-- Type: Familjen Grotesk from Google Fonts, under the SIL Open Font License.
-- Every animation stops with Pause motion, and the page shows still frames when the system asks for reduced motion.
+The calendar uses a snapshot of my [public GitHub activity](https://github.com/Barathkumar-17) from July 1 through December 29, 2026. The nine highlighted PRs cover OWASP legacy2mcp, Apache Maven Surefire, Jenkins and sleepytoken.
+
+Recall shows the [Flutter teacher dashboard and class analytics](https://github.com/Hexraei/recall-agentathon/tree/main/frontend_flutter) rendered with the built-in sample data. CrownZero shows the [Proof of learning dashboard](https://github.com/Hexraei/CrownZero/tree/main/ui/dashboard) with bundled training metrics. The 21 wins in 24 games come from a separate simulator evaluation.
 
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+Geist and Geist Mono are distributed under the SIL Open Font License. The GitHub, OWASP, Apache and Jenkins logos come from [Simple Icons](https://simpleicons.org/).
