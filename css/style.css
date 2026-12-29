@@ -207,8 +207,9 @@ h2 {
   font-size: clamp(.95rem, 1.16vw, 1.24rem);
   letter-spacing: -.019em;
 }
-.contributions > a { border-top: 1px solid var(--rule); }
-summary.repo { padding-top: 0; }
+.contributions, .repo > span, .pulls li { min-width: 0; overflow-wrap: anywhere; }
+.contributions > * + * { border-top: 1px solid var(--rule); }
+.contributions > .repo:first-child, .contributions > details:first-child summary { padding-top: 0; }
 .repo .icon:last-child { width: 24px; height: 24px; }
 .plus { position: relative; width: 24px; height: 24px; transition: transform .3s var(--ease); }
 .plus::before, .plus::after {
@@ -485,6 +486,8 @@ footer { background:#0d0e10b8; }
   .repo { grid-template-columns: 28px 1fr 22px; gap: 13px; padding: 22px 0; align-items: start; }
   .repo img, .repo-symbol { width: 27px; height: 27px; }
   .repo .count { display: none; }
+  summary.repo .count { display:block; grid-area:2/2; }
+  summary.repo .plus { grid-area:1/3; }
   .repo strong { font-size: 1.22rem; }
   .repo strong + span { margin-top: 7px; font-size: .92rem; }
   .pulls { margin-left: 0; }

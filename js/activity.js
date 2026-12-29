@@ -1,7 +1,7 @@
-// Daily counts from the public GitHub contribution calendar, July 1 – December 29, 2026.
 (() => {
-  const start = Date.UTC(2026, 6, 1);
-  const counts = [
+  // The local preview and offline fallback use the last bundled public snapshot.
+  let start = Date.UTC(2026, 6, 1);
+  let counts = [
     11, 0, 1, 6, 15, 3, 3, 0, 2, 2, 12, 12, 14, 3, 1, 3, 1, 0, 0, 0, 0, 0, 1, 0, 2, 1, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 0, 0, 1, 33, 12, 0, 0, 2, 3, 7, 4, 4, 5,
     1, 1, 1, 1, 3, 1, 5, 9, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 38, 37, 1, 0, 1, 1, 1, 1, 48, 30, 72, 19,
@@ -13,26 +13,45 @@
   const grid = chart.querySelector(".calendar");
   const months = chart.querySelector(".months");
   const tooltip = chart.querySelector(".tooltip");
-  const total = counts.reduce((sum, count) => sum + count, 0);
-  chart.querySelector("#total").textContent = total.toLocaleString("en-US") + " contributions";
-  const dateFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-  const cells = counts.map((count, i) => {
-    const cell = document.createElement("span");
-    cell.dataset.level = [1, 3, 10, 30].filter(min => count >= min).length;
-    cell.dataset.index = i;
-    cell.style.setProperty("--delay", Math.floor(i / 7) * 13 + "ms");
-    grid.append(cell);
-    const date = new Date(start + i * 86400000);
-    if (date.getUTCDate() === 1) {
-      const month = document.createElement("span");
-      month.textContent = date.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
-      months.append(month);
-    }
-    return cell;
-  });
-  const last = counts.length - 1;
+  const dateFormat = new Intl.DateTimeFormat("en-US", {month:"short", day:"numeric", timeZone:"UTC"});
+  const last = counts.length-1;
   let selected = last;
+  let cells;
   grid.setAttribute("aria-valuemax", last);
+
+  function renderCalendar(first, values) {
+    start = first;
+    counts = values;
+    const end = start+last*86400000;
+    const iso = t => new Date(t).toISOString().slice(0,10);
+    const month = t => new Date(t).toLocaleString("en-US",{month:"short",timeZone:"UTC"});
+    const year = t => new Date(t).getUTCFullYear();
+    const period = year(start)===year(end)
+      ? month(start)+" – "+month(end)+" "+year(end)
+      : month(start)+" ’"+String(year(start)).slice(2)+" – "+month(end)+" ’"+String(year(end)).slice(2);
+    chart.querySelector(".period").textContent = period;
+    chart.querySelector("figcaption a").href =
+      "https://github.com/Barathkumar-17?tab=overview&from="+iso(start)+"&to="+iso(end);
+    const total = counts.reduce((sum,count)=>sum+count,0);
+    chart.querySelector("#total").textContent = total.toLocaleString("en-US")+" contributions";
+    months.replaceChildren();
+    cells = counts.map((count,i) => {
+      const cell = document.createElement("span");
+      cell.dataset.level = [1,3,10,30].filter(min=>count>=min).length;
+      cell.dataset.index = i;
+      const date = new Date(start+i*86400000);
+      if (date.getUTCDate()===1) {
+        const label = document.createElement("span");
+        label.textContent = month(date);
+        months.append(label);
+      }
+      return cell;
+    });
+    grid.replaceChildren(...cells);
+    tooltip.hidden = true;
+    updateValue();
+    chart.hidden = false;
+  }
 
   function updateValue() {
     const date = dateFormat.format(start + selected * 86400000);
@@ -92,6 +111,133 @@
     }
   });
   window.addEventListener("resize", hide);
-  updateValue();
-  chart.hidden = false;
+  renderCalendar(start, counts);
+
+  const section = document.querySelector("#opensource");
+  const list = section.querySelector(".contributions");
+  const headline = document.querySelector('.achievements a[href="#opensource"]');
+  const originals = new Map();
+  const captions = new Map();
+  const labels = new Map([
+    ["owasp/legacy2mcp", "OWASP"], ["apache/maven-surefire", "Apache"],
+    ["jenkinsci/label-linked-jobs-plugin", "Jenkins"], ["erkamyaman/sleepytoken", "sleepytoken"]
+  ]);
+
+  // Keep the editor's shorter descriptions and logos on the existing projects.
+  for (const row of list.children) {
+    const first = row.matches("a") ? row : row.querySelector("a");
+    const key = first.pathname.split("/pull/")[0].slice(1).toLowerCase();
+    originals.set(key, row);
+    for (const link of row.querySelectorAll(".pulls a")) {
+      captions.set(link.href, link.lastChild.textContent);
+    }
+    if (row.matches("a")) captions.set(row.href, row.querySelector("strong + span").textContent);
+  }
+  function element(tag, className, text) {
+    const item = document.createElement(tag);
+    if (className) item.className = className;
+    if (text) item.textContent = text;
+    return item;
+  }
+  function makeRow(key, prs) {
+    const original = originals.get(key);
+    const single = prs.length === 1;
+    const latest = prs[0];
+    const link = element(single ? "a" : "summary", "repo");
+    link.append((original?.querySelector("img, .repo-symbol") ||
+      section.querySelector("figcaption img")).cloneNode(true));
+    if (link.firstChild.tagName === "IMG") link.firstChild.alt = "";
+    const details = element("span");
+    const title = original?.querySelector("strong").textContent || latest.repo;
+    const description = original && captions.has(latest.url)
+      ? original.querySelector("strong + span").textContent : latest.title;
+    details.append(element("strong", "", title), element("span", "", description));
+    link.append(details);
+    if (single) {
+      link.href = latest.url;
+      link.append(element("span", "count", "#"+latest.number),
+        section.querySelector(".all-prs svg").cloneNode(true));
+      return link;
+    }
+    const group = element("details");
+    group.dataset.repo = key;
+    const plus = element("span", "plus");
+    plus.setAttribute("aria-hidden", "true");
+    link.append(element("span", "count", prs.length+" PRs"), plus);
+    const pulls = element("ul", "pulls");
+    for (const pr of prs) {
+      const li = element("li");
+      const a = element("a");
+      a.href = pr.url;
+      a.append(element("span", "", "#"+pr.number), captions.get(pr.url) || pr.title);
+      li.append(a);
+      pulls.append(li);
+    }
+    group.append(link, pulls);
+    return group;
+  }
+  let previousPulls = "";
+  function showPulls(data) {
+    const signature = JSON.stringify(data.pulls);
+    if (signature === previousPulls) return;
+    const groups = new Map();
+    for (const pr of data.pulls) {
+      const key = pr.repo.toLowerCase();
+      const url = "https://github.com/"+pr.repo+"/pull/"+pr.number;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push({...pr, url});
+    }
+    // Put the latest new work first without shuffling the original four rows.
+    const order = [...groups.keys()].sort((a,b) => {
+      const priority = key => captions.has(groups.get(key)[0].url)
+        ? 1 + [...originals.keys()].indexOf(key) : 0;
+      return priority(a)-priority(b);
+    });
+    const rows = order.map(key => makeRow(key, groups.get(key)));
+    const expanded = new Set([...list.querySelectorAll("details[open]")].map(row => row.dataset.repo));
+    for (const row of rows) if (row.dataset.repo && expanded.has(row.dataset.repo)) row.open = true;
+    const names = [...new Set(order.map(key => labels.get(key) || groups.get(key)[0].repo.split("/")[0]))];
+    const count = data.pulls.length;
+    headline.querySelector("strong").textContent = count+" merged PR"+(count===1?"":"s");
+    headline.querySelector("span").textContent = names.length > 4 || names.join(", ").length > 42
+      ? "across "+groups.size+" repositories"
+      : new Intl.ListFormat("en", {style:"short"}).format(names);
+    section.querySelector(".all-prs").href =
+      "https://github.com/search?type=pullrequests&q="+encodeURIComponent(data.search);
+    const focused = list.contains(document.activeElement) ? document.activeElement : null;
+    const previousGroup = focused?.closest("details")?.dataset.repo;
+    list.replaceChildren(...rows);
+    if (focused) {
+      const replacement = [...list.querySelectorAll("a")].find(a=>a.href===focused.href)
+        || rows.find(row => row.dataset.repo===previousGroup)?.querySelector("summary");
+      if (replacement?.matches("a") && replacement.closest("details")) replacement.closest("details").open = true;
+      replacement?.focus({preventScroll:true});
+    }
+    previousPulls = signature;
+  }
+
+  const feed = "https://raw.githubusercontent.com/Barathkumar-17/portfolio/activity-data/activity.json";
+  async function refresh() {
+    if (document.hidden || location.protocol==="file:") return;
+    try {
+      const response = await fetch(feed, {credentials:"omit", referrerPolicy:"no-referrer",
+        signal:AbortSignal.timeout(10000)});
+      if (!response.ok) return;
+      const data = await response.json();
+      if (data.version!==1 || typeof data.search!=="string" || !data.pulls?.length ||
+          !data.pulls.every(p => /^[\w.-]+\/[\w.-]+$/.test(p.repo) &&
+            Number.isSafeInteger(p.number) && p.number>0 && typeof p.title==="string") ||
+          !Number.isFinite(Date.parse(data.start)) || data.counts.length!==182 ||
+          !data.counts.every(n=>Number.isSafeInteger(n) && n>=0)) return;
+      showPulls(data);
+      if (start!==Date.parse(data.start) || counts.some((n,i)=>n!==data.counts[i])) {
+        renderCalendar(Date.parse(data.start),data.counts);
+      }
+    } catch {
+      // Network errors leave the last complete rendering intact.
+    }
+  }
+  refresh();
+  setInterval(refresh, 15*60*1000);
+  document.addEventListener("visibilitychange", refresh);
 })();

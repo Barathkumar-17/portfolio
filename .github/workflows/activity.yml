@@ -1,0 +1,50 @@
+name: Refresh portfolio activity
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/activity.yml
+      - scripts/activity.mjs
+      - scripts/activity.test.mjs
+
+permissions:
+  contents: write
+
+concurrency:
+  group: portfolio-activity
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: node --test scripts/activity.test.mjs
+      - name: Fetch public contributions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/activity.mjs "$RUNNER_TEMP/activity.json"
+      - name: Publish changes on the data branch only
+        run: |
+          if git ls-remote --exit-code --heads origin refs/heads/activity-data; then
+            git fetch --depth=1 origin refs/heads/activity-data
+            git switch -c activity-data FETCH_HEAD
+          else
+            git switch --orphan activity-data
+          fi
+          cp "$RUNNER_TEMP/activity.json" activity.json
+          git add -- activity.json
+          if git diff --cached --quiet; then
+            echo "Already up to date"
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'Refresh public GitHub activity'
+          git push origin HEAD:refs/heads/activity-data
