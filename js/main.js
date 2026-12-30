@@ -9,6 +9,9 @@
     header.classList.toggle("expanded", open);
   }
 
+  window.addEventListener("resize", () => {
+    if (!menu.getClientRects().length) setMenu(false);
+  });
   menu.addEventListener("click", () => {
     const open = !header.classList.contains("expanded");
     setMenu(open);
@@ -34,61 +37,25 @@
 
   function showProject(card) {
     title.textContent = card.querySelector(".project-title").textContent;
-    dialog.querySelector(".lead").textContent = card.querySelector(".summary").textContent;
-    content.replaceChildren();
-    const preview = card.querySelector(".screen");
-    const venue=card.querySelector(".venue");
-    const credit=card.querySelector(".credit");
-    if (venue) {
-      const context=document.createElement("p");
-      context.className="venue";
-      context.textContent=(credit ? "1st place · "+Array.from(card.querySelector("small").childNodes).map(n => n.nodeType === 3 ? n.textContent : " · ").join("")+" · " : "")+venue.textContent;
-      content.append(context);
-    }
-    if (credit) content.append(credit.cloneNode(true));
-    content.append(card.querySelector(".description").cloneNode(true));
-    if (preview) {
-      const caption = document.createElement("p");
-      caption.className = "preview-caption";
-      caption.textContent = card.id === "recall"
-        ? "Flutter app · Sample class data"
-        : "Training dashboard · Earlier run at 6.45 million steps";
-      const gallery = preview.cloneNode(true);
-      gallery.querySelectorAll("img").forEach(image => {
-        image.tabIndex = 0;
-        image.setAttribute("role", "button");
-        image.setAttribute("aria-label", "Zoom " + image.alt);
-        image.setAttribute("aria-pressed", "false");
-        const zoom = () => {
-          const expanded = image.parentElement.classList.toggle("zoomed");
-          gallery.classList.toggle("enlarged", expanded);
-          image.setAttribute("aria-pressed", String(expanded));
-          gallery.scrollTo(0,0);
-          if (expanded) gallery.scrollIntoView({block:"nearest"});
-        };
-        image.addEventListener("click", zoom);
-        image.addEventListener("keydown", e => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            zoom();
-          }
-        });
-      });
-      content.append(caption, gallery);
-    }
-    const demo=content.querySelector(".demo-preview");
-    if(demo)content.append(demo);
+    const description=card.querySelector(".description").cloneNode(true);
+    const evidence=description.querySelector(".evidence");
+    const preview = card.querySelector("summary .screen");
+    if (preview) evidence.append(preview.cloneNode(true));
+    content.replaceChildren(description);
+    dialog.dataset.project = card.id;
     dialog.showModal();
-    dialog.scrollTop = 0;
+    dialog.querySelector(".dialog-body").scrollTop = 0;
     close.focus({ preventScroll: true });
   }
 
   // Native details still provide the project information without scripting.
   document.querySelectorAll(".project summary").forEach(summary => {
     summary.setAttribute("aria-haspopup", "dialog");
+    summary.setAttribute("aria-label", summary.querySelector(".project-title").textContent.trim() + " project details");
+
     summary.addEventListener("click", event => {
       event.preventDefault();
-      showProject(summary.parentElement);
+      openProject(summary.parentElement, event);
     });
   });
   document.querySelectorAll(".achievements a[href='#crownzero'],.achievements a[href='#recall']").forEach(link => {
@@ -96,20 +63,86 @@
     link.addEventListener("click", event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
-      showProject(document.getElementById(link.hash.slice(1)));
+      openProject(document.getElementById(link.hash.slice(1)), event);
     });
   });
-  close.addEventListener("click", () => dialog.close());
-  dialog.addEventListener("click", event => {
-    if (event.target === dialog) dialog.close();
-  });
-  function visitHash() {
-    const target = document.getElementById(location.hash.slice(1));
-    if (target?.classList.contains("project")) showProject(target);
+  let opener, press, returnY, pendingBack = false;
+  function openProject(card, event) {
+    opener = event.currentTarget;
+    returnY = window.scrollY;
+    history.scrollRestoration = "manual";
+    press = event.detail ? { x:event.clientX, y:event.clientY, at:performance.now() } : null;
+    history.pushState({project:card.id,returnY}, "", "#" + card.id);
+    showProject(card);
   }
+
+  // Ignore the second half of a double tap where the trigger used to be.
+  window.addEventListener("click", e => {
+    if (!dialog.open || !press || !e.detail || e.target.closest(".close")) return;
+    if (performance.now()-press.at < 420 && Math.hypot(e.clientX-press.x,e.clientY-press.y) < 24) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+    press = null;
+  },true);
+
+  function finishClose() {
+    if (!dialog.open) return;
+    dialog.close();
+    if (returnY != null) window.scrollTo({top:returnY,behavior:"instant"});
+    returnY = null;
+    const trigger = opener;
+    opener = press = null;
+    if (!trigger?.isConnected) return;
+    trigger.focus({preventScroll:true});
+    const r = trigger.getBoundingClientRect();
+    if (r.bottom < header.offsetHeight || r.top >= innerHeight)
+      trigger.scrollIntoView({block:"center",behavior:"instant"});
+  }
+
+  function dismiss() {
+    if (pendingBack) return;
+    if (history.state?.project) {
+      pendingBack = true;
+      history.back();
+    } else {
+      history.replaceState(null, "", location.pathname + location.search + "#work");
+      finishClose();
+    }
+  }
+  close.addEventListener("click", dismiss);
+  dialog.addEventListener("cancel", e => { e.preventDefault(); dismiss(); });
+  dialog.addEventListener("click", e => {
+    const r = dialog.getBoundingClientRect();
+    if (e.target===dialog && (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom)) dismiss();
+  });
+  dialog.addEventListener("keydown", e => {
+    if (e.key !== "Tab") return;
+    const list = [...dialog.querySelectorAll("button,a[href],[tabindex='0']")].filter(el=>el.getClientRects().length);
+    if (document.activeElement === (e.shiftKey ? list[0] : list.at(-1))) {
+      e.preventDefault();
+      (e.shiftKey ? list.at(-1) : list[0]).focus();
+    }
+  });
+
+  function visitHash() {
+    pendingBack = false;
+    const target = document.getElementById(location.hash.slice(1));
+    if (target?.classList.contains("project")) {
+      if (dialog.open && opener?.closest(".project")===target) return;
+      returnY = history.state?.returnY;
+      opener = target.querySelector("summary");
+      showProject(target);
+    } else if (dialog.open) {
+      finishClose();
+      requestAnimationFrame(()=>{ if(!dialog.open)history.scrollRestoration="auto" });
+    }
+  }
+  window.addEventListener("popstate", visitHash);
   window.addEventListener("hashchange", visitHash);
   visitHash();
 
+  document.querySelectorAll(".project").forEach((el,i)=>el.style.setProperty("--order",i<2?i:(i-2)%3));
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
@@ -120,7 +153,7 @@
       observer.unobserve(entry.target);
     }
   });
-  document.querySelectorAll("section h2, .project, .contributions, .activity, #toolkit dl").forEach(el => observer.observe(el));
+  document.querySelectorAll("section h2, .project, .contributions, .activity, #toolkit dl, .end").forEach(el => observer.observe(el));
 
   const progress = document.querySelector(".progress");
   const sections = links.map(link => document.getElementById(link.hash.slice(1)));
@@ -144,4 +177,25 @@
   window.addEventListener("resize", highlightSection);
   document.addEventListener("toggle", highlightSection, true);
   highlightSection();
+})();
+
+(() => {
+  for(const art of document.querySelectorAll(".product")){
+    const reset=()=>art.removeAttribute("style");
+    const tilt=e=>{
+      if(document.documentElement.classList.contains("still"))return;
+      const r=art.getBoundingClientRect(),x=2*(e.clientX-r.left)/r.width-1,y=2*(e.clientY-r.top)/r.height-1;
+      art.style.setProperty("--yaw",x*4+"deg");
+      art.style.setProperty("--pitch",-y*2+"deg");
+      art.style.setProperty("--shift",x*r.width*.012+"px");
+      art.style.setProperty("--lift",y*r.width*.008+"px");
+      art.style.setProperty("--back",-x*r.width*.007+"px");
+    };
+    art.addEventListener("pointermove",tilt);
+    art.addEventListener("pointerdown",tilt);
+    art.addEventListener("pointerup",e=>{if(e.pointerType!=="mouse")reset()});
+    art.addEventListener("pointercancel",reset);
+    art.addEventListener("pointerleave",reset);
+    document.querySelector(".motion").addEventListener("click",reset);
+  }
 })();

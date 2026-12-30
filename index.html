@@ -79,119 +79,165 @@
       <div class="gallery" id="wins">
         <details class="project" id="crownzero">
           <summary>
+            <span class="product battle">
+<span class="arena" aria-hidden="true"><img src="assets/units-0090.png" alt=""></span>
+<span class="byline"><span class="prize"><svg class="icon" aria-hidden="true"><use href="#trophy"/></svg>1st place <span>·</span> Clash of Commits</span><b>Crown<span>Zero</span></b><span class="dek">A Clash Royale agent that<br>plays on an Android phone.</span></span>
+<span class="zone" aria-hidden="true"><i style="--strength:0.08"></i><i style="--strength:0.2"></i><i style="--strength:0.38"></i><i style="--strength:0.22"></i><i style="--strength:0.1"></i><i style="--strength:0.16"></i><i style="--strength:0.5"></i><i style="--strength:1"></i><i style="--strength:0.58"></i><i style="--strength:0.23"></i><i style="--strength:0.13"></i><i style="--strength:0.24"></i><i style="--strength:0.42"></i><i style="--strength:0.28"></i><i style="--strength:0.09"></i></span>
+<svg class="arc" viewBox="0 0 1000 522" aria-hidden="true"><path d="M841 130 Q793 154 813 267" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="9 9"/><path d="M799 252L814 269L824 248" stroke="#fff" fill="none" stroke-width="5"/></svg>
+<span class="pick" aria-hidden="true"><span class="picture"><img src="assets/scene-source.png" alt=""></span><span class="elixir">3</span></span>
+<span class="move">Deploy Archers</span>
+<span class="screenreader">Example move on the arena from the team's test data.</span></span>
             <span class="screen training">
               <span class="event-caption"><svg class="icon" aria-hidden="true"><use href="#trophy"/></svg>1st place<small>Clash of Commits<br>The Raid · AI/ML</small></span>
               <span class="dashboard"><img src="assets/crownzero.png" alt="CrownZero dashboard comparing training runs at 6.45 million steps."></span>
             </span>
             <span class="project-title">CrownZero</span>
-            <span class="summary">An AI agent that plays Clash Royale on an Android phone over USB.</span>
-            <span class="credit">I built the data contracts, validators and watchdogs, and labelled game actions.</span>
+            <span class="summary">A Clash Royale agent reads the screen twice a second and plays on an Android phone over USB.</span>
+            <span class="credit">I labelled actions and built the checks that keep the model and phone in sync.</span>
+            <span class="metric"><b>21 wins in 24 games</b> against scripted bots in the Rust simulator.</span>
             <span class="venue">VIT Chennai · Dec 2026</span>
-            <span class="view-detail">View project <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
+            <span class="view-detail" aria-hidden="true"><span class="plus"></span></span>
           </summary>
           <div class="description">
-            <p>Team Olympus trained the 1.74M-parameter model from scratch with behaviour cloning and 7.93 million reinforcement learning steps. It won 21 of 24 games against scripted bots in a Rust simulator, and 20 of 24 in a CPU rerun.</p>
-            <p class="stack">Python, PyTorch, PPO, Rust, ADB</p>
-            <div class="links">
+<p class="case-context">1st place · Clash of Commits · VIT Chennai, Dec 2026</p><h3 class="case-question">Keeping a live match in sync</h3>
+<p class="case-intro">I labelled game actions and built the <strong>validators and watchdogs</strong> connecting vision, the policy and Android controls.</p>
+<aside class="evidence"><p class="fact"><b>21 / 24</b>wins against scripted bots in the Rust simulator</p><p class="preview-caption">Training dashboard · Earlier run at 6.45M steps</p></aside>
+<div class="case-text"><h3>When the screen changes</h3><p>The model can wait or play one of four cards across 96 zones. Before sending a tap over USB, the controller checks the latest frame. My validators reject malformed messages, and watchdogs restart stalled processes.</p><h3>What the team measured</h3><p>Team Olympus trained a 1.74M-parameter policy from scratch. The untrained model lost every game. After 7.93 million reinforcement learning steps, the policy won <strong>87.5% of games</strong>. A CPU rerun produced 20 wins in 24 games.</p></div>
+<p class="stack">Python, PyTorch, PPO, Rust, ADB</p>
+<div class="links">
+              <a href="https://github.com/Hexraei/CrownZero/blob/main/contracts/validators.py">Validator code <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
               <a href="https://github.com/Hexraei/CrownZero">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
             </div>
-          </div>
-        </details>
+</div>
+</details>
         <details class="project" id="recall">
           <summary>
+            <span class="product memory">
+<span class="byline"><span class="prize"><svg class="icon" aria-hidden="true"><use href="#trophy"/></svg>1st place <span>·</span> Agent-A-Thon</span><b>Recall</b><span class="dek">A quiz that catches<br>the mistakes you<br>keep making.</span></span>
+<span class="sheets" aria-hidden="true"></span>
+<span class="sheet"><span class="running">Quiz review</span>
+<strong>Two keys hash to one<br>slot. What happened?</strong>
+<span class="marking"><span><span>Quiz 1</span><b>Overflow</b><i>×</i></span><span><span>Quiz 2</span><b>Overflow</b><i>×</i></span></span>
+<span class="lesson"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m4 12 5 5 11-11"/></svg>A collision</span></span>
+<span class="note"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 5v6h6M12 7v6l3 2"/></svg>Repeated mistake</span>
+</span>
             <span class="screen event-screen">
               <span class="event-caption"><svg class="icon" aria-hidden="true"><use href="#trophy"/></svg>1st place<small>Agent-A-Thon<br>CEG ASTRA</small></span>
               <span class="handset secondary"><img src="assets/analytics.png" alt="Recall class analytics and quiz trends."></span>
               <span class="handset"><img src="assets/recall.png" alt="Recall teacher dashboard with quiz hosting and review tools."></span>
             </span>
             <span class="project-title">Recall</span>
-            <span class="summary">A diagnostic quiz that spots repeated mistakes across attempts.</span>
-            <span class="credit">I built the Flutter app’s teacher and student dashboards, quiz screens and analytics.</span>
+            <span class="summary">Teachers can trace a repeated misconception back to the exact quiz answers.</span>
+            <span class="credit">I built the Flutter flow from class trends to individual answers.</span>
+            <span class="metric"><b>31 students</b> took the quiz. Follow-up attempts were simulated.</span>
             <span class="venue">Anna University · Sep 2026</span>
-            <span class="view-detail">View project <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
+            <span class="view-detail" aria-hidden="true"><span class="plus"></span></span>
           </summary>
           <div class="description">
-            <p>Recall compares each student’s answers with their earlier attempts. When a mistake comes back, it shows the original answer. Our team, Mavericks, ran the 20-question quiz with 31 students at Agent-A-Thon.</p>
-            <p class="stack">Flutter, Python, FastAPI, Pydantic, SQLite, sqlite-vec, fastembed</p>
-            <div class="links">
+<p class="case-context">1st place · Agent-A-Thon · Anna University, Sep 2026</p><h3 class="case-question">Tracing a misconception across quizzes</h3>
+<p class="case-intro">I built the <strong>Flutter quiz and teacher review screens</strong>. A teacher can open a topic from the class dashboard and compare the answers behind a flag.</p>
+<aside class="evidence"><p class="fact"><b>31</b>students took one 20-question quiz each</p><p class="preview-caption">Flutter · Teacher dashboard and class analytics</p></aside>
+<div class="case-text"><h3>Why the answer matters</h3><p>Two keys land in one slot. A student calls it “overflow” instead of “collision.” When that misconception appears again, Recall shows both answers so the teacher can decide what feedback to share.</p><h3>How we tested repeat mistakes</h3><p>Team Mavericks had one sitting per student. We replayed real answers as <strong>simulated histories three weeks apart</strong>. We could verify the flags, but the demo couldn’t measure long-term learning.</p></div>
+<p class="stack">Flutter, FastAPI, SQLite, fastembed</p>
+<div class="links">
+              <a href="https://github.com/Hexraei/recall-agentathon/tree/main/frontend_flutter/lib/screens">Flutter screens <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
               <a href="https://github.com/Hexraei/recall-agentathon">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
             </div>
-          </div>
-        </details>
+</div>
+</details>
         <details class="project" id="pqwm">
           <summary>
             <span class="project-title">PQWM</span>
             <span class="summary">Post-quantum document sharing with leak tracing.</span>
             <span class="venue">Smart India Hackathon 2026 · Submission</span>
-            <span class="view-detail">View project <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
+            <span class="view-detail" aria-hidden="true"><span class="plus"></span></span>
           </summary>
           <div class="description">
-            <p>Each copy carries an invisible mark that traces a leak to its recipient. Each recipient gets a separate key envelope, and two of the three ledger nodes must agree on each record.</p>
-            <p class="stack">Python, liboqs, Streamlit, Docker</p>
-            <div class="links">
+<p class="case-context">Smart India Hackathon 2026 · Submission</p><h3 class="case-question">Tracing a leaked PDF</h3>
+<p class="case-intro">I built a check that distinguishes <strong>a mark copied from another document</strong> from one issued with the page under review.</p>
+<aside class="evidence"><p class="fact"><b>5 PDFs</b>tested under each condition</p><p class="preview-caption">Correctly traced copies</p><figure class="benchmark"><div>Re-saved PDF<b>5 / 5</b><meter min="0" max="5" value="5" aria-label="Re-saved PDF"></meter></div><div>Header crop<b>4 / 5</b><meter min="0" max="5" value="4" aria-label="Header crop"></meter></div><div>Small centre crop (5%)<b>3 / 5</b><meter min="0" max="5" value="3" aria-label="Small centre crop (5%)"></meter></div><div>45° rotation<b>0 / 5</b><meter min="0" max="5" value="0" aria-label="45° rotation"></meter></div></figure></aside>
+<div class="case-text"><h3>What identifies a copy</h3><p>Each opening adds an invisible mark. The trace tool looks up its signed record. That ties the recovered mark to an issued copy, without establishing who shared it.</p><h3>Where it breaks</h3><p>I compared benchmark runs row by row. Re-saving preserved all five matches. Rotating the pages by 45° lost every match.</p></div>
+<p class="stack">Python, liboqs, Streamlit, Docker</p>
+<div class="links">
+              <a href="https://github.com/Barathkumar-17/pqwm/commit/b44f9cc194f903d6e0c4e687ff2f5663dfcd2cf8">Attribution code <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
               <a href="https://github.com/Barathkumar-17/pqwm">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
             </div>
-          </div>
-        </details>
+</div>
+</details>
         <details class="project" id="paygate">
           <summary>
             <span class="project-title">PayGate</span>
             <span class="summary">Checks payments before an AI agent can spend money.</span>
             <span class="venue">NovaStark Hacks 2026 · Grand Finale finalist</span>
-            <span class="view-detail">View project <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
+            <span class="view-detail" aria-hidden="true"><span class="plus"></span></span>
           </summary>
           <div class="description">
-            <p>PayGate checks policy before each call and asks a person to approve larger amounts. Each request runs at most once and gets a signed receipt. The agent only holds a scoped key. All 191 tests pass.</p>
-            <span class="demo-preview"><img loading="lazy" src="assets/paygate.png" alt="PayGate console"></span>
-            <p class="stack">Python, FastAPI, SQLite, Docker</p>
-            <div class="links">
+<p class="case-context">NovaStark Hacks 2026 · Grand Finale finalist</p><h3 class="case-question">One payment, even after a retry</h3>
+<p class="case-intro">I built the <strong>operator console</strong> for reviewing agent requests, checking policy decisions and inspecting signed receipts.</p>
+<aside class="evidence"><p class="fact"><b>191</b>passing tests reported in the repository</p><p class="preview-caption">One action ID, three requests</p><dl class="breakdown"><div><dt>First request</dt><dd>Policy check</dd></div><div><dt>Same amount and details</dt><dd>Original response</dd></div><div><dt>Changed amount</dt><dd>409 conflict</dd></div></dl></aside>
+<div class="case-text"><h3>If the response gets lost</h3><p>PayGate remembers the action ID. Retrying the same payment returns the first response. Changing the amount under that ID triggers a conflict before another transfer can run.</p><h3>Who can spend</h3><p>Only the executor holds the payment credential. The agent gets a scoped key, and policy can require a person to approve a transfer. The demo uses a mock service.</p></div>
+<p class="stack">Python, FastAPI, SQLite, Docker</p>
+<div class="links">
+              <a href="https://github.com/Barathkumar-17/PayGate/commit/bcc6b2c2433f9ff44d38434a343ee449c763c198">Console code <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
               <a href="https://github.com/Barathkumar-17/PayGate">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
-              <a href="https://paygate-vo6w.onrender.com/ui">Live demo <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+
             </div>
-          </div>
-        </details>
+</div>
+</details>
         <details class="project" id="sentri">
           <summary>
             <span class="project-title">Sentri</span>
             <span class="summary">Tests web apps and tracks recurring bugs.</span>
-            <span class="view-detail">View project <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
+            <span class="view-detail" aria-hidden="true"><span class="plus"></span></span>
           </summary>
           <div class="description">
-            <p>The model plans the tests and code checks each result against measured evidence. Later runs revisit confirmed bugs to catch regressions.</p>
-            <p class="stack">Python, FastAPI, React, TypeScript, Playwright</p>
-            <div class="links">
+<p class="case-context">Team project · Browser testing</p><h3 class="case-question">One signup created two accounts</h3>
+<p class="case-intro">I changed the dashboard to <strong>separate consistent failures from flaky ones</strong>, matching the exported report.</p>
+<aside class="evidence"><p class="fact"><b>3 / 3</b>replays produced a duplicate signup</p><p class="preview-caption">Demo app · 19 applicable checks</p><dl class="breakdown"><div><dt>Passed</dt><dd>11</dd></div><div><dt>Consistent failures</dt><dd>7</dd></div><div><dt>Flaky</dt><dd>1</dd></div></dl></aside>
+<div class="case-text"><h3>How we confirmed it</h3><p>A successful response hid the duplicate. Playwright counted records in the list after submission and found two where the demo app should have created one.</p><h3>What gets flagged</h3><p>A model proposes the test. Code checks the outcome. One or two failures in three runs get a flaky label. Confirmed findings can be replayed on later builds.</p></div>
+<p class="stack">Python, FastAPI, React, TypeScript, Playwright</p>
+<div class="links">
+              <a href="https://github.com/Barathkumar-17/SENTRI/commit/a57b20cb2f05b0f3be54bf4ea932b91a4113abb4">Report fix <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
               <a href="https://github.com/Barathkumar-17/SENTRI">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
             </div>
-          </div>
-        </details>
+</div>
+</details>
         <details class="project" id="resumematch">
           <summary>
             <span class="project-title">ResumeMatch</span>
             <span class="summary">Scores a résumé and finds the jobs it already fits.</span>
-            <span class="view-detail">View project <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
+            <span class="view-detail" aria-hidden="true"><span class="plus"></span></span>
           </summary>
           <div class="description">
-            <p>Every point in the score comes with the rule behind it. A match shows the share of required skills already on the résumé and what to learn next.</p>
-            <p class="stack">Java 17, Servlets, JSP, JDBC, MySQL, Tomcat</p>
-            <div class="links">
+<p class="case-context">Java web app · Sample résumé</p><h3 class="case-question">Why 78 points and an 80% match?</h3>
+<p class="case-intro">I added tests for <strong>score caps, skill matching and ranking ties</strong>. The score page now reads the saved result so one submission stays consistent across views.</p>
+<aside class="evidence"><p class="fact"><b>4 of 5</b>required skills found for the Java internship</p><p class="preview-caption">How the sample compares</p><dl class="breakdown"><div><dt>Résumé quality</dt><dd>78 / 100</dd></div><div><dt>Required skills</dt><dd>80%</dd></div><div><dt>Including preferred skills</dt><dd>67%</dd></div></dl></aside>
+<div class="case-text"><h3>Two different calculations</h3><p>Five résumé rules contribute 32, 16, 13, 7 and 10 points. Job fit depends on the role’s required skills, so it can change while the résumé score stays at 78.</p><h3>What the applicant can act on</h3><p>The sample Java internship calls for five skills and prefers a sixth. The gap report identifies <strong>Spring Boot and REST API</strong> as the missing skills.</p></div>
+<p class="stack">Java 17, Servlets, JSP, JDBC, MySQL, Tomcat</p>
+<div class="links">
+              <a href="https://github.com/Barathkumar-17/ResumeMatch/commit/ea683f1e1d39af7b37e4c4851899e0a7d5e8ad92">Scoring tests <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
               <a href="https://github.com/Barathkumar-17/ResumeMatch">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
             </div>
-          </div>
-        </details>
+</div>
+</details>
         <details class="project" id="budget">
           <summary>
             <span class="project-title">Budget Tracker</span>
             <span class="summary">Personal budgeting with category limits and savings goals.</span>
-            <span class="view-detail">View project <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
+            <span class="view-detail" aria-hidden="true"><span class="plus"></span></span>
           </summary>
           <div class="description">
-            <p>Budget Tracker flags expenses that cross a monthly cap or push the balance below a safety line. It applies recurring bills once a month and keeps amounts in whole paise.</p>
-            <p class="stack">Flutter, FastAPI, SQLite, Docker</p>
-            <div class="links">
+<p class="case-context">Personal finance · Guided demo</p><h3 class="case-question">When an expense crosses a limit</h3>
+<p class="case-intro">I built <strong>account access and per-user records</strong>, packaged the app in Docker and added a review account that survives restarts.</p>
+<aside class="evidence"><p class="fact"><b>₹540</b>over the food budget after a purchase</p><p class="preview-caption">Food budget · Worked example</p><dl class="breakdown"><div><dt>Already over budget</dt><dd>₹40</dd></div><div><dt>New expense</dt><dd>+ ₹500</dd></div><div><dt>Total over budget</dt><dd>₹540</dd></div></dl></aside>
+<div class="case-text"><h3>Two checks on every expense</h3><p>A purchase can exceed a category limit even when there’s money left in the account. The app checks both the monthly cap and a separate minimum balance.</p><h3>Keeping totals accurate</h3><p>Recurring rent applies once per month, even if the user repeats the action. Amounts are stored in whole paise so ₹12.50 stays exactly 1,250 paise.</p></div>
+<p class="stack">Flutter, FastAPI, SQLite, Docker</p>
+<div class="links">
+              <a href="https://github.com/Barathkumar-17/Budget-Tracker/commit/34bb850f6ea106c4c718e724c9a2533d43414e3a">Account code <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
               <a href="https://github.com/Barathkumar-17/Budget-Tracker">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
             </div>
-          </div>
-        </details>
+</div>
+</details>
       </div>
     </section>
     <section class="wrap split section" id="opensource" aria-labelledby="opensource-h">
@@ -254,23 +300,29 @@
         <div><dt>Tools</dt><dd>Docker, Git, Linux, Claude Code</dd></div>
       </dl>
     </section>
+
+  <section class="sec sec--end" id="contact" aria-labelledby="contact-h">
+    <div class="wrap">
+      <div class="end card rv">
+        <canvas class="glyph glyph--end" data-seed="71" aria-hidden="true"></canvas>
+        <div class="end__body">
+          <h2 class="end__h" id="contact-h"><span class="ln"><span>Find me on GitHub</span></span></h2>
+
+          <p class="end__acts"><a class="btn btn--solid" href="https://github.com/Barathkumar-17" rel="noopener">My GitHub profile</a><a class="lnk" href="#top">Back to top</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
   </main>
   <dialog id="project-info" aria-labelledby="project-title">
     <div class="dialog-shell">
-      <button class="close" type="button" aria-label="Close project"><span class="plus" aria-hidden="true"></span></button>
-      <h2 id="project-title"></h2>
-      <p class="lead"></p>
-      <div class="project-info"></div>
+      <div class="dialog-heading"><button class="close" type="button" aria-label="Close project"><span class="plus" aria-hidden="true"></span></button>
+      <h2 id="project-title"></h2></div>
+      <div class="dialog-body">
+
+      <div class="project-info"></div></div>
     </div>
   </dialog>
-  <footer id="contact">
-    <div class="wrap">
-      <a class="signoff" href="https://github.com/Barathkumar-17">Find me on <em>GitHub</em> <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
-      <div class="colophon">
-        <span>© 2026 Barathkumar M P</span>
-        <a href="#top">Back to top <svg class="icon up" aria-hidden="true"><use href="#arrow"/></svg></a>
-      </div>
-    </div>
-  </footer>
+<footer class="foot"><div class="wrap">Barathkumar M P, 2026</div></footer>
 </body>
 </html>
