@@ -36,6 +36,7 @@
   const close = dialog.querySelector(".close");
 
   function showProject(card) {
+    stopExit();
     title.textContent = card.querySelector(".project-title").textContent;
     const description=card.querySelector(".description").cloneNode(true);
     content.replaceChildren(description);
@@ -64,6 +65,7 @@
     });
   });
   let opener, press, returnY, pendingBack = false;
+  let exitTimer;
   function openProject(card, event) {
     opener = event.currentTarget;
     returnY = window.scrollY;
@@ -83,9 +85,19 @@
     press = null;
   },true);
 
+  function stopExit() {
+    clearTimeout(exitTimer);
+    exitTimer = undefined;
+    dialog.classList.remove("is-closing");
+    dialog.style.removeProperty("--exit-transform");
+    dialog.style.removeProperty("--exit-opacity");
+  }
+
   function finishClose() {
+    stopExit();
     if (!dialog.open) return;
     dialog.close();
+    history.scrollRestoration = "auto";
     if (returnY != null) window.scrollTo({top:returnY,behavior:"instant"});
     returnY = null;
     const trigger = opener;
@@ -97,14 +109,33 @@
       trigger.scrollIntoView({block:"center",behavior:"instant"});
   }
 
+  function closeProject() {
+    if (!dialog.open || exitTimer !== undefined) return;
+    if (!document.documentElement.classList.contains("moving") ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      finishClose();
+      return;
+    }
+
+    const pose = getComputedStyle(dialog);
+    dialog.style.setProperty("--exit-transform", pose.transform);
+    dialog.style.setProperty("--exit-opacity", pose.opacity);
+    dialog.classList.add("is-closing");
+    exitTimer = setTimeout(finishClose, 390);
+  }
+
+  dialog.addEventListener("animationend", event => {
+    if (event.target === dialog && event.animationName === "project-exit") finishClose();
+  });
+
   function dismiss() {
-    if (pendingBack) return;
+    if (pendingBack || exitTimer !== undefined) return;
     if (history.state?.project) {
       pendingBack = true;
       history.back();
     } else {
       history.replaceState(null, "", location.pathname + location.search + "#work");
-      finishClose();
+      closeProject();
     }
   }
   close.addEventListener("click", dismiss);
@@ -126,13 +157,13 @@
     pendingBack = false;
     const target = document.getElementById(location.hash.slice(1));
     if (target?.classList.contains("project")) {
+      stopExit();
       if (dialog.open && opener?.closest(".project")===target) return;
       returnY = history.state?.returnY;
       opener = target.querySelector("summary");
       showProject(target);
     } else if (dialog.open) {
-      finishClose();
-      requestAnimationFrame(()=>{ if(!dialog.open)history.scrollRestoration="auto" });
+      closeProject();
     }
   }
   window.addEventListener("popstate", visitHash);
@@ -170,29 +201,56 @@
     current = active;
   }
 
-  window.addEventListener("scroll", highlightSection, { passive: true });
+  let sectionFrame = 0;
+  window.addEventListener("scroll", () => {
+    if (sectionFrame) return;
+    sectionFrame = requestAnimationFrame(() => {
+      sectionFrame = 0;
+      highlightSection();
+    });
+  }, { passive: true });
   window.addEventListener("resize", highlightSection);
   document.addEventListener("toggle", highlightSection, true);
   highlightSection();
 })();
 
 (() => {
-  for(const art of document.querySelectorAll(".product")){
-    const reset=()=>art.removeAttribute("style");
-    const tilt=e=>{
-      if(document.documentElement.classList.contains("still"))return;
-      const r=art.getBoundingClientRect(),x=2*(e.clientX-r.left)/r.width-1,y=2*(e.clientY-r.top)/r.height-1;
-      art.style.setProperty("--yaw",x*4+"deg");
-      art.style.setProperty("--pitch",-y*2+"deg");
-      art.style.setProperty("--shift",x*r.width*.012+"px");
-      art.style.setProperty("--lift",y*r.width*.008+"px");
-      art.style.setProperty("--back",-x*r.width*.007+"px");
-    };
-    art.addEventListener("pointermove",tilt);
-    art.addEventListener("pointerdown",tilt);
-    art.addEventListener("pointerup",e=>{if(e.pointerType!=="mouse")reset()});
-    art.addEventListener("pointercancel",reset);
-    art.addEventListener("pointerleave",reset);
-    document.querySelector(".motion").addEventListener("click",reset);
+  for (const art of document.querySelectorAll(".project summary .product")) {
+    const trigger = art.closest("summary");
+    let frame = 0;
+    let pointer;
+
+    function reset() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      art.removeAttribute("style");
+    }
+
+    function track(event) {
+      if (!document.documentElement.classList.contains("moving")) return;
+      pointer = event;
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (!document.documentElement.classList.contains("moving")) return;
+        const rect = trigger.getBoundingClientRect();
+        const x = Math.max(-1, Math.min(1, 2 * (pointer.clientX - rect.left) / rect.width - 1));
+        const y = Math.max(-1, Math.min(1, 2 * (pointer.clientY - rect.top) / rect.height - 1));
+        art.style.setProperty("--yaw", x * 6 + "deg");
+        art.style.setProperty("--pitch", -y * 3 + "deg");
+        art.style.setProperty("--shift", x * rect.width * .017 + "px");
+        art.style.setProperty("--lift", y * rect.width * .01 + "px");
+        art.style.setProperty("--back", -x * rect.width * .009 + "px");
+      });
+    }
+
+    trigger.addEventListener("pointermove", track, {passive: true});
+    trigger.addEventListener("pointerdown", track, {passive: true});
+    trigger.addEventListener("pointerup", event => {
+      if (event.pointerType !== "mouse") reset();
+    });
+    trigger.addEventListener("pointercancel", reset);
+    trigger.addEventListener("pointerleave", reset);
+    document.querySelector(".motion").addEventListener("click", reset);
   }
 })();

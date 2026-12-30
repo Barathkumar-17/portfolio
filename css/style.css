@@ -233,7 +233,7 @@ details[open] .plus { color: var(--accent); }
   letter-spacing: -.015em;
 }
 .pulls a span { color: #ff9467; font: .85rem var(--mono); }
-.pulls a::after { content: "↗"; margin-left: auto; }
+.pulls a::after { content: "â†—"; margin-left: auto; }
 
 /* Work */
 #work h2 { margin-bottom: clamp(38px, 4vw, 70px); }
@@ -664,10 +664,10 @@ html.moving .intro { translate: calc(var(--px, 0) * -10px) calc(var(--py, 0) * -
 .move{left:auto;right:3%;top:72%}
 .marking b{background-size:100% 100%;background-repeat:no-repeat}
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- .moving .battle:hover .arc path:first-child{animation:trace-route 1.15s ease-out 1}
- .moving .battle:hover .zone i:nth-child(8){animation:locate .7s ease-out 1}
- .moving .memory:hover .marking b{animation:recognise .48s ease-out 1}
- .moving .memory:hover .marking>span+span b{animation-delay:.15s;animation-fill-mode:backwards}
+ .moving #crownzero summary:hover .battle .arc path:first-child{animation:trace-route 1.15s ease-out 1}
+ .moving #crownzero summary:hover .battle .zone i:nth-child(8){animation:locate .7s ease-out 1}
+ .moving #recall summary:hover .memory .marking b{animation:recognise .48s ease-out 1}
+ .moving #recall summary:hover .memory .marking>span+span b{animation-delay:.15s;animation-fill-mode:backwards}
  @keyframes trace-route{from{stroke-dashoffset:72}to{stroke-dashoffset:0}}
  @keyframes locate{40%{box-shadow:0 0 4cqw 1cqw #fff9a2;scale:1.14}}
  @keyframes recognise{from{background-size:0 100%}to{background-size:100% 100%}}
@@ -1184,3 +1184,174 @@ html:has(.header.expanded){overflow:hidden}
   .gallery .project:nth-child(n+3) .venue { grid-area: 4 / 1 / 5 / -1; }
 }
 .combined-case .result-table dd { flex: none; white-space: nowrap; }
+/* Keep motion close to the point of interaction and avoid filtering the moving canvas. */
+.header.scrolled, .header.expanded {
+  background: #0e0f11f7;
+  backdrop-filter: none;
+}
+dialog::backdrop {
+  background: #08090bdd;
+  backdrop-filter: none;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .moving dialog[open] { animation: dialog-enter 230ms cubic-bezier(.2,.7,.25,1) both; }
+  .moving dialog[open]::backdrop { animation: fade 190ms ease-out; }
+  .moving .project.visible, .moving .end.visible {
+    animation: reveal-short 360ms var(--ease) both;
+  }
+  .moving h2.visible { animation: reveal-short 380ms var(--ease) both; }
+  @keyframes dialog-enter {
+    from { transform: translateY(8px); opacity: .65; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes reveal-short {
+    from { transform: translateY(8px); opacity: .78; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+}
+.still dialog[open], .still dialog[open]::backdrop { animation: none; }
+/* Keep enter and exit motion deliberate and give the controls time to turn. */
+@media (prefers-reduced-motion:no-preference) {
+  .moving dialog[open] { animation: project-enter 480ms cubic-bezier(.27,.55,.25,1) both; }
+  .moving dialog[open]::backdrop { animation: fade 360ms ease-out both; }
+  .moving dialog[open].is-closing { animation: project-exit 310ms cubic-bezier(.4,0,.35,1) both; }
+  .moving dialog[open].is-closing::backdrop { animation: fade 310ms ease-in-out reverse both; }
+  .moving dialog.is-closing .dialog-shell { pointer-events: none; }
+  .moving .view-detail .plus, .moving .close .plus, .moving .plus::after {
+    transition: transform 460ms cubic-bezier(.38,.05,.25,1);
+  }
+  .moving .gallery .view-detail {
+    transition: color 240ms, background 330ms, border-color 330ms, scale 360ms var(--ease);
+  }
+  .moving .project.visible, .moving .end.visible, .moving h2.visible {
+    animation-duration: 560ms;
+  }
+  @keyframes project-enter {
+    from { transform: translateY(16px) scale(.987); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  @keyframes project-exit {
+    from { transform: var(--exit-transform, none); opacity: var(--exit-opacity, 1); }
+    to { transform: translateY(9px) scale(.993); opacity: 0; }
+  }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .moving .gallery .project:hover .view-detail .plus { transform: rotate(45deg); }
+  .moving .close:hover .plus { transform: rotate(135deg); }
+}
+html:has(dialog[open]) .cur { opacity: 0; }
+
+@media(prefers-reduced-motion:no-preference){.moving .product :is(.pick,.move,.sheets,.sheet,.note){transition:transform 480ms cubic-bezier(.25,.5,.25,1)}}
+
+.hero-education { margin-bottom:clamp(1.15rem,2vw,2.1rem); }
+.hero-education .kicker { margin-bottom:.45rem; }
+.hero-education > p:last-child { color:#cac6be; line-height:1.45; font-size:clamp(.85rem,1.15vw,1.05rem); }
+.hero-education > p:last-child span { display:inline-block; color:#ffa885; margin-inline-start:.4rem; }
+.achievement-award { display:flex; flex-wrap:wrap; align-items:center; gap:0 .65rem; }
+.achievements .achievement-award .certificate-link {
+ display:inline-flex; min-height:44px; padding-inline:.3rem; padding-top:0;
+ font-size:.82rem; color:#ffa885; text-decoration:underline; text-underline-offset:.2em;
+}
+.actions { flex-wrap:wrap; }
+@media(max-width:500px){
+ .hero-education > p:last-child span { display:block; margin-inline-start:0; }
+ .achievements .achievement-award > a:first-child { gap:.35rem; }
+}
+/* Evidence graphics share the dialog's spacing and remain legible without motion. */
+.project-info .combined-case .case-statistics {
+  min-width: 0;
+  padding: var(--gutter, 1rem);
+  background: #1c1e1a;
+  border: 1px solid #ffffff1c;
+  border-radius: .75rem;
+}
+.project-info .case-statistics h3 {
+  margin: 0 0 1.15rem;
+  font-size: 1.2rem;
+}
+.case-statistics > * + * { margin-top: 1rem; }
+.case-statistics h4 {
+  margin: 0;
+  font-size: .96rem;
+  font-weight: 630;
+}
+.project-info .description .case-statistics .stat-unit {
+  margin: .25rem 0 .85rem;
+  color: #c6c3bb;
+  font-size: .8rem;
+}
+.case-statistics dl { margin: 0; }
+.case-statistics .stat-row, .case-statistics .stat-row:first-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  padding: .5rem 0;
+  gap: .45rem .6rem;
+  border: 0;
+}
+.case-statistics dt, .case-statistics dd {
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.case-statistics dd { color: #ffab87; font-weight: 610; text-align: right; }
+.stat-track {
+  height: .4rem;
+  grid-column: 1 / -1;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #48413a;
+}
+.stat-track > span {
+  display: block;
+  width: var(--bar);
+  height: 100%;
+  border-radius: inherit;
+  background: #ffa17a;
+}
+.case-statistics .stat-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,6.8rem),1fr));
+  gap: .65rem;
+}
+.case-statistics .stat-numbers div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: start;
+  gap: .4rem;
+  padding: .7rem;
+  border: 1px solid #ffffff23;
+  border-radius: .5rem;
+}
+.case-statistics .stat-numbers dd { font-size: clamp(1.35rem,2.2vw,1.9rem); line-height: 1.1; text-align: left; }
+.case-statistics .stat-decisions div { display: block; padding: .7rem 0; }
+.case-statistics .stat-decisions dd { text-align: left; margin-top: .2rem; }
+.stat-equation {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);
+  align-items: baseline;
+  gap: .4rem;
+  font-size: .82rem;
+  line-height: 1.35;
+}
+.stat-equation b { display: block; color: #ffab87; font-size: clamp(.98rem,2vw,1.55rem); margin-bottom: .35rem; }
+
+.kicker:has(abbr) { column-gap: .55rem; flex-wrap: wrap; }
+.kicker abbr { text-decoration: none; }
+.kicker:has(abbr)::before { margin-inline-end: .15rem; width: 1.3rem; }
+
+.internship-goal {
+ margin: .55rem 0 0;
+ color: #ffc0a3;
+ font-size: clamp(.9rem,1.25vw,1.075rem);
+ max-width: 45ch;
+ line-height: 1.55;
+}
+.education.section { padding-bottom: 0; }
+.education-copy { min-width: 0; padding-top: .25rem; }
+.education-copy p { color: #cfccc3; font-size: 1rem; }
+.education-copy .degree { color: var(--ink); font-size: clamp(1.25rem,2vw,1.65rem); font-weight: 610; margin-bottom: .35rem; }
+.education-copy dl { margin: 1rem 0 0; display: flex; gap: .85rem 2rem; flex-wrap: wrap; }
+.education-copy dl div, .education-copy dl div:first-child { display: grid; gap: .15rem; padding: 0; grid-template-columns: 1fr; border: 0; }
+.education-copy dt { font-size: .83rem; color: #c4bdb4; letter-spacing: 0; }
+.education-copy dd { color: #ffa885; font-weight: 590; }

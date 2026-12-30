@@ -110,10 +110,14 @@
   Loop.prototype.start = function () {
     if (this.raf || !this.want) return;
     var self = this;
+    self.last = performance.now() - 1000 / self.fps;
     function step(now) {
       self.raf = requestAnimationFrame(step);
-      if (now - self.last < 1000 / self.fps - 2) return;
-      self.last = now; self.draw(now / 1000, false);
+      const interval = 1000 / self.fps;
+      if (now + 1 < self.last + interval) return;
+      // Carry the remainder so displays above 60 Hz get evenly spaced updates.
+      self.last = Math.max(self.last + interval, now - interval);
+      self.draw(now / 1000, false);
     }
     this.raf = requestAnimationFrame(step);
   };
@@ -132,6 +136,10 @@
   // large map under everything. The pointer raises a hill in it and a tap sends a ripple.
   var hero = doc.querySelector(".hero"), fieldCanvas = doc.querySelector(".world");
   var F = { mx: -1e4, my: -1e4, tx: -1e4, ty: -1e4, lift: 0, liftT: 0, ripples: [], t0: performance.now() / 1000, buf: null };
+  let heroHeight = hero ? hero.offsetHeight : innerHeight;
+  if (hero && "ResizeObserver" in window) {
+    new ResizeObserver(() => { heroHeight = hero.offsetHeight; }).observe(hero);
+  }
   var bgLevels = []; for (var hl = 0; hl < 14; hl++) bgLevels.push(-0.52 + hl * 0.08);
   function drawField(t, still) {
     if (!fieldCanvas) return;
@@ -143,8 +151,10 @@
     var blend=1-Math.exp(-dt/130);
     F.mx = lerp(F.mx, F.tx, blend); F.my = lerp(F.my, F.ty, blend);
     F.lift = lerp(F.lift, F.liftT, 1-Math.exp(-dt/290));
-    var sy = still ? 0 : window.scrollY * 0.5;              // the map slides at half the scroll speed
-    var heroH = hero ? hero.offsetHeight : H;
+    const targetScroll = window.scrollY * 0.5;
+    F.scroll = still || F.scroll == null ? targetScroll : lerp(F.scroll, targetScroll, 1 - Math.exp(-dt / 42));
+    var sy = F.scroll;              // the map slides at half the scroll speed
+    var heroH = heroHeight;
     var dim = still ? 1 : lerp(1, 0.62, smooth(window.scrollY / heroH));   // quieter under the text below the hero
     var now = performance.now() / 1000;
     F.ripples = F.ripples.filter(function (r) { return now - r.at < 2.4; });
@@ -157,7 +167,7 @@
         if (kd === 1) return [ORANGE[0], ORANGE[1], ORANGE[2], (major ? 0.7 : 0.32), major ? 1.2 : 1];
         return [WARM[0], WARM[1], WARM[2], (major ? 0.2 : 0.085) * dim, major ? 1.2 : 1];
       },
-      kind: fine || F.ripples.length ? function (x, y) {
+      kind: F.lift > 0.05 || F.ripples.length ? function (x, y) {
         var dx = x - F.mx, dy = y - F.my;
         if (F.lift > 0.05 && dx * dx + dy * dy < sig * sig * 1.1) return 1;
         for (var r = 0; r < F.ripples.length; r++) {
@@ -167,7 +177,7 @@
         return 0;
       } : null
     };
-    contours(ctx, W, H, W < 600 ? 12 : 14, bgLevels, function (x, y) {
+    contours(ctx, W, H, Math.max(16, Math.ceil(W / 70)), bgLevels, function (x, y) {
       var Y = y + sy;
       var h = noise(x * 0.0021 + tt * 0.018, Y * 0.0021) * 0.78 + noise(x * 0.0052 - tt * 0.024 + 40, Y * 0.0052 + tt * 0.012) * 0.32;
       var dx = x - F.mx, dy = y - F.my;
@@ -259,7 +269,7 @@
 
     var y=window.scrollY, blend=1-Math.exp(-Math.min(50,now-prevFrame)/190);
     prevFrame=now;
-    if (!fine && hero) { M.tx = 0; M.ty = clamp(y / Math.max(1, hero.offsetHeight), 0, 1) * 2; }
+    if (!fine && hero) { M.tx = 0; M.ty = clamp(y / Math.max(1, heroHeight), 0, 1) * 2; }
     M.px = lerp(M.px, M.tx, blend); M.py = lerp(M.py, M.ty, blend);
     if (hero) put("p", M.px.toFixed(3) + "," + M.py.toFixed(3), function () { hero.style.setProperty("--px", M.px.toFixed(3)); hero.style.setProperty("--py", M.py.toFixed(3)); });
     if (cur) {
@@ -296,9 +306,24 @@
     cur.classList.toggle("is-top", !!(t && t.closest(".header")));        // the top bar keeps the plain pointer
     cur.classList.toggle("is-link", !!(t && t.closest("a, button, summary")));
   });
+  // Coalesce rapid input before measuring and updating the hovered surface.
+  function onPointerFrame(el, update) {
+    let pending = 0, latest;
+    el.addEventListener("pointermove", event => {
+      if (!moving() || event.pointerType !== "mouse") return;
+      latest = event;
+      if (!pending) pending = requestAnimationFrame(() => {
+        pending = 0;
+        if (moving()) update(latest);
+      });
+    }, {passive:true});
+    el.addEventListener("pointerleave", () => {
+      cancelAnimationFrame(pending);
+      pending = 0;
+    });
+  }
   doc.querySelectorAll(".end, .project summary").forEach(function (el) {     // the soft glow on a card follows the mouse
-    el.addEventListener("pointermove", function (e) {
-      if (!moving() || e.pointerType !== "mouse") return;
+    onPointerFrame(el, function (e) {
       var r = el.getBoundingClientRect();
       el.style.setProperty("--gx", (e.clientX - r.left).toFixed(0) + "px");
       el.style.setProperty("--gy", (e.clientY - r.top).toFixed(0) + "px");
@@ -306,8 +331,7 @@
   });
   doc.querySelectorAll(".pill, .github, nav a, .end .btn").forEach(function (el) {
     el.classList.add("mag");
-    el.addEventListener("pointermove", function (e) {
-      if (!M.on || e.pointerType !== "mouse") return;
+    onPointerFrame(el, function (e) {
       var r = el.getBoundingClientRect();
       el.style.setProperty("--mx", (((e.clientX - r.left) / r.width - 0.5) * 10).toFixed(1) + "px");
       el.style.setProperty("--my", (((e.clientY - r.top) / r.height - 0.5) * 8).toFixed(1) + "px");
@@ -336,7 +360,7 @@
   if (!moving()) F.t0 -= 100;
   if (moving() && !location.hash && !scrollY) {
     root.classList.add("opening");
-    setTimeout(function () {root.classList.remove("opening")}, 1580);
+    setTimeout(function () {root.classList.remove("opening")}, 1400);
   }
   drawField(F.t0,true);
   refresh();
