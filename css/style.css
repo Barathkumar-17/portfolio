@@ -128,8 +128,8 @@ h1 em {
 .hint { text-transform: none; font: 450 .875rem Geist, sans-serif; letter-spacing: -.01em; }
 .hint .icon { width: 19px; height: 19px; color: var(--accent); }
 /* Activity calendar */
-.activity { position: relative; width: 82%; margin-top: clamp(38px, 5vw, 100px); }
-figcaption, .months { display: flex; align-items: center; justify-content: space-between; }
+.activity { --calendar-gap: clamp(2px, .255vw, 5px); position: relative; width: 82%; margin-top: clamp(38px, 5vw, 100px); }
+figcaption { display: flex; align-items: center; justify-content: space-between; }
 figcaption { margin-bottom: 14px; }
 figcaption a { display: inline-flex; align-items: center; gap: 8px; font-size: clamp(.86rem, 1.04vw, 1.13rem); letter-spacing: -.025em; font-weight: 560; }
 .period, .months, .count {
@@ -141,7 +141,7 @@ figcaption a { display: inline-flex; align-items: center; gap: 8px; font-size: c
   grid-template-rows: repeat(7, 1fr);
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  gap: clamp(2px, .255vw, 5px);
+  gap: var(--calendar-gap);
   cursor: crosshair;
   touch-action: pan-y;
   user-select: none;
@@ -158,7 +158,14 @@ figcaption a { display: inline-flex; align-items: center; gap: 8px; font-size: c
 .calendar [data-level="3"] { background: #ff5a21; }
 .calendar [data-level="4"] { background: #ffc490; }
 .calendar span.active { outline: 1.5px solid var(--ink); outline-offset: 1px; scale: 1.08; }
-.months { justify-content: space-around; margin-top: 9px; font-size: clamp(.7rem, .8vw, .825rem); }
+.months {
+  display: grid;
+  grid-template-columns: repeat(26, minmax(0, 1fr));
+  column-gap: var(--calendar-gap);
+  margin-top: 9px;
+  font-size: clamp(.7rem, .8vw, .825rem);
+}
+.months span { grid-row: 1; white-space: nowrap; }
 .tooltip {
   position: absolute;
   background: var(--ink);
@@ -457,8 +464,7 @@ footer { background:#0d0e10b8; }
   html:not(.js) nav { grid-column: 1 / -1; grid-row: 2; width: 100%; justify-content: space-between; gap: 5px; }
   html:not(.js) .header { position: relative; }
 
-  .activity { width: 100%; max-width: 505px; }
-  .calendar { gap: 3px; }
+  .activity { --calendar-gap: 3px; width: 100%; max-width: 505px; }
   .split { grid-template-columns: 1fr; gap: 42px; }
   .heading { position: static; }
   .all-prs { margin-top: 8px; }
@@ -471,8 +477,7 @@ footer { background:#0d0e10b8; }
 @media (max-width: 590px) {
   :root { --section-space: 52px; }
   .wrap { width: 90%; }
-  .activity { max-width: none; }
-  .calendar { gap: .67vw; }
+  .activity { --calendar-gap: .67vw; max-width: none; }
   figcaption { margin-bottom: 12px; }
   figcaption a { font-size: .9rem; gap: 7px; }
   .months, .period { font-size: .7rem; }
