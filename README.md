@@ -21,7 +21,7 @@ The original contour map shifts with the pointer, scrolls with the page and ripp
 
 ## Automatic GitHub activity
 
-The [activity workflow](https://github.com/Barathkumar-17/portfolio/actions/workflows/activity.yml) checks GitHub at minutes 07, 22, 37 and 52 of each hour UTC. It also supports a manual run. GitHub may delay scheduled jobs. No personal access token is required.
+The [activity workflow](https://github.com/Barathkumar-17/portfolio/actions/workflows/activity.yml) checks GitHub once a day, at 03:00 UTC (08:30 IST). It also supports a manual run. GitHub may delay scheduled jobs. No personal access token is required.
 
 The workflow publishes only changed public data to `activity.json` on the `activity-data` branch. GitHub Pages continues to serve the site from `main`. The site checks the feed on load, when the tab becomes visible and every 15 minutes while open. A bundled snapshot keeps the page usable offline. The calendar covers the latest 182 days and counts all profile contributions separately from merged PRs.
 
