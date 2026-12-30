@@ -33,7 +33,7 @@
     chart.querySelector("figcaption a").href =
       "https://github.com/Barathkumar-17?tab=overview&from="+iso(start)+"&to="+iso(end);
     const total = counts.reduce((sum,count)=>sum+count,0);
-    chart.querySelector("#total").textContent = total.toLocaleString("en-US")+" contributions";
+    chart.querySelector("#total").textContent = total.toLocaleString("en-US")+" GitHub contributions";
     months.replaceChildren();
     cells = counts.map((count,i) => {
       const cell = document.createElement("span");
@@ -119,8 +119,8 @@
   const originals = new Map();
   const captions = new Map();
   const labels = new Map([
-    ["owasp/legacy2mcp", "OWASP"], ["apache/maven-surefire", "Apache"],
-    ["jenkinsci/label-linked-jobs-plugin", "Jenkins"], ["erkamyaman/sleepytoken", "sleepytoken"]
+    ["owasp/legacy2mcp", "OWASP"], ["apache/maven-surefire", "Apache Maven"],
+    ["jenkinsci/label-linked-jobs-plugin", "Jenkins plugin"], ["erkamyaman/sleepytoken", "sleepytoken"]
   ]);
 
   // Keep the editor's shorter descriptions and logos on the existing projects.
@@ -169,7 +169,8 @@
       const li = element("li");
       const a = element("a");
       a.href = pr.url;
-      a.append(element("span", "", "#"+pr.number), captions.get(pr.url) || pr.title);
+      a.append(element("span", "", "#"+pr.number), captions.get(pr.url) || pr.title,
+        section.querySelector(".all-prs svg").cloneNode(true));
       li.append(a);
       pulls.append(li);
     }
@@ -199,7 +200,7 @@
     const names = [...new Set(order.map(key => labels.get(key) || groups.get(key)[0].repo.split("/")[0]))];
     const count = data.pulls.length;
     headline.querySelector("strong").textContent = count+" merged PR"+(count===1?"":"s");
-    headline.querySelector("span").textContent = names.length > 4 || names.join(", ").length > 42
+    headline.querySelector("span").textContent = names.length > 4 || names.join(", ").length > 60
       ? "across "+groups.size+" repositories"
       : new Intl.ListFormat("en", {style:"short"}).format(names);
     section.querySelector(".all-prs").href =

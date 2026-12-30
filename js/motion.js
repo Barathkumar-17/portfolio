@@ -110,10 +110,14 @@
   Loop.prototype.start = function () {
     if (this.raf || !this.want) return;
     var self = this;
+    self.last = performance.now() - 1000 / self.fps;
     function step(now) {
       self.raf = requestAnimationFrame(step);
-      if (now - self.last < 1000 / self.fps - 2) return;
-      self.last = now; self.draw(now / 1000, false);
+      const interval = 1000 / self.fps;
+      if (now + 1 < self.last + interval) return;
+      // Carry the remainder so displays above 60 Hz get evenly spaced updates.
+      self.last = Math.max(self.last + interval, now - interval);
+      self.draw(now / 1000, false);
     }
     this.raf = requestAnimationFrame(step);
   };
@@ -122,6 +126,7 @@
   Loop.prototype.set = function (want) { this.want = want; if (!want) this.stop(); else if (moving()) this.start(); };
   var hooks = {};
   function refresh() {
+    if(!moving()){F.lift=F.liftT=0;F.ripples=[];}
     loops.forEach(function (l) { if (moving() && l.want) l.start(); else if (!moving()) l.still(); });
     if (hooks.motion) hooks.motion(moving());
   }
@@ -131,22 +136,30 @@
   // large map under everything. The pointer raises a hill in it and a tap sends a ripple.
   var hero = doc.querySelector(".hero"), fieldCanvas = doc.querySelector(".world");
   var F = { mx: -1e4, my: -1e4, tx: -1e4, ty: -1e4, lift: 0, liftT: 0, ripples: [], t0: performance.now() / 1000, buf: null };
+  let heroHeight = hero ? hero.offsetHeight : innerHeight;
+  if (hero && "ResizeObserver" in window) {
+    new ResizeObserver(() => { heroHeight = hero.offsetHeight; }).observe(hero);
+  }
   var bgLevels = []; for (var hl = 0; hl < 14; hl++) bgLevels.push(-0.52 + hl * 0.08);
   function drawField(t, still) {
     if (!fieldCanvas) return;
     var W = window.innerWidth, H = window.innerHeight;
     var f = fit(fieldCanvas, 1.5, W, H), ctx = f.ctx;
     ctx.clearRect(0, 0, W, H);
-    var tt = still ? 0 : t-F.t0;
-    F.mx = lerp(F.mx, F.tx, 0.16); F.my = lerp(F.my, F.ty, 0.16);
-    F.lift = lerp(F.lift, F.liftT, 0.08);
-    var sy = still ? 0 : window.scrollY * 0.5;              // the map slides at half the scroll speed
-    var heroH = hero ? hero.offsetHeight : H;
+    var tt = still ? 0 : t;
+    var dt=Math.min(50,performance.now()-(F.prev||0)); F.prev=performance.now();
+    var blend=1-Math.exp(-dt/130);
+    F.mx = lerp(F.mx, F.tx, blend); F.my = lerp(F.my, F.ty, blend);
+    F.lift = lerp(F.lift, F.liftT, 1-Math.exp(-dt/290));
+    const targetScroll = window.scrollY * 0.5;
+    F.scroll = still || F.scroll == null ? targetScroll : lerp(F.scroll, targetScroll, 1 - Math.exp(-dt / 42));
+    var sy = F.scroll;              // the map slides at half the scroll speed
+    var heroH = heroHeight;
     var dim = still ? 1 : lerp(1, 0.62, smooth(window.scrollY / heroH));   // quieter under the text below the hero
     var now = performance.now() / 1000;
     F.ripples = F.ripples.filter(function (r) { return now - r.at < 2.4; });
     var sig = Math.max(110, Math.min(W, H) * 0.17), s2 = 2 * sig * sig;
-    var reveal = still ? 99 : (now - F.t0) * 12;
+    var reveal = bgLevels.length;
     var opt = {
       buf: F.buf, shown: reveal,
       style: function (L, kd) {
@@ -154,7 +167,7 @@
         if (kd === 1) return [ORANGE[0], ORANGE[1], ORANGE[2], (major ? 0.7 : 0.32), major ? 1.2 : 1];
         return [WARM[0], WARM[1], WARM[2], (major ? 0.2 : 0.085) * dim, major ? 1.2 : 1];
       },
-      kind: fine || F.ripples.length ? function (x, y) {
+      kind: F.lift > 0.05 || F.ripples.length ? function (x, y) {
         var dx = x - F.mx, dy = y - F.my;
         if (F.lift > 0.05 && dx * dx + dy * dy < sig * sig * 1.1) return 1;
         for (var r = 0; r < F.ripples.length; r++) {
@@ -164,7 +177,7 @@
         return 0;
       } : null
     };
-    contours(ctx, W, H, W < 600 ? 12 : 14, bgLevels, function (x, y) {
+    contours(ctx, W, H, Math.max(16, Math.ceil(W / 70)), bgLevels, function (x, y) {
       var Y = y + sy;
       var h = noise(x * 0.0021 + tt * 0.018, Y * 0.0021) * 0.78 + noise(x * 0.0052 - tt * 0.024 + 40, Y * 0.0052 + tt * 0.012) * 0.32;
       var dx = x - F.mx, dy = y - F.my;
@@ -177,23 +190,154 @@
     }, opt);
     F.buf = opt.buf;
   }
-  var fieldLoop = fieldCanvas ? new Loop(30, drawField) : null;
+  var fieldLoop = fieldCanvas ? new Loop(60, drawField) : null;
   if (fieldCanvas) {
     window.addEventListener("pointermove", function (e) {
-      if (e.pointerType !== "mouse") return;
+      if (!moving() || e.pointerType !== "mouse") return;
       F.tx = e.clientX; F.ty = e.clientY;
       if (F.mx < -1000) { F.mx = F.tx; F.my = F.ty; }
-      F.liftT = e.target.closest && e.target.closest(".project, .header, dialog") ? 0 : 1;   // the hill stays on the open map
+      F.liftT = e.target.closest && e.target.closest(".project, .end, .header, dialog") ? 0 : 1;   // the hill stays on the open map
     }, { passive: true });
     doc.addEventListener("pointerleave", function () { F.liftT = 0; });
-    window.addEventListener("pointerdown", function (e) {
-      if (e.button !== 0 || state.paused) return;
-      if (e.target.closest && e.target.closest(".project, .header, dialog, a, button")) return;
+    function ripple(e) {
+      if (!moving() || !e.isPrimary || e.button !== 0) return;
+      if (e.target.closest && e.target.closest(".project, .end, .header, dialog, a, button")) return;
       F.ripples.push({ x: e.clientX, y: e.clientY, at: performance.now() / 1000 });
       if (F.ripples.length > 4) F.ripples.shift();
-    }, { passive: true });
+    }
+    window.addEventListener("pointerdown",e=>{ if(e.pointerType==="mouse") ripple(e); },{passive:true});
+    window.addEventListener("pointerup",e=>{ if(e.pointerType!=="mouse") ripple(e); },{passive:true});
     window.addEventListener("resize", function () { if (!fieldLoop.raf) drawField(0, true); });
   }
+
+  // ---------- the contact card's map ----------
+  // Project cards also hold a .glyph canvas, but panels.js draws a 3D model over it, so only the contact card's is drawn here.
+  doc.querySelectorAll(".glyph--end").forEach(function (cv) {
+    var seed = +cv.getAttribute("data-seed") || 1, card = cv.closest(".card");
+    var G = { mx: -1e4, my: -1e4, tx: -1e4, ty: -1e4, lift: 0, liftT: 0, buf: null };
+    var lv = []; for (var i = 0; i < 12; i++) lv.push(-0.5 + i * 0.085);
+    function draw(t, still) {
+      var f = fit(cv, 1.5), ctx = f.ctx, W = f.w, H = f.h;
+      ctx.clearRect(0, 0, W, H);
+      G.mx = lerp(G.mx, G.tx, 0.18); G.my = lerp(G.my, G.ty, 0.18); G.lift = lerp(G.lift, G.liftT, 0.1);
+      var tt = still ? 0 : t, sig = 160;
+      var opt = {
+        buf: G.buf,
+        style: function (L, kd) {
+          if (kd === 1) return [ORANGE[0], ORANGE[1], ORANGE[2], 0.55, 1];
+          return [WARM[0], WARM[1], WARM[2], L % 3 === 1 ? 0.2 : 0.09, 1];
+        },
+        kind: function (x, y) { var dx = x - G.mx, dy = y - G.my; return G.lift > 0.05 && dx * dx + dy * dy < sig * sig ? 1 : 0; }
+      };
+      contours(ctx, W, H, 12, lv, function (x, y) {
+        var h = noise(x * 0.003 + seed * 7.1 + tt * 0.05, y * 0.003 + seed * 3.3) * 0.8 + noise(x * 0.016 + seed, y * 0.016 - tt * 0.04) * 0.25;
+        var dx = x - G.mx, dy = y - G.my;
+        return h + 0.4 * G.lift * Math.exp(-(dx * dx + dy * dy) / (2 * sig * sig));
+      }, opt);
+      G.buf = opt.buf;
+    }
+    var loop = new Loop(48, draw);
+    card.addEventListener("pointermove", function (e) {
+      if (!moving() || e.pointerType !== "mouse") return;
+      var r = cv.getBoundingClientRect();
+      G.tx = e.clientX - r.left; G.ty = e.clientY - r.top;
+      if (G.mx < -1000) { G.mx = G.tx; G.my = G.ty; }
+      G.liftT = 1; loop.set(true);
+      if (!moving()) draw(0, true);
+    });
+    card.addEventListener("pointerleave", function () { G.liftT = 0; if (!moving()) { G.lift = 0; draw(0, true); } });
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) {
+      var on = es[0].isIntersecting;
+      if (on) { if (moving()) loop.set(true); else draw(0, true); }
+      else loop.set(false);
+    }).observe(cv);
+    hooks.redraw = hooks.redraw || [];
+    hooks.redraw.push(function () { if (!loop.raf) draw(0, true); });
+    draw(0, true);
+  });
+  var rsT;
+  window.addEventListener("resize", function () { clearTimeout(rsT); rsT = setTimeout(function () { (hooks.redraw || []).forEach(function (fn) { fn(); }); }, 120); });
+
+  // Pointer and hero motion
+  var M = { on: false, raf: 0, px: 0, py: 0, tx: 0, ty: 0, cx: -100, cy: -100, s: {} };
+  var cur = null;
+  if (fine) { cur = doc.createElement("div"); cur.className = "cur"; cur.setAttribute("aria-hidden", "true"); doc.body.appendChild(cur); }
+  function put(key, val, fn) { if (M.s[key] !== val) { M.s[key] = val; fn(val); } }
+  var prevFrame=0;
+  function frame(now) {
+    M.raf = requestAnimationFrame(frame);
+
+    var y=window.scrollY, blend=1-Math.exp(-Math.min(50,now-prevFrame)/190);
+    prevFrame=now;
+    if (!fine && hero) { M.tx = 0; M.ty = clamp(y / Math.max(1, heroHeight), 0, 1) * 2; }
+    M.px = lerp(M.px, M.tx, blend); M.py = lerp(M.py, M.ty, blend);
+    if (hero) put("p", M.px.toFixed(3) + "," + M.py.toFixed(3), function () { hero.style.setProperty("--px", M.px.toFixed(3)); hero.style.setProperty("--py", M.py.toFixed(3)); });
+    if (cur) {
+      // sits exactly on the pointer; "translate" (not "transform") so the hover scale never moves it
+      put("c", M.cx + "," + M.cy, function () { cur.style.translate = M.cx + "px " + M.cy + "px"; });
+    }
+
+
+  }
+  function motionOn() { if (M.on) return; M.on = true; root.classList.add("moving"); M.raf = requestAnimationFrame(frame); }
+  function motionOff() {
+
+    if (!M.on) return; M.on = false; root.classList.remove("moving");
+    cancelAnimationFrame(M.raf); M.raf = 0; M.s = {};
+    if (hero) { hero.style.removeProperty("--px"); hero.style.removeProperty("--py"); }
+
+    doc.querySelectorAll(".mag").forEach(function (el) { ["--mx", "--my"].forEach(function (p) { el.style.removeProperty(p); }); });
+
+  }
+  window.addEventListener("blur",function(){F.liftT=0;if(cur)cur.classList.remove("is-on")});
+  hooks.motion = function (on) { if (on) motionOn(); else motionOff(); };
+  window.addEventListener("pointermove", function (e) {
+    if (!M.on || e.pointerType !== "mouse") return;
+    M.cx = e.clientX; M.cy = e.clientY;
+    if (cur) cur.classList.add("is-on");
+    if (hero) {
+      var r = hero.getBoundingClientRect();
+      if (e.clientY < r.bottom) { M.tx = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1); M.ty = clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1); }
+    }
+  }, { passive: true });
+  doc.addEventListener("pointerleave", function () { if (cur) cur.classList.remove("is-on"); M.tx = M.ty = 0; });
+  if (cur) doc.addEventListener("pointerover", function (e) {
+    var t = e.target.closest ? e.target : null;
+    cur.classList.toggle("is-top", !!(t && t.closest(".header")));        // the top bar keeps the plain pointer
+    cur.classList.toggle("is-link", !!(t && t.closest("a, button, summary")));
+  });
+  // Coalesce rapid input before measuring and updating the hovered surface.
+  function onPointerFrame(el, update) {
+    let pending = 0, latest;
+    el.addEventListener("pointermove", event => {
+      if (!moving() || event.pointerType !== "mouse") return;
+      latest = event;
+      if (!pending) pending = requestAnimationFrame(() => {
+        pending = 0;
+        if (moving()) update(latest);
+      });
+    }, {passive:true});
+    el.addEventListener("pointerleave", () => {
+      cancelAnimationFrame(pending);
+      pending = 0;
+    });
+  }
+  doc.querySelectorAll(".end, .project summary").forEach(function (el) {     // the soft glow on a card follows the mouse
+    onPointerFrame(el, function (e) {
+      var r = el.getBoundingClientRect();
+      el.style.setProperty("--gx", (e.clientX - r.left).toFixed(0) + "px");
+      el.style.setProperty("--gy", (e.clientY - r.top).toFixed(0) + "px");
+    });
+  });
+  doc.querySelectorAll(".pill, .github, nav a, .end .btn").forEach(function (el) {
+    el.classList.add("mag");
+    onPointerFrame(el, function (e) {
+      var r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", (((e.clientX - r.left) / r.width - 0.5) * 10).toFixed(1) + "px");
+      el.style.setProperty("--my", (((e.clientY - r.top) / r.height - 0.5) * 8).toFixed(1) + "px");
+    });
+    el.addEventListener("pointerleave", function () { el.style.removeProperty("--mx"); el.style.removeProperty("--my"); });
+  });
 
   // ---------- pause button ----------
   var btn = doc.querySelector(".motion"), btnText = btn.querySelector(".motion-label");
@@ -216,7 +360,8 @@
   if (!moving()) F.t0 -= 100;
   if (moving() && !location.hash && !scrollY) {
     root.classList.add("opening");
-    setTimeout(function () {root.classList.remove("opening")}, 1580);
+    setTimeout(function () {root.classList.remove("opening")}, 1400);
   }
+  drawField(F.t0,true);
   refresh();
 })();
