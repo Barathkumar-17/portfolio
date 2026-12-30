@@ -44,7 +44,9 @@
       if (day === 1 || (i === 0 && day <= 15)) {
         const label = document.createElement("span");
         label.textContent = month(date);
-        label.style.gridColumn = Math.floor(i / 7) + 1;
+        const week = Math.floor(i / 7) + 1;
+        label.style.gridColumn = week;
+        if (week === Math.ceil(values.length / 7)) label.classList.add("last-week");
         months.append(label);
       }
       return cell;

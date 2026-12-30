@@ -166,6 +166,7 @@ figcaption a { display: inline-flex; align-items: center; gap: 8px; font-size: c
   font-size: clamp(.7rem, .8vw, .825rem);
 }
 .months span { grid-row: 1; white-space: nowrap; }
+.months .last-week { justify-self: end; }
 .tooltip {
   position: absolute;
   background: var(--ink);
