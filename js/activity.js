@@ -33,7 +33,7 @@
     chart.querySelector("figcaption a").href =
       "https://github.com/Barathkumar-17?tab=overview&from="+iso(start)+"&to="+iso(end);
     const total = counts.reduce((sum,count)=>sum+count,0);
-    chart.querySelector("#total").textContent = total.toLocaleString("en-US")+" contributions";
+    chart.querySelector("#total").textContent = total.toLocaleString("en-US")+" GitHub contributions";
     months.replaceChildren();
     cells = counts.map((count,i) => {
       const cell = document.createElement("span");

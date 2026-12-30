@@ -51,7 +51,7 @@
         <a href="#contact">Contact</a>
       </nav>
       <button class="motion" type="button" aria-label="Pause motion">
-        <span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <svg class="motion-symbol" viewBox="0 0 20 20" aria-hidden="true"><path class="pause" d="M5 3h3v14H5zM12 3h3v14h-3z"/><path class="play" d="M5 2v16l12-8z"/></svg>
         <span class="motion-label">Motion on</span>
       </button>
       <button class="menu" type="button" aria-expanded="false" aria-label="Menu" aria-controls="nav"><span></span><span></span></button>
@@ -68,7 +68,7 @@
           <p class="internship-goal">Looking for a remote, part-time software engineering internship from January 2027.</p>
           <div class="achievements">
             <div class="achievement-award"><a href="#crownzero"><svg class="icon" aria-hidden="true"><use href="#trophy"/></svg><strong>1st · AI/ML track</strong> Clash of Commits <span>· CrownZero</span></a><a class="certificate-link" href="proofs/Clash-of-Commits.jpeg" target="_blank" rel="noopener" aria-label="View Clash of Commits certificate in a new tab">Certificate ↗</a></div>
-            <div class="achievement-award"><a href="#recall"><svg class="icon" aria-hidden="true"><use href="#trophy"/></svg><strong>1st</strong> Agent-A-Thon <span>· Recall</span></a><a class="certificate-link" href="proofs/Agent-A-Thon.jpeg" target="_blank" rel="noopener" aria-label="View Agent-A-Thon certificate in a new tab">Certificate ↗</a></div>
+            <div class="achievement-award"><a href="#recall"><svg class="icon" aria-hidden="true"><use href="#trophy"/></svg><strong>1st</strong> Agent-A-Thon <span>· Recall</span></a><a class="certificate-link" href="proofs/Agent-A-Thon.jpeg" target="_blank" rel="noopener" aria-label="View Agent-A-Thon certificate in a new tab">Certificate ↗</a><a class="try-recall" href="https://hexraei.github.io/recall-agentathon/">Try Recall ↗</a></div>
             <a href="#opensource"><svg class="icon" aria-hidden="true"><use href="#merge"/></svg><strong>9 merged PRs</strong> <span>OWASP, Apache Maven, Jenkins plugin &amp; sleepytoken</span></a>
           </div>
           <div class="actions">
@@ -90,18 +90,18 @@
           <summary>
             <span class="product battle">
 <span class="arena" aria-hidden="true"><img src="assets/units-0090.png" alt=""></span>
-<span class="byline"><span class="prize"><svg class="icon" aria-hidden="true"><use href="#trophy"/></svg>1st place <span>·</span> Clash of Commits</span><b>Crown<span>Zero</span></b><span class="dek">A Clash Royale agent that<br>plays on an Android phone.</span></span>
+<span class="byline"><span class="prize"><svg class="icon" aria-hidden="true"><use href="#trophy"/></svg>1st · AI/ML <span>·</span> Clash of Commits</span><b>Crown<span>Zero</span></b><span class="dek">A Clash Royale agent<br>tested on Android.</span></span>
 <span class="zone" aria-hidden="true"><i style="--strength:0.08"></i><i style="--strength:0.2"></i><i style="--strength:0.38"></i><i style="--strength:0.22"></i><i style="--strength:0.1"></i><i style="--strength:0.16"></i><i style="--strength:0.5"></i><i style="--strength:1"></i><i style="--strength:0.58"></i><i style="--strength:0.23"></i><i style="--strength:0.13"></i><i style="--strength:0.24"></i><i style="--strength:0.42"></i><i style="--strength:0.28"></i><i style="--strength:0.09"></i></span>
 <svg class="arc" viewBox="0 0 1000 522" aria-hidden="true"><path d="M841 130 Q793 154 813 267" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="9 9"/><path d="M799 252L814 269L824 248" stroke="#fff" fill="none" stroke-width="5"/></svg>
 <span class="pick" aria-hidden="true"><span class="picture"><img src="assets/scene-source.png" alt=""></span><span class="elixir">3</span></span>
 <span class="move">Deploy Archers</span>
 <span class="screenreader">Example move on the arena from the team's test data.</span></span>
             <span class="screen training">
-              <span class="event-caption"><svg class="icon" aria-hidden="true"><use href="#trophy"/></svg>1st place<small>Clash of Commits<br>The Raid · AI/ML</small></span>
+              <span class="event-caption"><svg class="icon" aria-hidden="true"><use href="#trophy"/></svg>1st · AI/ML<small>Clash of Commits<br>The Raid</small></span>
               <span class="dashboard"><img src="assets/crownzero.png" alt="CrownZero dashboard comparing training runs at 6.45 million steps."></span>
             </span>
             <span class="project-title">CrownZero</span>
-            <span class="summary">A Clash Royale agent reads the screen twice a second and plays on an Android phone over USB.</span>
+            <span class="summary">Our Clash Royale agent reads two frames per second. We demonstrated a card play on an Android phone over USB.</span>
             <span class="credit">I labelled actions and built the checks that keep the model and phone in sync.</span>
             <span class="metric"><b>21 wins in 24 games</b> against scripted bots in the Rust simulator.</span>
             <span class="venue">VIT Chennai · Dec 2026</span>
@@ -109,7 +109,7 @@
           </summary>
 <div class="description combined-case">
   <div class="case-overview"><dl class="case-facts">
-     <div><dt>Result</dt><dd>21 of 24 simulator wins against scripted bots</dd></div>
+     <div><dt>Result</dt><dd>21 wins in 24 simulated games against scripted bots</dd></div>
      <div><dt>My contribution</dt><dd>Data contracts, validators, watchdogs and labelled game actions</dd></div>
      <div><dt>Team</dt><dd>Team Olympus</dd></div>
    </dl><div class="links"><a class="certificate-link" href="proofs/Clash-of-Commits.jpeg" target="_blank" rel="noopener" aria-label="View Clash of Commits certificate in a new tab">Certificate ↗</a>
@@ -162,7 +162,7 @@
               <a href="https://github.com/Hexraei/recall-agentathon/tree/main/frontend_flutter/lib/screens">Flutter screens <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
               <a href="https://github.com/Hexraei/recall-agentathon">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
             </div></div>
-  <div class="case-evidence case-statistics"><h3>Quiz and simulation results</h3><dl class="stat-numbers"><div><dt>Real quiz participants</dt><dd>31</dd></div><div><dt>Questions per quiz</dt><dd>20</dd></div></dl><section class="stat-chart"><h4>False flags per student</h4><p class="stat-unit">Simulated quiz attempts · Lower is better</p>
+  <div class="case-evidence case-statistics"><h3>Quiz and simulation results</h3><dl class="stat-numbers"><div><dt>Real quiz participants</dt><dd>31</dd></div><div><dt>Questions per quiz</dt><dd>20</dd></div></dl><section class="stat-chart"><h4>False flags per student</h4><p class="stat-unit">One-off slips flagged in simulation</p>
     <dl><div class="stat-row">
       <dt>Quiz report</dt><dd>2.0</dd>
       <span class="stat-track" aria-hidden="true"><span style="--bar:100%"></span></span>
@@ -179,8 +179,8 @@
       <dt>Recall</dt><dd>91%</dd>
       <span class="stat-track" aria-hidden="true"><span style="--bar:91%"></span></span>
     </div></dl></section></div>
-  <div class="case-notes"><h3>Spotting the same misconception twice</h3><p>When two keys land in the same slot, choosing “overflow” points to a different misunderstanding than choosing “collision.” The teacher can open a topic from class analytics, compare the flagged answers, and decide what feedback to share.</p>
-<h3>Scope of the result</h3><p>Each student sat the quiz once. The demo uses real answers arranged into simulated follow-up attempts.</p><p class="stack">Flutter, Python, FastAPI, Pydantic, SQLite, sqlite-vec, fastembed</p></div>
+  <div class="case-notes"><h3>Spotting the same misconception twice</h3><p>Two keys landing in the same slot is a collision. If a student repeatedly chooses “overflow”, the teacher can compare those answers and address that misconception.</p>
+<h3>Scope of the result</h3><p>A standard report flags every wrong answer, including one-off slips. Recall looks for repeated errors. Across 200 simulated runs, it flagged fewer slips but missed 9% of persistent mistakes. Students took just one real quiz, and the simulation assumptions favour Recall.</p><p class="stack">Flutter, Python, FastAPI, Pydantic, SQLite, sqlite-vec, fastembed</p></div>
 </div>
         </details>
         <details class="project" id="pqwm">
@@ -193,7 +193,7 @@
           </summary>
 <div class="description combined-case">
   <div class="case-overview"><dl class="case-facts">
-     <div><dt>Result</dt><dd>Re-saved PDFs traced correctly in all five sample documents</dd></div>
+     <div><dt>Document leak tracing</dt><dd>Matched all five re-saved PDFs to the correct issued copies</dd></div>
      <div><dt>My contribution</dt><dd>I built a check to distinguish marks issued for other documents and compared benchmark runs.</dd></div>
 
    </dl><div class="links">
@@ -227,8 +227,8 @@
           </summary>
 <div class="description combined-case">
   <div class="case-overview"><dl class="case-facts">
-     <div><dt>Result</dt><dd>191 passing tests reported in the repository</dd></div>
-     <div><dt>My contribution</dt><dd>I built operator views for actions, policies and agents.</dd></div>
+     <div><dt>Payment controls</dt><dd>Risky payments wait for human approval before execution.</dd></div>
+     <div><dt>My contribution</dt><dd>I built the console views for inspecting a payment request, the agent that sent it and the policy that applied.</dd></div>
 
    </dl><div class="links">
               <a href="https://github.com/Barathkumar-17/PayGate/commit/bcc6b2c2433f9ff44d38434a343ee449c763c198">Console code <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
@@ -236,8 +236,8 @@
 
             </div></div>
   <div class="case-evidence case-statistics"><h3>Tests and retry behavior</h3><dl class="stat-numbers"><div><dt>Passing tests reported</dt><dd>191</dd></div></dl><dl class="stat-decisions"><div><dt>Same action ID, same details</dt><dd>Returns the original response</dd></div><div><dt>Same action ID, changed details</dt><dd>Rejects the request as a conflict</dd></div></dl></div>
-  <div class="case-notes"><h3>Retrying after a timeout</h3><p>Each request has an action ID. A retry with identical details returns the earlier response. A changed amount under the same ID produces a conflict. The operator can inspect the policy decision and receipt in the console.</p>
-<h3>Scope of the result</h3><p>The demo uses a mock payment service. Retrying an unchanged action ID returns the original response.</p><p class="stack">Python, FastAPI, SQLite, Docker</p></div>
+  <div class="case-notes"><h3>Reviewing a payment</h3><p>If an agent requests more than its automatic approval limit, an operator can check the amount against the policy and approve or reject the payment. A signed receipt records each execution.</p>
+<h3>Scope of the result</h3><p>The demo uses a mock payment service. No real money moves.</p><p class="stack">Python, FastAPI, SQLite, Docker</p></div>
 </div>
         </details>
         <details class="project" id="sentri">
@@ -250,8 +250,8 @@
 <div class="description combined-case">
   <div class="case-overview"><dl class="case-facts">
      <div><dt>Result</dt><dd>A duplicate signup reproduced in all three demo replays</dd></div>
-     <div><dt>My contribution</dt><dd>I separated flaky results from consistent failures in the dashboard.</dd></div>
-     <div><dt>Project type</dt><dd>Teamwork</dd></div>
+     <div><dt>My contribution · Teamwork</dt><dd>I separated flaky results from consistent failures in the dashboard.</dd></div>
+
    </dl><div class="links">
               <a href="https://github.com/Barathkumar-17/SENTRI/commit/a57b20cb2f05b0f3be54bf4ea932b91a4113abb4">Report fix <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
               <a href="https://github.com/Barathkumar-17/SENTRI">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
@@ -283,8 +283,8 @@
 <div class="description combined-case">
   <div class="case-overview"><dl class="case-facts">
      <div><dt>Result</dt><dd>A sample résumé matched four of five required skills</dd></div>
-     <div><dt>My contribution</dt><dd>I added tests for score caps, skill matching and ranking ties.</dd></div>
-     <div><dt>Project type</dt><dd>Teamwork</dd></div>
+     <div><dt>My contribution · Teamwork</dt><dd>I added tests for score caps, skill matching and ranking ties.</dd></div>
+
    </dl><div class="links">
               <a href="https://github.com/Barathkumar-17/ResumeMatch/commit/ea683f1e1d39af7b37e4c4851899e0a7d5e8ad92">Scoring tests <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
               <a href="https://github.com/Barathkumar-17/ResumeMatch">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
@@ -307,11 +307,11 @@
             <span class="project-title">Budget Tracker</span>
             <span class="summary">Personal budgeting with category limits and savings goals.</span>
             <span class="view-detail" aria-hidden="true"><span class="plus"></span></span>
-          <span class="row-proof">A ₹500 sample expense triggered a ₹540 over-budget alert</span>
+          <span class="row-proof">A ₹500 expense took the sample budget from ₹40 over to ₹540 over</span>
           </summary>
 <div class="description combined-case">
   <div class="case-overview"><dl class="case-facts">
-     <div><dt>Result</dt><dd>A ₹500 sample expense triggered a ₹540 over-budget alert</dd></div>
+     <div><dt>Result</dt><dd>A ₹500 expense took the sample budget from ₹40 over to ₹540 over</dd></div>
      <div><dt>My contribution</dt><dd>I built sign-in, separated per-user records and packaged the app for Docker.</dd></div>
 
    </dl><div class="links">
@@ -328,7 +328,7 @@
     <section class="wrap split section" id="opensource" aria-labelledby="opensource-h">
       <div class="heading">
         <h2 id="opensource-h">Open <em>source</em></h2>
-        <a class="all-prs" href="https://github.com/search?type=pullrequests&amp;q=is%3Apr%20is%3Amerged%20is%3Apublic%20author%3ABarathkumar-17%20-user%3ABarathkumar-17%20-repo%3AHexraei%2FCrownZero%20-repo%3AHexraei%2Frecall-agentathon%20-repo%3AGokul-2k7%2FMythX">View all on GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a class="all-prs" href="https://github.com/search?type=pullrequests&amp;q=is%3Apr%20is%3Amerged%20is%3Apublic%20author%3ABarathkumar-17%20-user%3ABarathkumar-17%20-repo%3AHexraei%2FCrownZero%20-repo%3AHexraei%2Frecall-agentathon%20-repo%3AGokul-2k7%2FMythX">View external PRs on GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
         <figure class="activity" hidden>
           <figcaption>
             <a href="https://github.com/Barathkumar-17?tab=overview&amp;from=2026-07-01&amp;to=2026-12-29">
@@ -397,7 +397,7 @@
         <div class="end__body">
           <h2 class="end__h" id="contact-h"><span class="ln"><span>Contact</span></span></h2>
 
-          <p class="end__acts"><a class="btn btn--solid" href="mailto:barathkumar2k7@gmail.com">Email me</a><a class="lnk" href="https://www.linkedin.com/in/barathkumar-m-p-777499379">LinkedIn</a><a class="lnk" href="https://github.com/Barathkumar-17">GitHub</a><a class="lnk" href="#top">Back to top</a></p>
+          <p class="end__acts"><a class="btn btn--solid" href="mailto:barathkumar2k7@gmail.com">barathkumar2k7@gmail.com</a><a class="lnk" href="https://www.linkedin.com/in/barathkumar-m-p-777499379">LinkedIn</a><a class="lnk" href="https://github.com/Barathkumar-17">GitHub</a><a class="lnk" href="#top">Back to top</a></p>
         </div>
       </div>
     </div>
