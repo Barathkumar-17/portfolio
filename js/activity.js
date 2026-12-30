@@ -199,7 +199,7 @@
     const names = [...new Set(order.map(key => labels.get(key) || groups.get(key)[0].repo.split("/")[0]))];
     const count = data.pulls.length;
     headline.querySelector("strong").textContent = count+" merged PR"+(count===1?"":"s");
-    headline.querySelector("span").textContent = names.length > 4 || names.join(", ").length > 42
+    headline.querySelector("span").textContent = names.length > 4 || names.join(", ").length > 60
       ? "across "+groups.size+" repositories"
       : new Intl.ListFormat("en", {style:"short"}).format(names);
     section.querySelector(".all-prs").href =

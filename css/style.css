@@ -1010,7 +1010,7 @@ html:has(.header.expanded){overflow:hidden}
 .gallery .project:nth-child(-n+2) .venue{grid-column:1/-1;line-height:1.4}
 .gallery .project:nth-child(n+3) summary{padding-block:calc(2.5 * var(--rhythm))}
 #toolkit dl div{position:relative}
-#toolkit{padding-bottom:0;border-top:1px solid var(--rule)}
+#toolkit{padding-bottom:var(--section-space);border-top:1px solid var(--rule)}
 #project-info{width:min(calc(100% - var(--inset) * 1.5),62rem);border-radius:var(--inset)}
 #project-info .dialog-shell{--gutter:clamp(1rem,2.4vw,2rem)}
 .dialog-heading{padding:calc(var(--rhythm) * 1.5) var(--gutter)}
