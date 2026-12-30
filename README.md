@@ -4,7 +4,7 @@ My open source contributions, projects, hackathon wins and toolkit.
 
 Open `index.html` in a browser to preview the site. All assets are local and there is no build step.
 
-**Live site:** https://barathkumar-17.github.io/portfolio/
+**Live site:** https://barathkumar.me
 
 ## What's in here
 
