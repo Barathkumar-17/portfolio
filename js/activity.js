@@ -169,7 +169,8 @@
       const li = element("li");
       const a = element("a");
       a.href = pr.url;
-      a.append(element("span", "", "#"+pr.number), captions.get(pr.url) || pr.title);
+      a.append(element("span", "", "#"+pr.number), captions.get(pr.url) || pr.title,
+        section.querySelector(".all-prs svg").cloneNode(true));
       li.append(a);
       pulls.append(li);
     }

@@ -176,6 +176,8 @@ figcaption a { display: inline-flex; align-items: center; gap: 8px; font-size: c
 .split { display: grid; grid-template-columns: 40% 60%; align-items: start; }
 .heading { position: sticky; top: calc(var(--header) + 34px); }
 h2 {
+  font-family: Geist, Arial, sans-serif;
+  color: var(--ink);
   font-size: clamp(3rem, 5.25vw, 6.25rem);
   line-height: 1;
   font-weight: 570;
@@ -226,7 +228,7 @@ details[open] .plus { color: var(--accent); }
   letter-spacing: -.015em;
 }
 .pulls a span { color: #ff9467; font: .85rem var(--mono); }
-.pulls a::after { content: ""; width: .9em; height: .9em; flex: none; background: currentColor; clip-path: polygon(12% 0,100% 0,100% 88%,88% 88%,88% 21%,9% 100%,0 91%,79% 12%,12% 12%); margin-left: auto; }
+.pulls a .icon { width: .9em; height: .9em; flex: none; margin-inline-start: auto; }
 
 /* Work */
 #work h2 { margin-bottom: clamp(38px, 4vw, 70px); }
@@ -689,7 +691,7 @@ html.moving .intro { translate: calc(var(--px, 0) * -10px) calc(var(--py, 0) * -
 .github::before{background:#ff793f}
 .github img{transition:filter .22s}
 .project:nth-child(-n+2){transition:border-color .26s,box-shadow .26s}
-.project .project-title,.pulls a::after{transition:color .2s,translate .24s var(--ease)}
+.project .project-title,.pulls a .icon{transition:color .2s,translate .24s var(--ease)}
 
 
 
@@ -714,13 +716,13 @@ nav a:focus-visible::after{transform:scaleX(1)}
  .github:hover{color:#101112}
  .github:hover img{filter:none}
  .colophon a:hover .icon{translate:0 -3px}
- .pulls a:hover::after{translate:3px -3px}
+ .pulls a:hover .icon{translate:3px -3px}
  .close:hover .plus{transform:rotate(135deg)}
 
  .links a{border-bottom:0;background:linear-gradient(var(--accent),var(--accent)) left bottom/100% 1px no-repeat;transition:color .2s,background-size .3s}
  .links a:hover{background-size:0 1px;background-position:right bottom}
 }
-:root.still :is(.mag,.pill,.github,.menu,.close,.project-title,.icon,.pulls a::after){translate:none;scale:none;transform:none}
+:root.still :is(.mag,.pill,.github,.menu,.close,.project-title,.icon,.pulls a .icon){translate:none;scale:none;transform:none}
 .still .close:hover .plus{transform:rotate(45deg)}
 .still .pill::before,.still .github::before{display:none}
 .still .github:is(:hover,:active,:focus-visible){background:#ff793f;color:#101112}
@@ -800,29 +802,21 @@ nav a:focus-visible::after{transform:scaleX(1)}
 .end { overflow: hidden; display: grid; min-height: 360px; }
 .glyph--end { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .end__body { position: relative; display: grid; gap: 18px; align-content: center; padding: clamp(32px, 6vw, 80px); background: linear-gradient(90deg, var(--bg-2) 30%, rgba(25, 26, 23, .55) 70%, transparent); }
-.end__h { font-size: clamp(2.5rem, 7vw, 5.6rem); letter-spacing: -.045em; line-height: .95; }
 .end p { color: #D2CEC4; font-size: 1.15rem; }
 .end__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; }
 .foot { padding: 28px 0 40px; color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); }
 
 .card { position: relative; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r); transition: border-color .35s; }
 .card:hover { border-color: var(--line-2); }
-.ln { display: inline-block; overflow: clip; overflow-clip-margin: 0; vertical-align: top; padding-bottom: .06em; margin-bottom: -.06em; }
-.ln > span { display: inline-block; }
 #contact,.foot{font-family:var(--f);line-height:1.6}
 #contact{padding-block:var(--section-space);color:var(--text);font-size:1.05rem}
 
-#contact .end__h{font-weight:700;line-height:.95;margin:0;color:var(--text)}
 .end p{text-wrap:pretty}
 .end .btn{transition:color .28s,border-color .28s,translate .36s var(--ease)}
 .end .btn:is(:focus-visible,:active){color:var(--bg);border-color:var(--hot)}
 .end .btn:is(:focus-visible,:active)::before{transform:none}
 .end .lnk:is(:focus-visible,:active){color:var(--hot)}
 .foot{background:transparent}
-@media(prefers-reduced-motion:no-preference){
- .moving .end__h.visible .ln>span{animation:contactRise .82s var(--ease) both}
- @keyframes contactRise{from{transform:translateY(110%)}}
-}
 .world{opacity:1}
 
 
@@ -1371,4 +1365,18 @@ html:has(dialog[open]) .cur { opacity: 0; }
   #contact .end__acts { justify-content: space-between; column-gap: .5rem; }
   #contact .end__acts .lnk { font-size: clamp(.88rem,4vw,1rem); }
   #contact .end__acts .btn { width: 100%; }
+}
+
+.achievement-award a:is(.certificate-link, .try-recall) .icon { width: .9em; height: .9em; }
+#contact [aria-disabled="true"] { color: var(--muted); background: none; cursor: default; }
+@media (max-width: 48rem), (pointer: coarse) {
+  .skill-proof a, .all-prs, .activity figcaption a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+@media (max-width: 42rem) {
+  #contact .end__acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #contact .end__acts .btn { grid-column: 1 / -1; }
 }
