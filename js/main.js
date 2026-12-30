@@ -64,6 +64,35 @@
       openProject(document.getElementById(link.hash.slice(1)), event);
     });
   });
+  const triggers = [...document.querySelectorAll('[aria-haspopup="dialog"]')];
+  const body = dialog.querySelector(".dialog-body");
+  const outside = event => {
+    const r = dialog.getBoundingClientRect();
+    return event.clientX < r.left || event.clientX > r.right ||
+      event.clientY < r.top || event.clientY > r.bottom;
+  };
+
+  // A click may be dispatched after selecting text or dragging across a card.
+  let gesture;
+  document.addEventListener("pointerdown", e => {
+    if (!e.isPrimary) return;
+    gesture = {id:e.pointerId, x:e.clientX, y:e.clientY,
+      backdrop:e.target === dialog && outside(e), moved:false};
+  }, true);
+  function trackDrag(e) {
+    if (gesture?.id !== e.pointerId || gesture.moved) return;
+    gesture.moved = Math.hypot(e.clientX-gesture.x, e.clientY-gesture.y) > 10;
+  }
+  document.addEventListener("pointermove", trackDrag, true);
+  document.addEventListener("pointerup", trackDrag, true);
+  document.addEventListener("pointercancel", () => { gesture = null; }, true);
+  document.addEventListener("click", e => {
+    if (e.detail && gesture?.moved && e.target.closest(".project summary")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+
   let opener, press, returnY, pendingBack = false;
   let exitTimer;
   function openProject(card, event) {
@@ -71,7 +100,7 @@
     returnY = window.scrollY;
     history.scrollRestoration = "manual";
     press = event.detail ? { x:event.clientX, y:event.clientY, at:performance.now() } : null;
-    history.pushState({project:card.id,returnY}, "", "#" + card.id);
+    history.pushState({project:card.id,returnY,trigger:triggers.indexOf(opener)}, "", "#" + card.id);
     showProject(card);
   }
 
@@ -105,7 +134,8 @@
     if (!trigger?.isConnected) return;
     trigger.focus({preventScroll:true});
     const r = trigger.getBoundingClientRect();
-    if (r.bottom < header.offsetHeight || r.top >= innerHeight)
+    if (r.bottom <= header.offsetHeight || r.top >= innerHeight ||
+        (r.height < innerHeight - header.offsetHeight && (r.top < header.offsetHeight || r.bottom > innerHeight)))
       trigger.scrollIntoView({block:"center",behavior:"instant"});
   }
 
@@ -140,11 +170,22 @@
   }
   close.addEventListener("click", dismiss);
   dialog.addEventListener("cancel", e => { e.preventDefault(); dismiss(); });
+  dialog.addEventListener("mousedown", e => {
+    if (e.detail > 1 && press && performance.now()-press.at < 420 &&
+        Math.hypot(e.clientX-press.x,e.clientY-press.y) < 24) e.preventDefault();
+  });
   dialog.addEventListener("click", e => {
-    const r = dialog.getBoundingClientRect();
-    if (e.target===dialog && (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom)) dismiss();
+    if (e.target === dialog && gesture?.backdrop && !gesture.moved && outside(e)) dismiss();
   });
   dialog.addEventListener("keydown", e => {
+    if (e.target === close && ["PageDown", "PageUp", "Home", "End", "ArrowDown", "ArrowUp"].includes(e.key)) {
+      e.preventDefault();
+      const step = body.clientHeight * .85;
+      const offsets = {PageDown:step, PageUp:-step, ArrowDown:48, ArrowUp:-48,
+        Home:-body.scrollHeight, End:body.scrollHeight};
+      body.scrollBy({top:offsets[e.key]});
+      return;
+    }
     if (e.key !== "Tab") return;
     const list = [...dialog.querySelectorAll("button,a[href],[tabindex='0']")].filter(el=>el.getClientRects().length);
     if (document.activeElement === (e.shiftKey ? list[0] : list.at(-1))) {
@@ -160,7 +201,8 @@
       stopExit();
       if (dialog.open && opener?.closest(".project")===target) return;
       returnY = history.state?.returnY;
-      opener = target.querySelector("summary");
+      const origin = triggers[history.state?.trigger];
+      opener = origin?.hash === location.hash ? origin : target.querySelector("summary");
       showProject(target);
     } else if (dialog.open) {
       closeProject();

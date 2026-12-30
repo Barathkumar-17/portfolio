@@ -233,7 +233,7 @@ details[open] .plus { color: var(--accent); }
   letter-spacing: -.015em;
 }
 .pulls a span { color: #ff9467; font: .85rem var(--mono); }
-.pulls a::after { content: "â†—"; margin-left: auto; }
+.pulls a::after { content: "" ; width: .9em; height: .9em; flex: none; background: currentColor; clip-path: polygon(12% 0,100% 0,100% 88%,88% 88%,88% 21%,9% 100%,0 91%,79% 12%,12% 12%); margin-left: auto; }
 
 /* Work */
 #work h2 { margin-bottom: clamp(38px, 4vw, 70px); }
@@ -1355,3 +1355,7 @@ html:has(dialog[open]) .cur { opacity: 0; }
 .education-copy dl div, .education-copy dl div:first-child { display: grid; gap: .15rem; padding: 0; grid-template-columns: 1fr; border: 0; }
 .education-copy dt { font-size: .83rem; color: #c4bdb4; letter-spacing: 0; }
 .education-copy dd { color: #ffa885; font-weight: 590; }
+@media (max-height: 400px) {
+  .js .expanded nav { padding-block: 4px; }
+  .js .expanded nav a { padding-block: .35rem; font-size: 1.15rem; }
+}
