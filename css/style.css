@@ -128,8 +128,8 @@ h1 em {
 .hint { text-transform: none; font: 450 .875rem Geist, sans-serif; letter-spacing: -.01em; }
 .hint .icon { width: 19px; height: 19px; color: var(--accent); }
 /* Activity calendar */
-.activity { position: relative; width: 82%; margin-top: clamp(38px, 5vw, 100px); }
-figcaption, .months { display: flex; align-items: center; justify-content: space-between; }
+.activity { --calendar-gap: clamp(2px, .255vw, 5px); position: relative; width: 82%; margin-top: clamp(38px, 5vw, 100px); }
+figcaption { display: flex; align-items: center; justify-content: space-between; }
 figcaption { margin-bottom: 14px; }
 figcaption a { display: inline-flex; align-items: center; gap: 8px; font-size: clamp(.86rem, 1.04vw, 1.13rem); letter-spacing: -.025em; font-weight: 560; }
 .period, .months, .count {
@@ -141,7 +141,7 @@ figcaption a { display: inline-flex; align-items: center; gap: 8px; font-size: c
   grid-template-rows: repeat(7, 1fr);
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  gap: clamp(2px, .255vw, 5px);
+  gap: var(--calendar-gap);
   cursor: crosshair;
   touch-action: pan-y;
   user-select: none;
@@ -158,7 +158,15 @@ figcaption a { display: inline-flex; align-items: center; gap: 8px; font-size: c
 .calendar [data-level="3"] { background: #ff5a21; }
 .calendar [data-level="4"] { background: #ffc490; }
 .calendar span.active { outline: 1.5px solid var(--ink); outline-offset: 1px; scale: 1.08; }
-.months { justify-content: space-around; margin-top: 9px; font-size: clamp(.7rem, .8vw, .825rem); }
+.months {
+  display: grid;
+  grid-template-columns: repeat(26, minmax(0, 1fr));
+  column-gap: var(--calendar-gap);
+  margin-top: 9px;
+  font-size: clamp(.7rem, .8vw, .825rem);
+}
+.months span { grid-row: 1; white-space: nowrap; }
+.months .last-week { justify-self: end; }
 .tooltip {
   position: absolute;
   background: var(--ink);
@@ -457,8 +465,7 @@ footer { background:#0d0e10b8; }
   html:not(.js) nav { grid-column: 1 / -1; grid-row: 2; width: 100%; justify-content: space-between; gap: 5px; }
   html:not(.js) .header { position: relative; }
 
-  .activity { width: 100%; max-width: 505px; }
-  .calendar { gap: 3px; }
+  .activity { --calendar-gap: 3px; width: 100%; max-width: 505px; }
   .split { grid-template-columns: 1fr; gap: 42px; }
   .heading { position: static; }
   .all-prs { margin-top: 8px; }
@@ -471,8 +478,7 @@ footer { background:#0d0e10b8; }
 @media (max-width: 590px) {
   :root { --section-space: 52px; }
   .wrap { width: 90%; }
-  .activity { max-width: none; }
-  .calendar { gap: .67vw; }
+  .activity { --calendar-gap: .67vw; max-width: none; }
   figcaption { margin-bottom: 12px; }
   figcaption a { font-size: .9rem; gap: 7px; }
   .months, .period { font-size: .7rem; }
@@ -601,9 +607,9 @@ html.moving .intro { translate: calc(var(--px, 0) * -10px) calc(var(--py, 0) * -
 
 
 
-@font-face{font-family:Fraunces;src:url("../assets/serif.ttf") format("truetype");font-weight:100 900;font-display:swap}
-@font-face{font-family:Plex;src:url("../assets/sans.ttf") format("truetype");font-weight:100 700;font-display:swap}
-@font-face{font-family:Barlow;src:url("../assets/barlow.ttf") format("truetype");font-weight:800;font-display:swap}
+@font-face{font-family:Fraunces;src:url("../assets/serif.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Portfolio Sans";src:url("../assets/sans.woff2") format("woff2");font-weight:100 700;font-display:swap}
+@font-face{font-family:Barlow;src:url("../assets/barlow.woff2") format("woff2");font-weight:800;font-display:swap}
 .project summary>.screen{display:none}
 .product{position:relative;isolation:isolate;container-type:inline-size;display:block;overflow:hidden;grid-column:1/-1;margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) 14px;aspect-ratio:1200/627;color:white;letter-spacing:normal}
 .product .screenreader{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
@@ -630,7 +636,7 @@ html.moving .intro { translate: calc(var(--px, 0) * -10px) calc(var(--py, 0) * -
 .picture img{width:1101%;max-width:none;position:absolute;left:-784%;top:-74%}
 .elixir{position:absolute;left:-1.6cqw;bottom:-1.4cqw;padding:.2cqw;width:5.2cqw;height:5.2cqw;border-radius:50%;font:bold 3.5cqw/1 Geist,sans-serif;display:grid;place-items:center;background:#9222b9;border:.3cqw solid #ffb7ff;box-shadow:0 .25cqw 0 #441b6c}
 .move{left:69%;top:73%;background:#101d34f5;color:#fff;font:620 2.8cqw/1.05 Geist,sans-serif;letter-spacing:-.03em;padding:1.15cqw 1.7cqw;border-radius:1cqw;box-shadow:0 .4cqw 1cqw #0004;transform:translateX(var(--back,0px))}
-.memory{background:#c2e3d4;color:#10483f;font-family:Plex,sans-serif}
+.memory{background:#c2e3d4;color:#10483f;font-family:"Portfolio Sans",sans-serif}
 .memory::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at top left,#fff8df77,transparent 76%),repeating-linear-gradient(122deg,transparent 0 8cqw,#f8ffea3d 8.1cqw 12cqw,transparent 12.2cqw 26cqw);filter:blur(1.25cqw)}
 .memory .prize{color:#165447}
 .memory .byline b{font:640 12.3cqw/.98 Fraunces,Georgia,serif;letter-spacing:-.077em;margin:3.55cqw 0 2.55cqw -.35cqw}
@@ -639,14 +645,14 @@ html.moving .intro { translate: calc(var(--px, 0) * -10px) calc(var(--py, 0) * -
 .sheets{background:#397668;transform:rotate(-6deg) translate(var(--back,0px),1.5cqw)}
 .sheets::after{content:"";position:absolute;inset:1.2cqw .7cqw 0 1cqw;background:#eef0dd;border-radius:1cqw;transform:rotate(2deg)}
 .sheet{padding:3.7cqw 3.2cqw;transform:perspective(110cqw) rotateY(var(--yaw,0deg)) rotate(4deg);color:#21271f}
-.running{display:block;color:#336b60;font:610 2.12cqw/1.1 Plex,sans-serif;text-transform:uppercase;letter-spacing:.09em;border-bottom:.15cqw solid #c1cfbe;padding-bottom:1.2cqw}
+.running{display:block;color:#336b60;font:610 2.12cqw/1.1 "Portfolio Sans",sans-serif;text-transform:uppercase;letter-spacing:.09em;border-bottom:.15cqw solid #c1cfbe;padding-bottom:1.2cqw}
 .sheet strong{display:block;font:590 3.27cqw/1.13 Fraunces,Georgia,serif;letter-spacing:-.035em;margin:1.7cqw 0}
 .marking{display:grid}
 .marking>span{display:grid;grid-template-columns:30% 1fr auto;align-items:center;border-top:.16cqw solid #e2dcd0;padding:.75cqw 0;font-size:2.85cqw}
 .marking b{font-weight:550;color:#973a29;background:linear-gradient(175deg,transparent 17%,#ffd7c2 20% 88%,transparent 90%);justify-self:start;padding:0 .5cqw}
 .marking i{font:600 3.5cqw/1 Geist;color:#c34132}
 .lesson{display:flex;align-items:center;gap:1cqw;color:#105445;font-size:3cqw;font-weight:630;border-top:.17cqw solid #d5d5be;padding-top:1.1cqw}
-.note{display:flex;align-items:center;gap:.98cqw;top:77%;left:44%;background:#104e41;color:#fffbec;font:590 2.82cqw/1.1 Plex,sans-serif;letter-spacing:-.021em;box-shadow:0 .8cqw 1.4cqw #113e3144;padding:1.25cqw 1.9cqw;border-radius:.8cqw;transform:translate(var(--shift,0px),var(--lift,0px)) rotate(-4deg)}
+.note{display:flex;align-items:center;gap:.98cqw;top:77%;left:44%;background:#104e41;color:#fffbec;font:590 2.82cqw/1.1 "Portfolio Sans",sans-serif;letter-spacing:-.021em;box-shadow:0 .8cqw 1.4cqw #113e3144;padding:1.25cqw 1.9cqw;border-radius:.8cqw;transform:translate(var(--shift,0px),var(--lift,0px)) rotate(-4deg)}
 .note svg{color:#9ff0ce}
 @container(max-width:440px){
  .prize{font-size:2.96cqw}.dek{font-size:3.43cqw}.move{font-size:3.08cqw;left:68%}
@@ -739,28 +745,28 @@ nav a:focus-visible::after{transform:scaleX(1)}
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("../assets/family-0.ttf") format('truetype');
+  src: url("../assets/family-0.woff2") format('woff2');
 }
 @font-face {
   font-family: 'Familjen Grotesk';
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url("../assets/family-1.ttf") format('truetype');
+  src: url("../assets/family-1.woff2") format('woff2');
 }
 @font-face {
   font-family: 'Familjen Grotesk';
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url("../assets/family-2.ttf") format('truetype');
+  src: url("../assets/family-2.woff2") format('woff2');
 }
 @font-face {
   font-family: 'Familjen Grotesk';
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url("../assets/family-3.ttf") format('truetype');
+  src: url("../assets/family-3.woff2") format('woff2');
 }
 
 #contact, .foot {

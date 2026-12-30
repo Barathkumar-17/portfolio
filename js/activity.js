@@ -40,9 +40,13 @@
       cell.dataset.level = [1,3,10,30].filter(min=>count>=min).length;
       cell.dataset.index = i;
       const date = new Date(start+i*86400000);
-      if (date.getUTCDate()===1) {
+      const day = date.getUTCDate();
+      if (day === 1 || (i === 0 && day <= 15)) {
         const label = document.createElement("span");
         label.textContent = month(date);
+        const week = Math.floor(i / 7) + 1;
+        label.style.gridColumn = week;
+        if (week === Math.ceil(values.length / 7)) label.classList.add("last-week");
         months.append(label);
       }
       return cell;

@@ -10,13 +10,15 @@
   <meta property="og:type" content="website">
   <link rel="canonical" href="https://barathkumar.me/">
   <meta property="og:url" content="https://barathkumar.me/">
-  <meta property="og:image" content="https://barathkumar.me/assets/share-card.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Barathkumar M P — Full-stack projects and open source">
+  <meta property="og:image" content="https://barathkumar.me/assets/share-card-v2.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1078">
+  <meta property="og:image:height" content="490">
+  <meta property="og:image:alt" content="Barathkumar M P’s portfolio homepage">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#101112">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>document.documentElement.classList.add("js")</script>
   <link rel="stylesheet" href="css/style.css">
   <script src="js/main.js" defer></script>
   <script src="js/activity.js" defer></script>
@@ -96,10 +98,6 @@
 <span class="pick" aria-hidden="true"><span class="picture"><img src="assets/scene-source.webp" alt=""></span><span class="elixir">3</span></span>
 <span class="move">Deploy Archers</span>
 <span class="screenreader">Example move on the arena from the team's test data.</span></span>
-            <span class="screen training">
-              <span class="event-caption"><svg class="icon" aria-hidden="true"><use href="#trophy"/></svg>1st · AI/ML<small>Clash of Commits<br>The Raid</small></span>
-              <span class="dashboard"><img src="assets/crownzero.png" alt="CrownZero dashboard comparing training runs at 6.45 million steps."></span>
-            </span>
             <span class="project-title">CrownZero</span>
             <span class="summary">Our Clash Royale agent reads two frames per second. We demonstrated a card play on an Android phone over USB.</span>
             <span class="credit">I labelled actions and built the checks that keep the model and phone in sync.</span>
@@ -140,11 +138,6 @@
 <span class="lesson"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m4 12 5 5 11-11"/></svg>A collision</span></span>
 <span class="note"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 5v6h6M12 7v6l3 2"/></svg>Repeated mistake</span>
 </span>
-            <span class="screen event-screen">
-              <span class="event-caption"><svg class="icon" aria-hidden="true"><use href="#trophy"/></svg>1st place<small>Agent-A-Thon<br>CEG ASTRA</small></span>
-              <span class="handset secondary"><img src="assets/analytics.png" alt="Recall class analytics and quiz trends."></span>
-              <span class="handset"><img src="assets/recall.png" alt="Recall teacher dashboard with quiz hosting and review tools."></span>
-            </span>
             <span class="project-title">Recall</span>
             <span class="summary">Teachers can trace a repeated misconception back to the exact quiz answers.</span>
             <span class="credit">I built the Flutter flow from class trends to individual answers.</span>
@@ -273,56 +266,6 @@
 <h3>Scope of the result</h3><p>The evidence comes from the bundled demo apps and short proof runs.</p><p class="stack">Python, FastAPI, React, TypeScript, Playwright</p></div>
 </div>
         </details>
-        <details class="project" id="resumematch">
-          <summary>
-            <span class="project-title">ResumeMatch</span>
-            <span class="summary">Scores a résumé and finds the jobs it already fits.</span>
-            <span class="view-detail" aria-hidden="true"><span class="plus"></span></span>
-          <span class="row-proof">A sample résumé matched four of five required skills</span>
-          </summary>
-<div class="description combined-case">
-  <div class="case-overview"><dl class="case-facts">
-     <div><dt>Result</dt><dd>A sample résumé matched four of five required skills</dd></div>
-     <div><dt>My contribution · Teamwork</dt><dd>I added tests for score caps, skill matching and ranking ties.</dd></div>
-
-   </dl><div class="links">
-              <a href="https://github.com/Barathkumar-17/ResumeMatch/commit/ea683f1e1d39af7b37e4c4851899e0a7d5e8ad92">Scoring tests <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
-              <a href="https://github.com/Barathkumar-17/ResumeMatch">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
-            </div></div>
-  <div class="case-evidence case-statistics"><h3>Sample résumé and job match</h3><dl class="stat-numbers"><div><dt>Résumé quality score</dt><dd>78 / 100</dd></div></dl><section class="stat-chart"><h4>Skills matched</h4><p class="stat-unit">Share of skills listed for the sample role</p>
-    <dl><div class="stat-row">
-      <dt>Required skills only</dt><dd>4 / 5</dd>
-      <span class="stat-track" aria-hidden="true"><span style="--bar:80%"></span></span>
-    </div>
-<div class="stat-row">
-      <dt>Including preferred skills</dt><dd>4 / 6</dd>
-      <span class="stat-track" aria-hidden="true"><span style="--bar:66.66666666666667%"></span></span>
-    </div></dl></section></div>
-  <div class="case-notes"><h3>Showing how a match was calculated</h3><p>The résumé score adds five fixed rules. The job match counts skills listed for one role. In the sample, the gap report identifies Spring Boot and REST API, so the applicant can see what would improve the match.</p>
-<h3>Scope of the result</h3><p>The sample’s 78/100 résumé score is calculated separately from its 80% job match.</p><p class="stack">Java 17, Servlets, JSP, JDBC, MySQL, Tomcat</p></div>
-</div>
-        </details>
-        <details class="project" id="budget">
-          <summary>
-            <span class="project-title">Budget Tracker</span>
-            <span class="summary">Personal budgeting with category limits and savings goals.</span>
-            <span class="view-detail" aria-hidden="true"><span class="plus"></span></span>
-          <span class="row-proof">A ₹500 expense took the sample budget from ₹40 over to ₹540 over</span>
-          </summary>
-<div class="description combined-case">
-  <div class="case-overview"><dl class="case-facts">
-     <div><dt>Result</dt><dd>A ₹500 expense took the sample budget from ₹40 over to ₹540 over</dd></div>
-     <div><dt>My contribution</dt><dd>I built sign-in, separated per-user records and packaged the app for Docker.</dd></div>
-
-   </dl><div class="links">
-              <a href="https://github.com/Barathkumar-17/Budget-Tracker/commit/34bb850f6ea106c4c718e724c9a2533d43414e3a">Account code <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
-              <a href="https://github.com/Barathkumar-17/Budget-Tracker">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
-            </div></div>
-  <div class="case-evidence case-statistics"><h3>Food budget example</h3><div class="stat-equation" role="group" aria-label="Calculating the overage"><span><b>₹40</b>Existing overage</span><span aria-hidden="true">+</span><span><b>₹500</b>New expense</span><span aria-hidden="true">=</span><span><b>₹540</b>New overage</span></div></div>
-  <div class="case-notes"><h3>Checking a purchase against two limits</h3><p>The app checks the category cap and the account’s minimum balance independently. It stores amounts as whole paise and applies recurring templates once per month, so retries cannot double-count the same bill.</p>
-<h3>Scope of the result</h3><p>The guided example uses sample balances. Recurring bills apply once per month.</p><p class="stack">Flutter, FastAPI, SQLite, Docker</p></div>
-</div>
-        </details>
       </div>
     </section>
     <section class="wrap split section" id="opensource" aria-labelledby="opensource-h">
@@ -376,7 +319,7 @@
     </section>
     <section class="wrap section split" id="toolkit" aria-labelledby="toolkit-h">
       <h2 id="toolkit-h">Toolkit</h2>
-<div><dl class="skill-proof"><div><dt>Python</dt><dd><a href="#paygate">PayGate</a><a href="#pqwm">PQWM</a><a href="#sentri">Sentri</a></dd></div><div><dt>Java</dt><dd><a href="#resumematch">ResumeMatch</a></dd></div><div><dt>Flutter and Dart</dt><dd><a href="#recall">Recall</a><a href="#budget">Budget Tracker</a></dd></div><div><dt>React and TypeScript</dt><dd><a href="#sentri">Sentri</a></dd></div><div><dt>PyTorch and PPO</dt><dd><a href="#crownzero">CrownZero</a></dd></div><div><dt>Post-quantum crypto</dt><dd><a href="#pqwm">PQWM</a></dd></div></dl><p class="other-tools">Also used: C, C++, SQL, FastAPI, Java servlets, Streamlit, Playwright, MySQL, SQLite, Docker, Git and Linux.</p></div>
+<div><dl class="skill-proof"><div><dt>Python</dt><dd><a href="#paygate">PayGate</a><a href="#pqwm">PQWM</a><a href="#sentri">Sentri</a></dd></div><div><dt>Flutter and Dart</dt><dd><a href="#recall">Recall</a></dd></div><div><dt>React and TypeScript</dt><dd><a href="#sentri">Sentri</a></dd></div><div><dt>PyTorch and PPO</dt><dd><a href="#crownzero">CrownZero</a></dd></div><div><dt>Post-quantum crypto</dt><dd><a href="#pqwm">PQWM</a></dd></div></dl><p class="other-tools">Also used: C, C++, SQL, FastAPI, Streamlit, Playwright, MySQL, SQLite, Docker, Git and Linux.</p></div>
 </section>
 
   <section class="wrap section split education" aria-labelledby="education-title">
@@ -397,7 +340,7 @@
         <div class="end__body">
           <h2 id="contact-h">Contact</h2>
 
-          <p class="end__acts"><a class="btn btn--solid" href="mailto:barathkumar2k7@gmail.com">barathkumar2k7@gmail.com</a><a class="lnk" href="https://www.linkedin.com/in/barathkumar-m-p-777499379">LinkedIn</a><a class="lnk" href="https://github.com/Barathkumar-17">GitHub</a><a class="lnk" role="link" aria-disabled="true" title="Résumé coming soon">Résumé</a><a class="lnk" href="#top">Back to top</a></p>
+          <p class="end__acts"><a class="btn btn--solid" href="mailto:barathkumar2k7@gmail.com">barathkumar2k7@gmail.com</a><a class="lnk" href="https://www.linkedin.com/in/barathkumarmp/">LinkedIn</a><a class="lnk" href="https://github.com/Barathkumar-17">GitHub</a><a class="lnk" role="link" aria-disabled="true" title="Résumé coming soon">Résumé</a><a class="lnk" href="#top">Back to top</a></p>
         </div>
       </div>
     </div>
