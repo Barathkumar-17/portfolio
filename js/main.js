@@ -38,9 +38,6 @@
   function showProject(card) {
     title.textContent = card.querySelector(".project-title").textContent;
     const description=card.querySelector(".description").cloneNode(true);
-    const evidence=description.querySelector(".evidence");
-    const preview = card.querySelector("summary .screen");
-    if (preview) evidence.append(preview.cloneNode(true));
     content.replaceChildren(description);
     dialog.dataset.project = card.id;
     dialog.showModal();
@@ -58,7 +55,7 @@
       openProject(summary.parentElement, event);
     });
   });
-  document.querySelectorAll(".achievements a[href='#crownzero'],.achievements a[href='#recall']").forEach(link => {
+  document.querySelectorAll(".achievements a[href='#crownzero'],.achievements a[href='#recall'],.skill-proof a").forEach(link => {
     link.setAttribute("aria-haspopup", "dialog");
     link.addEventListener("click", event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey) return;

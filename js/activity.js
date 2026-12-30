@@ -81,19 +81,15 @@
     tooltip.hidden = true;
   }
 
-  // Use the nearest cell center, including the gaps and captured drags.
-  function inspectPoint(e) {
-    const box = grid.getBoundingClientRect();
-    const first = cells[0].getBoundingClientRect();
-    const xStep = cells[7].getBoundingClientRect().left-first.left;
-    const yStep = cells[1].getBoundingClientRect().top-first.top;
-    if (!xStep || !yStep || e.clientY < box.top || e.clientY > box.bottom) return;
-    const col = Math.max(0, Math.min(Math.floor(last/7),Math.round((e.clientX-first.left-first.width/2)/xStep)));
-    const row = Math.max(0, Math.min(6,Math.round((e.clientY-first.top-first.height/2)/yStep)));
-    inspect(col*7+row);
-  }
-  grid.addEventListener("pointerdown", inspectPoint);
-  grid.addEventListener("pointermove", inspectPoint);
+  grid.addEventListener("pointerover", event => {
+    if (event.target.dataset.index !== undefined) inspect(Number(event.target.dataset.index));
+  });
+  // A touch drag stays captured by the first square, even over another day.
+  grid.addEventListener("pointermove", event => {
+    if (event.pointerType !== "touch") return;
+    const cell = document.elementFromPoint(event.clientX, event.clientY);
+    if (cell?.parentElement === grid) inspect(Number(cell.dataset.index));
+  });
   grid.addEventListener("pointercancel", hide);
   grid.addEventListener("pointerleave", event => {
     if (event.pointerType !== "touch") hide();
@@ -123,8 +119,8 @@
   const originals = new Map();
   const captions = new Map();
   const labels = new Map([
-    ["owasp/legacy2mcp", "OWASP"], ["apache/maven-surefire", "Apache"],
-    ["jenkinsci/label-linked-jobs-plugin", "Jenkins"], ["erkamyaman/sleepytoken", "sleepytoken"]
+    ["owasp/legacy2mcp", "OWASP"], ["apache/maven-surefire", "Apache Maven"],
+    ["jenkinsci/label-linked-jobs-plugin", "Jenkins plugin"], ["erkamyaman/sleepytoken", "sleepytoken"]
   ]);
 
   // Keep the editor's shorter descriptions and logos on the existing projects.
